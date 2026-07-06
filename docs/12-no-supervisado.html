@@ -1,0 +1,1097 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="es" xml:lang="es"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.8.25">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>13&nbsp; Aprendizaje no supervisado: clustering y PCA – Análisis de datos con R: de la estadística al aprendizaje automático</title>
+<style>
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="./">
+<link href="./11-regresion-validacion.html" rel="prev">
+<script src="site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/axe/axe-check.js" type="module"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-7b89279ff1a6dce999919e0e67d4d9ec.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-ef4d8e9faa04af36b84e1866e7343808.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No se han encontrado resultados",
+    "search-matching-documents-text": "documentos encontrados",
+    "search-copy-link-title": "Copiar el enlace en la búsqueda",
+    "search-hide-matches-text": "Ocultar resultados adicionales",
+    "search-more-match-text": "resultado adicional en este documento",
+    "search-more-matches-text": "resultados adicionales en este documento",
+    "search-clear-button-title": "Borrar",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancelar",
+    "search-submit-button-title": "Enviar",
+    "search-label": "Buscar"
+  }
+}</script>
+<link href="site_libs/htmltools-fill-0.5.8.1/fill.css" rel="stylesheet">
+
+<script src="site_libs/htmlwidgets-1.6.4/htmlwidgets.js"></script>
+
+<script src="site_libs/plotly-binding-4.12.0/plotly.js"></script>
+
+<script src="site_libs/typedarray-0.1/typedarray.min.js"></script>
+
+<script src="site_libs/jquery-3.5.1/jquery.min.js"></script>
+
+<link href="site_libs/crosstalk-1.2.2/css/crosstalk.min.css" rel="stylesheet">
+
+<script src="site_libs/crosstalk-1.2.2/js/crosstalk.min.js"></script>
+
+<link href="site_libs/plotly-htmlwidgets-css-2.25.2/plotly-htmlwidgets.css" rel="stylesheet">
+
+<script src="site_libs/plotly-main-2.25.2/plotly-latest.min.js"></script>
+
+<link href="site_libs/pagedtable-1.1/css/pagedtable.css" rel="stylesheet">
+
+<script src="site_libs/pagedtable-1.1/js/pagedtable.js"></script>
+
+
+
+</head>
+
+<body class="nav-sidebar floating quarto-light">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Alternar barra lateral" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./09-fundamentos-ml.html">Introducción a la ciencia de datos</a></li><li class="breadcrumb-item"><a href="./12-no-supervisado.html"><span class="chapter-number">13</span>&nbsp; <span class="chapter-title">Aprendizaje no supervisado: clustering y PCA</span></a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Alternar barra lateral" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Buscar" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header sidebar-header-stacked">
+      <a href="./index.html" class="sidebar-logo-link">
+      </a>
+    <div class="sidebar-title mb-0 py-0">
+      <a href="./">Análisis de datos con R: de la estadística al aprendizaje automático</a> 
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Buscar"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Prefacio</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true">
+ <span class="menu-text">Estadística con R</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true" aria-label="Alternar sección">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./01-introduccion-r.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">Introducción a R y RStudio</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./02-conceptos-datos.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">Conceptos fundamentales de los datos</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./03-manejo-datos-dplyr.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Manejo de datos con dplyr</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./03-estadistica-descriptiva.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">Estadística descriptiva</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./04-probabilidad-distribuciones.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Probabilidad y distribuciones</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./05-muestreo-estimacion.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Inferencia estadística: muestreo y estimación</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./06-pruebas-hipotesis.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Pruebas de hipótesis</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./07-correlacion-regresion.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Relación entre variables: correlación y regresión</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./08-diseno-experimental.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Diseño experimental</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true">
+ <span class="menu-text">Introducción a la ciencia de datos</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true" aria-label="Alternar sección">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-2" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./09-fundamentos-ml.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">Introducción al aprendizaje automático</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./10-clasificacion.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">11</span>&nbsp; <span class="chapter-title">Modelos de clasificación</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./11-regresion-validacion.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">12</span>&nbsp; <span class="chapter-title">Regresión predictiva y validación</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./12-no-supervisado.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text"><span class="chapter-number">13</span>&nbsp; <span class="chapter-title">Aprendizaje no supervisado: clustering y PCA</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">En esta página</h2>
+   
+  <ul>
+  <li><a href="#preparar-los-datos" id="toc-preparar-los-datos" class="nav-link active" data-scroll-target="#preparar-los-datos"><span class="header-section-number">13.1</span> Preparar los datos</a></li>
+  <li><a href="#clustering-con-k-means" id="toc-clustering-con-k-means" class="nav-link" data-scroll-target="#clustering-con-k-means"><span class="header-section-number">13.2</span> Clustering con k-means</a>
+  <ul class="collapse">
+  <li><a href="#cuántos-grupos-elegir" id="toc-cuántos-grupos-elegir" class="nav-link" data-scroll-target="#cuántos-grupos-elegir"><span class="header-section-number">13.2.1</span> ¿Cuántos grupos elegir?</a></li>
+  <li><a href="#ajustar-k-means" id="toc-ajustar-k-means" class="nav-link" data-scroll-target="#ajustar-k-means"><span class="header-section-number">13.2.2</span> Ajustar k-means</a></li>
+  <li><a href="#visualizar-los-grupos" id="toc-visualizar-los-grupos" class="nav-link" data-scroll-target="#visualizar-los-grupos"><span class="header-section-number">13.2.3</span> Visualizar los grupos</a></li>
+  <li><a href="#comparar-con-las-especies-reales" id="toc-comparar-con-las-especies-reales" class="nav-link" data-scroll-target="#comparar-con-las-especies-reales"><span class="header-section-number">13.2.4</span> Comparar con las especies reales</a></li>
+  </ul></li>
+  <li><a href="#clustering-jerárquico" id="toc-clustering-jerárquico" class="nav-link" data-scroll-target="#clustering-jerárquico"><span class="header-section-number">13.3</span> Clustering jerárquico</a>
+  <ul class="collapse">
+  <li><a href="#cuántos-grupos-y-sirve-el-método-del-codo-aquí" id="toc-cuántos-grupos-y-sirve-el-método-del-codo-aquí" class="nav-link" data-scroll-target="#cuántos-grupos-y-sirve-el-método-del-codo-aquí"><span class="header-section-number">13.3.1</span> ¿Cuántos grupos? (¿y sirve el método del codo aquí?)</a></li>
+  <li><a href="#el-dendrograma" id="toc-el-dendrograma" class="nav-link" data-scroll-target="#el-dendrograma"><span class="header-section-number">13.3.2</span> El dendrograma</a></li>
+  </ul></li>
+  <li><a href="#reducción-de-dimensiones-pca" id="toc-reducción-de-dimensiones-pca" class="nav-link" data-scroll-target="#reducción-de-dimensiones-pca"><span class="header-section-number">13.4</span> Reducción de dimensiones: PCA</a>
+  <ul class="collapse">
+  <li><a href="#cuánta-variabilidad-captura-cada-componente" id="toc-cuánta-variabilidad-captura-cada-componente" class="nav-link" data-scroll-target="#cuánta-variabilidad-captura-cada-componente"><span class="header-section-number">13.4.1</span> ¿Cuánta variabilidad captura cada componente?</a></li>
+  <li><a href="#el-biplot-individuos-y-variables-a-la-vez" id="toc-el-biplot-individuos-y-variables-a-la-vez" class="nav-link" data-scroll-target="#el-biplot-individuos-y-variables-a-la-vez"><span class="header-section-number">13.4.2</span> El biplot: individuos y variables a la vez</a></li>
+  <li><a href="#el-pca-no-crea-grupos-los-revela" id="toc-el-pca-no-crea-grupos-los-revela" class="nav-link" data-scroll-target="#el-pca-no-crea-grupos-los-revela"><span class="header-section-number">13.4.3</span> El PCA no crea grupos: los revela</a></li>
+  <li><a href="#comparar-los-grupos-del-clustering-con-las-especies" id="toc-comparar-los-grupos-del-clustering-con-las-especies" class="nav-link" data-scroll-target="#comparar-los-grupos-del-clustering-con-las-especies"><span class="header-section-number">13.4.4</span> Comparar los grupos del clustering con las especies</a></li>
+  <li><a href="#un-vistazo-en-tres-dimensiones" id="toc-un-vistazo-en-tres-dimensiones" class="nav-link" data-scroll-target="#un-vistazo-en-tres-dimensiones"><span class="header-section-number">13.4.5</span> Un vistazo en tres dimensiones</a></li>
+  <li><a href="#y-los-hiperparámetros-del-pca" id="toc-y-los-hiperparámetros-del-pca" class="nav-link" data-scroll-target="#y-los-hiperparámetros-del-pca"><span class="header-section-number">13.4.6</span> ¿Y los hiperparámetros del PCA?</a></li>
+  </ul></li>
+  <li><a href="#en-resumen" id="toc-en-resumen" class="nav-link" data-scroll-target="#en-resumen"><span class="header-section-number">13.5</span> En resumen</a></li>
+  <li><a href="#para-practicar" id="toc-para-practicar" class="nav-link" data-scroll-target="#para-practicar"><span class="header-section-number">13.6</span> Para practicar</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+<div style="text-align:center; margin: 0 0 1.25rem 0; font-size: 0.9rem;">
+  <a href="https://www.linkedin.com/in/diegomauriciogomezlondono/" target="_blank" rel="noopener">
+    <i class="bi bi-linkedin"></i> LinkedIn
+  </a>
+  &nbsp;&nbsp;·&nbsp;&nbsp;
+  <a href="https://scienti.minciencias.gov.co/cvlac/visualizador/generarCurriculoCv.do?cod_rh=0001663750" target="_blank" rel="noopener">
+    <i class="bi bi-person-vcard"></i> CvLAC
+  </a>
+</div>
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./09-fundamentos-ml.html">Introducción a la ciencia de datos</a></li><li class="breadcrumb-item"><a href="./12-no-supervisado.html"><span class="chapter-number">13</span>&nbsp; <span class="chapter-title">Aprendizaje no supervisado: clustering y PCA</span></a></li></ol></nav>
+<div class="quarto-title">
+<h1 class="title"><span class="chapter-number">13</span>&nbsp; <span class="chapter-title">Aprendizaje no supervisado: clustering y PCA</span></h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<p>Los capítulos 10 a 12 fueron de aprendizaje <strong>supervisado</strong>: teníamos una variable respuesta (la especie, la masa) y queríamos predecirla. Ahora cambiamos de familia. En el aprendizaje <strong>no supervisado</strong> <strong>no hay respuesta</strong>: solo tenemos las variables y buscamos <strong>estructura oculta</strong> en los datos. Veremos sus dos tareas más importantes: el <strong>clustering</strong> (agrupar individuos parecidos) y la <strong>reducción de dimensiones</strong> con el <strong>PCA</strong>.</p>
+<p>Haremos algo revelador: agruparemos y resumiremos los pingüinos usando <strong>solo sus medidas</strong>, <strong>ignorando la especie</strong>, y al final comprobaremos si la estructura que los algoritmos descubren <strong>coincide</strong> con las especies reales. Es la mejor forma de ver que estos métodos “encuentran” patrones de verdad.</p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Nota</span>Paquetes nuevos
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Usaremos <code>factoextra</code> para visualizar clusters y PCA, y <code>plotly</code> para un gráfico 3D interactivo. Instálalos una vez:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">install.packages</span>(<span class="fu">c</span>(<span class="st">"factoextra"</span>, <span class="st">"plotly"</span>))</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div>
+<section id="preparar-los-datos" class="level2" data-number="13.1">
+<h2 data-number="13.1" class="anchored" data-anchor-id="preparar-los-datos"><span class="header-section-number">13.1</span> Preparar los datos</h2>
+<p>Nos quedamos con las <strong>cuatro medidas</strong> numéricas y, deliberadamente, <strong>quitamos la especie</strong> (recuerda: no hay etiquetas en el no supervisado). Además, <strong>estandarizamos</strong> las variables, porque estos métodos se basan en <strong>distancias</strong> y no queremos que la masa (miles de gramos) aplaste al pico (decenas de milímetros):</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Solo las medidas, sin la especie</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>medidas <span class="ot">&lt;-</span> pinguinos <span class="sc">|&gt;</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(bill_length_mm, bill_depth_mm, flipper_length_mm, body_mass_g)</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="co"># Estandarizamos: cada variable con media 0 y desviación 1</span></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>medidas_esc <span class="ot">&lt;-</span> <span class="fu">scale</span>(medidas)</span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(medidas_esc)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>     bill_length_mm bill_depth_mm flipper_length_mm body_mass_g
+[1,]     -0.8946955     0.7795590        -1.4246077  -0.5676206
+[2,]     -0.8215515     0.1194043        -1.0678666  -0.5055254
+[3,]     -0.6752636     0.4240910        -0.4257325  -1.1885721
+[4,]     -1.3335592     1.0842457        -0.5684290  -0.9401915
+[5,]     -0.8581235     1.7444004        -0.7824736  -0.6918109
+[6,]     -0.9312674     0.3225288        -1.4246077  -0.7228585</code></pre>
+</div>
+</div>
+<p><strong>Interpretación.</strong> <code>scale()</code> transforma cada columna restándole su media y dividiéndola por su desviación, así que ahora todas están en una escala comparable (valores en torno a 0, típicamente entre −3 y 3). Reservamos la columna <code>species</code> aparte, solo para <strong>comparar al final</strong>.</p>
+</section>
+<section id="clustering-con-k-means" class="level2" data-number="13.2">
+<h2 data-number="13.2" class="anchored" data-anchor-id="clustering-con-k-means"><span class="header-section-number">13.2</span> Clustering con k-means</h2>
+<p><strong>¿Qué es el clustering?</strong> Es agrupar los individuos en <strong>grupos</strong> (<em>clusters</em>) de modo que los de un mismo grupo se <strong>parezcan</strong> mucho entre sí y se <strong>diferencien</strong> de los de otros grupos. Nadie nos dice cuáles son los grupos: el algoritmo los descubre solo.</p>
+<p><strong>¿Cómo funciona k-means?</strong> El nombre viene de las <strong>k medias</strong> (los centros de los grupos). Fijado un número <code>k</code> de grupos, el algoritmo repite un ciclo sencillo:</p>
+<ol type="1">
+<li>Coloca <code>k</code> <strong>centros</strong> al azar.</li>
+<li><strong>Asigna</strong> cada pingüino al centro más <strong>cercano</strong>.</li>
+<li><strong>Recalcula</strong> cada centro como la <strong>media</strong> de los pingüinos que se le asignaron.</li>
+<li>Repite los pasos 2 y 3 hasta que las asignaciones <strong>dejan de cambiar</strong>.</li>
+</ol>
+<section id="cuántos-grupos-elegir" class="level3" data-number="13.2.1">
+<h3 data-number="13.2.1" class="anchored" data-anchor-id="cuántos-grupos-elegir"><span class="header-section-number">13.2.1</span> ¿Cuántos grupos elegir?</h3>
+<p><code>k</code> lo decidimos nosotros, pero podemos guiarnos por los datos. El <strong>método del codo</strong> ajusta k-means para varios valores de <code>k</code> y grafica la variabilidad <strong>dentro</strong> de los grupos (que siempre baja al añadir grupos); buscamos el “codo”, el punto donde añadir más grupos ya casi no mejora:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(factoextra)</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="fu">fviz_nbclust</span>(medidas_esc, kmeans, <span class="at">method =</span> <span class="st">"wss"</span>)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="12-no-supervisado_files/figure-html/unnamed-chunk-3-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+<p><strong>Cómo se interpreta.</strong> El eje vertical es la suma de distancias dentro de los grupos; el horizontal, el número de grupos. La curva cae rápido y luego se <strong>aplana</strong>: ese quiebre (el “codo”) sugiere un buen número de grupos. Aquí se insinúa en torno a <strong>2 o 3</strong>, coherente con que nuestros pingüinos son de tres especies.</p>
+</section>
+<section id="ajustar-k-means" class="level3" data-number="13.2.2">
+<h3 data-number="13.2.2" class="anchored" data-anchor-id="ajustar-k-means"><span class="header-section-number">13.2.2</span> Ajustar k-means</h3>
+<p>Fijemos <code>k = 3</code>. El argumento <code>nstart = 25</code> repite el algoritmo 25 veces con centros iniciales distintos y se queda con la mejor solución (evita que un mal arranque al azar estropee el resultado):</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">123</span>)  <span class="co"># reproducibilidad</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>km <span class="ot">&lt;-</span> <span class="fu">kmeans</span>(medidas_esc, <span class="at">centers =</span> <span class="dv">3</span>, <span class="at">nstart =</span> <span class="dv">25</span>)</span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>km</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>K-means clustering with 3 clusters of sizes 85, 129, 119
+
+Cluster means:
+  bill_length_mm bill_depth_mm flipper_length_mm body_mass_g
+1      0.6710153     0.8040534        -0.2889118  -0.3835267
+2     -1.0452359     0.4858944        -0.8803701  -0.7616078
+3      0.6537742    -1.1010497         1.1607163   1.0995561
+
+Clustering vector:
+  [1] 2 2 2 2 2 2 2 2 2 2 2 2 1 2 1 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2
+ [38] 2 1 2 2 2 2 1 2 2 2 1 2 2 2 2 2 2 2 1 2 2 2 2 2 2 2 1 2 2 2 1 2 1 2 2 2 1
+ [75] 2 1 2 2 2 2 2 2 2 2 2 1 2 2 2 1 2 2 2 1 2 1 2 2 2 2 2 2 2 1 2 1 2 1 2 1 2
+[112] 2 2 2 2 2 2 2 2 2 2 2 2 1 2 1 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 1 3 3
+[149] 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3
+[186] 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3
+[223] 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3
+[260] 3 3 3 3 3 3 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 2 1 2 1 1 1 1 1 1 1 2
+[297] 1 2 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 2 1 1 1 1 1 1 1 1 1 1 1 1 1
+
+Within cluster sum of squares by cluster:
+[1] 109.4813 120.7030 139.4684
+ (between_SS / total_SS =  72.2 %)
+
+Available components:
+
+[1] "cluster"      "centers"      "totss"        "withinss"     "tot.withinss"
+[6] "betweenss"    "size"         "iter"         "ifault"      </code></pre>
+</div>
+</div>
+<p><strong>Cómo se interpreta la salida.</strong> R resume el modelo: el <strong>tamaño</strong> de cada grupo (<code>cluster sizes</code>), los <strong>centros</strong> (<code>cluster means</code>, las medias de cada variable estandarizada en cada grupo) y el <strong>vector de asignación</strong> (<code>Clustering vector</code>, a qué grupo va cada pingüino). También reporta cuánta variabilidad queda explicada por la separación en grupos (<code>between_SS / total_SS</code>): cuanto más alto ese porcentaje, más “netos” son los grupos.</p>
+</section>
+<section id="visualizar-los-grupos" class="level3" data-number="13.2.3">
+<h3 data-number="13.2.3" class="anchored" data-anchor-id="visualizar-los-grupos"><span class="header-section-number">13.2.3</span> Visualizar los grupos</h3>
+<p><code>fviz_cluster()</code> dibuja los grupos. Como tenemos cuatro variables (cuatro dimensiones), las resume en un plano usando PCA (que veremos luego) y colorea cada punto según su grupo:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="fu">fviz_cluster</span>(km, <span class="at">data =</span> medidas_esc)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="12-no-supervisado_files/figure-html/unnamed-chunk-5-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+<p><strong>Cómo se interpreta.</strong> Cada punto es un pingüino y cada color/elipse, un grupo. Grupos <strong>bien separados</strong> y <strong>compactos</strong> indican un buen agrupamiento. Verás típicamente un grupo muy despegado de los otros dos (que además se rozan un poco): pista de que una especie es muy distinta y las otras dos se parecen más.</p>
+</section>
+<section id="comparar-con-las-especies-reales" class="level3" data-number="13.2.4">
+<h3 data-number="13.2.4" class="anchored" data-anchor-id="comparar-con-las-especies-reales"><span class="header-section-number">13.2.4</span> Comparar con las especies reales</h3>
+<p>Aquí llega la prueba de fuego. El algoritmo <strong>no vio</strong> la especie; ¿coinciden sus grupos con las especies verdaderas? Lo vemos con una tabla cruzada:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="fu">table</span>(<span class="at">grupo =</span> km<span class="sc">$</span>cluster, <span class="at">especie =</span> pinguinos<span class="sc">$</span>species)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>     especie
+grupo Adelie Chinstrap Gentoo
+    1     22        63      0
+    2    124         5      0
+    3      0         0    119</code></pre>
+</div>
+</div>
+<p><strong>Cómo se interpreta.</strong> Cada fila es un grupo del algoritmo y cada columna, una especie real. Si cada grupo se concentra casi por completo en una especie (una celda grande por fila), el clustering <strong>recuperó</strong> las especies solo a partir de las medidas. Es habitual que los <strong>Gentoo</strong> queden aislados casi perfectos, y que algún <strong>Adelie</strong> y <strong>Chinstrap</strong> se mezclen, porque son más parecidos en tamaño. ¡Nada mal para un método que nunca supo qué era una especie!</p>
+</section>
+</section>
+<section id="clustering-jerárquico" class="level2" data-number="13.3">
+<h2 data-number="13.3" class="anchored" data-anchor-id="clustering-jerárquico"><span class="header-section-number">13.3</span> Clustering jerárquico</h2>
+<p>El k-means exige decidir <code>k</code> de antemano. El <strong>clustering jerárquico</strong> ofrece otra mirada: construye una <strong>jerarquía</strong> de grupos en forma de árbol. En su versión <strong>aglomerativa</strong>, empieza con <strong>cada pingüino como su propio grupo</strong> y va <strong>fusionando</strong> los dos grupos más cercanos, una y otra vez, hasta que todo queda en un único gran grupo.</p>
+<p>Para medir la cercanía entre grupos se usa un <strong>criterio de enlace</strong>; usaremos el de <strong>Ward</strong>, que tiende a formar grupos compactos. Primero calculamos las <strong>distancias</strong> entre todos los pingüinos y luego construimos la jerarquía:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Matriz de distancias entre todos los pingüinos (según las medidas estandarizadas)</span></span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>distancias <span class="ot">&lt;-</span> <span class="fu">dist</span>(medidas_esc)</span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Clustering jerárquico con enlace de Ward</span></span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a>hc <span class="ot">&lt;-</span> <span class="fu">hclust</span>(distancias, <span class="at">method =</span> <span class="st">"ward.D2"</span>)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<section id="cuántos-grupos-y-sirve-el-método-del-codo-aquí" class="level3" data-number="13.3.1">
+<h3 data-number="13.3.1" class="anchored" data-anchor-id="cuántos-grupos-y-sirve-el-método-del-codo-aquí"><span class="header-section-number">13.3.1</span> ¿Cuántos grupos? (¿y sirve el método del codo aquí?)</h3>
+<p>Buena pregunta: en el k-means elegimos <code>k</code> con el método del codo; ¿y en el jerárquico? Dos respuestas:</p>
+<ul>
+<li><strong>El propio dendrograma ayuda a decidir.</strong> No hace falta fijar <code>k</code> de antemano, porque construimos <strong>todo el árbol</strong> y decidimos <strong>después</strong> dónde cortarlo. La pista está en las <strong>alturas de las fusiones</strong>: se busca el <strong>mayor salto vertical</strong> sin uniones y se corta ahí, porque fusionar por encima de ese salto juntaría grupos ya muy distintos.</li>
+<li><strong>El método del codo (y el de la silueta) también aplican.</strong> No son exclusivos del k-means. Basta usar <code>hcut</code> (corte jerárquico) en lugar de <code>kmeans</code> dentro de <code>fviz_nbclust()</code>:</li>
+</ul>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="fu">fviz_nbclust</span>(medidas_esc, hcut, <span class="at">method =</span> <span class="st">"wss"</span>)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="12-no-supervisado_files/figure-html/unnamed-chunk-8-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>El codo vuelve a insinuarse en torno a <strong>2-3 grupos</strong>. Sumado a que el árbol muestra unas pocas ramas claras y a que sabemos que hay tres especies, elegimos <strong>k = 3</strong>.</p>
+</section>
+<section id="el-dendrograma" class="level3" data-number="13.3.2">
+<h3 data-number="13.3.2" class="anchored" data-anchor-id="el-dendrograma"><span class="header-section-number">13.3.2</span> El dendrograma</h3>
+<p>El resultado se visualiza con un <strong>dendrograma</strong>, el “árbol” de fusiones. Lo dibujamos pidiendo que resalte los <code>k = 3</code> grupos:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="fu">fviz_dend</span>(hc, <span class="at">k =</span> <span class="dv">3</span>, <span class="at">show_labels =</span> <span class="cn">FALSE</span>)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="12-no-supervisado_files/figure-html/unnamed-chunk-9-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+<p><strong>Cómo se interpreta.</strong> El dendrograma se lee de abajo (cada pingüino) hacia arriba (todos juntos). Cada <strong>unión</strong> en forma de “U” fusiona dos grupos, y la <strong>altura</strong> de esa unión indica <strong>cuán distintos</strong> eran: uniones bajas juntan individuos muy parecidos; uniones altas, grupos ya muy diferentes. Para obtener grupos, <strong>“cortamos” el árbol</strong> a cierta altura: los colores muestran los tres grupos que resultan de cortarlo en <code>k = 3</code>.</p>
+<p>Extraemos esos tres grupos con <code>cutree()</code> y los comparamos con las especies:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a>grupos_hc <span class="ot">&lt;-</span> <span class="fu">cutree</span>(hc, <span class="at">k =</span> <span class="dv">3</span>)</span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a><span class="fu">table</span>(<span class="at">grupo =</span> grupos_hc, <span class="at">especie =</span> pinguinos<span class="sc">$</span>species)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>     especie
+grupo Adelie Chinstrap Gentoo
+    1    146        11      0
+    2      0         0    119
+    3      0        57      0</code></pre>
+</div>
+</div>
+<p><strong>Cómo se interpreta.</strong> Igual que antes: revisamos si cada grupo corresponde a una especie. Comparando esta tabla con la del k-means podemos ver <strong>cuál de los dos métodos</strong> separa mejor las especies en estos datos. A menudo dan resultados parecidos, pero el jerárquico tiene la ventaja de mostrar <strong>toda la estructura</strong> de fusiones, no solo una partición fija.</p>
+</section>
+</section>
+<section id="reducción-de-dimensiones-pca" class="level2" data-number="13.4">
+<h2 data-number="13.4" class="anchored" data-anchor-id="reducción-de-dimensiones-pca"><span class="header-section-number">13.4</span> Reducción de dimensiones: PCA</h2>
+<p>Nuestras cuatro medidas están <strong>correlacionadas</strong> (un pingüino grande suele serlo en todo). El <strong>análisis de componentes principales</strong> (<strong>PCA</strong>, del inglés <em>Principal Component Analysis</em>) aprovecha esa redundancia para <strong>resumir</strong> las cuatro variables en unas pocas <strong>componentes principales</strong>: variables nuevas, combinación de las originales, ordenadas de modo que la <strong>primera</strong> capture la mayor <strong>variabilidad</strong> posible, la <strong>segunda</strong> la mayor parte de lo que queda (y así sucesivamente). Sirve para <strong>visualizar</strong> datos de muchas dimensiones en 2D y para eliminar redundancia.</p>
+<p>Lo calculamos con <code>prcomp()</code> (con <code>scale. = TRUE</code> para estandarizar, como conviene):</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a>pca <span class="ot">&lt;-</span> <span class="fu">prcomp</span>(medidas, <span class="at">scale. =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(pca)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Importance of components:
+                          PC1    PC2     PC3     PC4
+Standard deviation     1.6569 0.8821 0.60716 0.32846
+Proportion of Variance 0.6863 0.1945 0.09216 0.02697
+Cumulative Proportion  0.6863 0.8809 0.97303 1.00000</code></pre>
+</div>
+</div>
+<p><strong>Cómo se interpreta la salida.</strong> La fila <code>Proportion of Variance</code> dice qué fracción de la información total captura <strong>cada componente</strong>, y <code>Cumulative Proportion</code>, la acumulada. Verás que las <strong>dos primeras</strong> componentes juntas capturan la gran mayoría de la variabilidad (típicamente más del 85 %): eso significa que podemos representar a los pingüinos en un <strong>plano</strong> (PC1 y PC2) perdiendo muy poca información.</p>
+<section id="cuánta-variabilidad-captura-cada-componente" class="level3" data-number="13.4.1">
+<h3 data-number="13.4.1" class="anchored" data-anchor-id="cuánta-variabilidad-captura-cada-componente"><span class="header-section-number">13.4.1</span> ¿Cuánta variabilidad captura cada componente?</h3>
+<p>El <strong>gráfico de sedimentación</strong> (<em>scree plot</em>) muestra esa información visualmente:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb17"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="fu">fviz_eig</span>(pca, <span class="at">addlabels =</span> <span class="cn">TRUE</span>)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="12-no-supervisado_files/figure-html/unnamed-chunk-12-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+<p><strong>Cómo se interpreta.</strong> Cada barra es una componente y su altura, el <strong>porcentaje de variabilidad</strong> que explica. Las barras caen rápido: las primeras componentes concentran casi toda la información, y las últimas aportan poco. Por eso nos quedamos con las dos primeras.</p>
+</section>
+<section id="el-biplot-individuos-y-variables-a-la-vez" class="level3" data-number="13.4.2">
+<h3 data-number="13.4.2" class="anchored" data-anchor-id="el-biplot-individuos-y-variables-a-la-vez"><span class="header-section-number">13.4.2</span> El biplot: individuos y variables a la vez</h3>
+<p>El <strong>biplot</strong> representa a los pingüinos en el plano de las dos primeras componentes y, encima, dibuja <strong>flechas</strong> con las variables originales. Coloreamos por especie (solo para comprobar, no para calcular):</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb18"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="fu">fviz_pca_biplot</span>(pca,</span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a>                <span class="at">geom.ind   =</span> <span class="st">"point"</span>,           <span class="co"># los individuos como puntos</span></span>
+<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a>                <span class="at">habillage  =</span> pinguinos<span class="sc">$</span>species, <span class="co"># color según la especie real</span></span>
+<span id="cb18-4"><a href="#cb18-4" aria-hidden="true" tabindex="-1"></a>                <span class="at">addEllipses =</span> <span class="cn">TRUE</span>)             <span class="co"># elipse por especie</span></span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="12-no-supervisado_files/figure-html/unnamed-chunk-13-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+<p><strong>Cómo se interpreta.</strong> Dos lecturas en un solo gráfico:</p>
+<ul>
+<li><strong>Los puntos</strong> (pingüinos): individuos cercanos son parecidos. Verás que las <strong>especies se separan</strong> con claridad en este plano, aunque el PCA nunca usó la especie: la estructura estaba en las medidas.</li>
+<li><strong>Las flechas</strong> (variables): indican cómo influye cada medida en las componentes. Flechas que apuntan en la <strong>misma dirección</strong> están correlacionadas; la <strong>dirección</strong> de una flecha dice hacia qué lado del gráfico crece esa variable. Así sabemos, por ejemplo, qué medidas separan a una especie de otra.</li>
+</ul>
+<p>Un detalle que cierra el círculo: el gráfico <code>fviz_cluster()</code> del k-means usaba <strong>exactamente este plano</strong> (PC1 y PC2) para dibujar los grupos. <strong>Clustering y PCA se complementan</strong>: el PCA nos da un buen mapa en 2D y el clustering marca los grupos sobre él.</p>
+</section>
+<section id="el-pca-no-crea-grupos-los-revela" class="level3" data-number="13.4.3">
+<h3 data-number="13.4.3" class="anchored" data-anchor-id="el-pca-no-crea-grupos-los-revela"><span class="header-section-number">13.4.3</span> El PCA no crea grupos: los revela</h3>
+<p>Aquí conviene aclarar una duda muy razonable. En el biplot coloreamos por <strong>especie</strong>, que es un dato <strong>original</strong>; entonces, ¿qué aportó el PCA? La clave es que <strong>el PCA no forma grupos</strong> ni inventa categorías: solo <strong>rota y proyecta</strong> los datos a unos ejes nuevos (las componentes) que <strong>maximizan la variabilidad visible</strong>. Los grupos que <strong>vemos</strong> ya estaban en las medidas; el PCA solo los <strong>hace visibles</strong> en 2D. Colorear por especie es, por tanto, una forma de <strong>comprobar</strong> que esa estructura coincide con las especies reales, no algo que el PCA haya calculado.</p>
+</section>
+<section id="comparar-los-grupos-del-clustering-con-las-especies" class="level3" data-number="13.4.4">
+<h3 data-number="13.4.4" class="anchored" data-anchor-id="comparar-los-grupos-del-clustering-con-las-especies"><span class="header-section-number">13.4.4</span> Comparar los grupos del clustering con las especies</h3>
+<p>Podemos usar el <strong>mapa del PCA</strong> para comparar de forma justa lo que descubrió el <strong>clustering</strong> (sin etiquetas) con las <strong>especies reales</strong>. Primero extraemos las coordenadas de cada pingüino en las componentes y les añadimos su especie y su grupo de k-means:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb19"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a>puntajes <span class="ot">&lt;-</span> <span class="fu">as_tibble</span>(pca<span class="sc">$</span>x[, <span class="dv">1</span><span class="sc">:</span><span class="dv">3</span>]) <span class="sc">|&gt;</span>   <span class="co"># coordenadas en PC1, PC2 y PC3</span></span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a>    <span class="at">especie      =</span> pinguinos<span class="sc">$</span>species,</span>
+<span id="cb19-4"><a href="#cb19-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">grupo_kmeans =</span> <span class="fu">factor</span>(km<span class="sc">$</span>cluster)    <span class="co"># grupo que asignó el k-means</span></span>
+<span id="cb19-5"><a href="#cb19-5" aria-hidden="true" tabindex="-1"></a>  )</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>Ahora dibujamos el <strong>mismo plano</strong> (PC1 vs PC2) dos veces: coloreado por <strong>especie real</strong> y por <strong>grupo del k-means</strong>:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb20"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(puntajes, <span class="fu">aes</span>(PC1, PC2, <span class="at">color =</span> especie)) <span class="sc">+</span></span>
+<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="at">alpha =</span> <span class="fl">0.7</span>) <span class="sc">+</span></span>
+<span id="cb20-3"><a href="#cb20-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">title =</span> <span class="st">"PCA coloreado por la ESPECIE real"</span>, <span class="at">color =</span> <span class="st">"Especie"</span>)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="12-no-supervisado_files/figure-html/unnamed-chunk-15-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb21"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(puntajes, <span class="fu">aes</span>(PC1, PC2, <span class="at">color =</span> grupo_kmeans)) <span class="sc">+</span></span>
+<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="at">alpha =</span> <span class="fl">0.7</span>) <span class="sc">+</span></span>
+<span id="cb21-3"><a href="#cb21-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">title =</span> <span class="st">"PCA coloreado por el GRUPO de k-means"</span>, <span class="at">color =</span> <span class="st">"Grupo"</span>)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="12-no-supervisado_files/figure-html/unnamed-chunk-16-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+<p><strong>Cómo se interpreta.</strong> Los dos gráficos comparten <strong>las mismas posiciones</strong> (el mapa del PCA); solo cambia el color. Si las <strong>manchas de color coinciden</strong> entre ambos —los mismos pingüinos agrupados igual—, significa que el k-means <strong>recuperó</strong> las especies casi sin verlas. Fíjate menos en los colores concretos (el grupo “1” del k-means no tiene por qué ser del color de “Adelie”) y más en si la <strong>forma de los grupos</strong> es la misma. Donde no coincidan están, justamente, los pingüinos que el algoritmo confundió.</p>
+</section>
+<section id="un-vistazo-en-tres-dimensiones" class="level3" data-number="13.4.5">
+<h3 data-number="13.4.5" class="anchored" data-anchor-id="un-vistazo-en-tres-dimensiones"><span class="header-section-number">13.4.5</span> Un vistazo en tres dimensiones</h3>
+<p>Con dos componentes vemos casi toda la estructura, pero podemos añadir la <strong>tercera</strong> para un gráfico <strong>3D interactivo</strong> (puedes rotarlo con el ratón). Usamos <code>plotly</code>:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb22"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(plotly)</span>
+<span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-3"><a href="#cb22-3" aria-hidden="true" tabindex="-1"></a><span class="fu">plot_ly</span>(puntajes,</span>
+<span id="cb22-4"><a href="#cb22-4" aria-hidden="true" tabindex="-1"></a>        <span class="at">x =</span> <span class="sc">~</span>PC1, <span class="at">y =</span> <span class="sc">~</span>PC2, <span class="at">z =</span> <span class="sc">~</span>PC3,</span>
+<span id="cb22-5"><a href="#cb22-5" aria-hidden="true" tabindex="-1"></a>        <span class="at">color =</span> <span class="sc">~</span>especie,</span>
+<span id="cb22-6"><a href="#cb22-6" aria-hidden="true" tabindex="-1"></a>        <span class="at">type =</span> <span class="st">"scatter3d"</span>, <span class="at">mode =</span> <span class="st">"markers"</span>,</span>
+<span id="cb22-7"><a href="#cb22-7" aria-hidden="true" tabindex="-1"></a>        <span class="at">marker =</span> <span class="fu">list</span>(<span class="at">size =</span> <span class="dv">3</span>)) <span class="sc">|&gt;</span></span>
+<span id="cb22-8"><a href="#cb22-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">layout</span>(<span class="at">title =</span> <span class="st">"Los pingüinos en 3 componentes principales"</span>)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div class="plotly html-widget html-fill-item" id="htmlwidget-786d9d3fe28ddcdfc642" style="width:100%;height:417px;"></div>
+<script type="application/json" data-for="htmlwidget-786d9d3fe28ddcdfc642">{"x":{"visdat":{"61605bd2265":["function () ","plotlyVisDat"]},"cur_data":"61605bd2265","attrs":{"61605bd2265":{"x":{},"y":{},"z":{},"mode":"markers","marker":{"size":3},"color":{},"alpha_stroke":1,"sizes":[10,100],"spans":[1,20],"type":"scatter3d"}},"layout":{"margin":{"b":40,"l":60,"t":25,"r":10},"title":"Los pingüinos en 3 componentes principales","scene":{"xaxis":{"title":"PC1"},"yaxis":{"title":"PC2"},"zaxis":{"title":"PC3"}},"hovermode":"closest","showlegend":true},"source":"A","config":{"modeBarButtonsToAdd":["hoverclosest","hovercompare"],"showSendToCloud":false},"data":[{"x":[-1.8508077514031842,-1.3142762146899336,-1.3745365635194013,-1.8824554848138195,-1.9170957179611443,-1.770356120557715,-0.81726635219886812,-1.7962545582875475,-1.9532095546334303,-1.5671647492305065,-1.7453746196050939,-1.5734059027266092,-0.80351099301634388,-2.3466466399987267,-1.0034763229334236,-2.4046297369344041,-2.1105221467137665,-1.8542668220531395,-1.5027489501537947,-1.5787619947158962,-1.9255694447921603,-1.7603014761704654,-1.7010535087849121,-2.7100961830147354,-1.6798002395452998,-1.8771247589951305,-1.9079424194746835,-1.6543429727309549,-1.5161213136646376,-1.4442933306406576,-1.4384593784770527,-1.6322051089162075,-1.7307465352725524,-2.4040412628283594,-1.135937977282502,-2.2931199051759994,-0.97038844332885188,-2.3054372463199027,-0.57753282195319788,-2.0076586091505093,-0.87893991052915421,-1.926356910764039,-1.7803061139733423,-1.4072835874798133,-1.5715639153438437,-1.1448210563142516,-1.8632793605943134,-0.78555169287527937,-2.4442139448136082,-1.2622829425119806,-1.5466875889107181,-1.2186145232703165,-2.2553711981715825,-1.52130316564915,-2.0131274206194751,-1.1347103195787802,-1.5685530936378804,-0.92603824488676711,-2.241522545190592,-0.91228775630886927,-1.3397906323047089,-1.2389044932372859,-1.798227632500099,-0.59113606395673157,-2.1082475805319953,-1.2674362191265522,-1.0245570248694555,-0.40387099158667478,-1.5700757793341147,-0.58578106444402389,-0.93901632358597664,-1.9244426712279215,-1.4541602723625744,-0.93610743305469379,-1.9664362989508206,-0.046762450345867346,-1.7891428305096624,-1.5234947027290302,-1.67928565620888,-1.5939995268269453,-1.8407142895412398,-1.8545019796299314,-1.5527346210245132,-1.6196639107524753,-1.26333259337879,-0.20009276223842459,-2.0240493960042429,-1.0041096001871883,-1.8679897824173943,-0.26363096562104249,-1.5772500972641117,-0.68379446733466098,-2.52549407794654,-0.7784544976427108,-1.5932417287015841,-0.38559512073082952,-1.7983133926342898,-1.5103855372605861,-1.9994265377607232,-1.8546141642658267,-0.84753540326391885,-1.7161211932682214,-1.9818113931642736,-0.21321379707143695,-0.737130779816215,-0.64390602509747552,-1.4799713226378535,-0.7388287525524202,-1.7006516901879036,-0.63185728750492987,-1.8399634336201789,-1.6070488331150292,-1.7322411805031797,-1.6254768211498649,-1.9501221225425516,-1.6608932423644753,-1.8256180296879903,-0.66984654623863837,-1.8790821856545159,-0.87568147036130584,-1.5654958528202951,-0.61898601064557757,-1.6011754721378535,0.070075432875667198,-1.658203338369495,-1.1324087374353282,-1.6779134716671842,-0.70732289421602002,-1.6858024799283844,-0.96889705273894844,-1.8790104457531276,-1.1076861554410051,-1.6535452420624996,-0.80372459669605678,-1.1803717397308104,-1.363180950943971,-1.97293209232112,-1.0202284836496576,-1.6744144798305951,-1.7627475852124399,-1.1105260258072902,-2.0617090882942941,-1.5542648404455721,-1.3432232670965001,-1.570999202679856,-0.61737432153088745],"y":[-0.032021188124824893,0.44286030830818246,0.16098820775533573,0.012332675771171572,-0.81636957770499818,0.3656726589523,-0.50048990134947924,0.24502520823177315,-0.99678284498131065,-0.57721330451091479,0.60932731960372921,-0.086705244481493027,-1.2916121847813875,0.64422158822107278,-1.9694586868233406,0.30850437925424939,0.13628804534881148,0.10898005699866514,0.28869354438006123,0.60302502982425754,0.29694810589270404,-0.13805200826210703,0.18752010925184709,0.20080412856665308,-0.28511326578506518,0.78140506808618193,0.4060839607057069,0.32779303861251458,-0.32591777129498145,0.98620113736280057,-1.0575044342878961,-0.54739961364958611,-0.27198519741186916,-0.06724395592417344,-0.35727216433459041,0.59290888005539233,-0.11733341511531313,0.44872885026292275,-1.0530018023241496,0.99577248947209906,-0.21176052355343838,-0.34236630339693475,0.65642310697255746,-1.4360997909920188,0.33908212903426771,-0.27775260437505678,0.76617467102783965,-0.71007848863193979,0.79365685710161415,-0.24340113285777126,0.48104581752519343,-0.24678265111828612,1.1878354014075923,-0.034484071047400311,1.1242054545984665,-1.3113098567290773,0.83251489207047136,-0.082403252752247358,0.99541969892858617,-0.046922216576633202,1.4060466247466628,-0.4493728503425975,1.230977468123414,-0.6848560198542667,0.47182369871418756,0.0054581835992089933,0.53235628174398375,-0.89280923220134756,0.84928032097021189,-0.41050308861850388,0.5392216041261757,-0.12198891622274514,1.3539626306396999,-0.55251919852274423,1.1172410905817562,-0.10074994763311981,0.18372630260176881,0.076284451145667231,0.56325952986674188,-0.90673740382881496,-0.056624703433574647,0.27029894755314876,-0.16866776487951085,-0.039973974411413281,0.63446643656343749,-0.071081663401270687,1.2061822271436908,0.08714815190026029,0.8925381075779949,-0.36283821222860319,0.11919200417540191,-0.14603319956137378,1.7596335553649194,-0.43892071914289094,0.73923459479293963,-0.86781609011593774,1.276523789340289,-0.46613618588530203,0.21349774211930986,-0.16097973542247873,0.62187682798637312,-0.47680065250125109,0.81964920572471422,-0.70723583598365625,0.95305625629723667,-1.477138679332795,0.3537042793645403,-0.75215597670901768,-0.9138785225346181,-0.30246205558771394,0.78799671907529101,-0.57202290085257013,1.0631310747483691,-0.17403954197595423,0.94721256210995597,-0.30638372118529644,0.56512167452891904,-0.22413155813255864,1.5924681702703114,-0.34911336865632886,0.48661499062949071,-0.19171330528888125,0.68818271196898984,-0.3334827111433693,0.39391425362226812,-0.65604687311430809,0.32005258774216927,0.14816219605327247,0.55084891992565854,0.21567947139996635,0.88774642742318788,-0.74798595757845165,1.1195098532966135,0.17313502957312413,0.5224187247950014,0.4334435326181334,2.0935936130860471,0.47835010845746845,1.0003865770867781,-0.013201888891933675,-0.05376296615223853,0.38852407915395265,0.69478861510530576,0.34828245565690052,0.95736501144064334,-0.24656379567526049],"z":[0.23454869094238928,0.02742879862188824,-0.18940423082621927,0.62792772378384965,0.69999796730275621,-0.028417693477165273,1.3329977168156493,-0.62561263952306079,1.0390513696228245,2.0462181172867657,0.364297340182058,0.36177664447542368,1.0882267789154028,0.46007840021796775,0.57900573191426785,-0.074332239997759064,0.27195284600797653,0.89012264183543555,0.42490682809122871,-0.034645679937548024,0.86205676345547433,-0.076589947988174867,-0.40602796320173573,-0.23862308213714711,0.24344387128192235,-0.66287362256026694,0.38773457820868817,-0.21983099873019341,0.22708510207367524,0.10768316894228924,1.2883698265180064,0.84946964133416392,-0.33672600071028735,0.20981808548957681,0.95072595000201776,-0.035427931882973218,0.31601530733057726,0.16206434471680886,0.59368898164081296,-0.39171726825396957,0.97368118607520193,-0.15754776005034399,0.35691664138276169,0.86155922823566511,-0.13991612615800431,0.68240643830155656,0.47440321237886107,0.60733724033099146,0.12167256871226984,0.074412635951336348,-0.075925411853759284,0.31882513628593018,-0.5754538189778402,0.71625367486529967,-0.12875265254543755,1.2085231788668556,0.00034170918509224268,0.29722124393468924,-0.40505711722064486,0.12174465672962148,0.058812084015914645,0.46118902218526958,-0.2063810402572408,0.86947418208681526,0.99871403249200164,0.3610256808495439,-0.042835524444859663,0.054105648448323149,0.51288954370758488,0.3598729630190946,-0.25605135343215868,0.76989854667078217,-0.0328348115016453,0.38812919865420675,0.16947436282979078,0.50106185963487093,0.67595293767862707,1.3886892308279328,0.12591839467847166,0.39404878088262424,0.92484086349926886,0.42243616571828213,0.71838694485840071,0.3210412963484498,0.68941293899048195,0.67830336180791595,0.29793989326855363,0.64471084432404913,0.042916582730045394,0.93706525691125486,0.4452733493231153,0.74392241036709339,-0.29790349777748681,0.15211134846100582,0.71018528880116372,1.3795161863458909,-0.64713541051590651,1.1874203591574699,-0.0502268030352363,0.11086081597058622,0.2721620571820893,0.88321755946062153,-0.43810566797956024,0.84049366531050274,0.21781802379543608,0.60994612674857485,-0.25421413367738227,0.69865312350613118,0.88693971565758711,0.21661725262023251,-0.58102629166177744,1.1568132823287842,0.10722595538306845,-0.19961151811453931,-0.088938117065866296,0.73952316374723337,-0.56696018705650475,0.36668877528706378,-0.34287870889752159,0.61011631242744069,-0.14867275128709501,0.50610427702060867,-0.44563130751826019,0.16798173018684498,-0.028659847285489315,-0.04148504884089943,0.47994208009697725,1.2152797830802189,-0.023579961837616126,0.0019408440142331951,0.13217360057571181,0.89343278971101669,-0.18425557801359249,0.56065563298245669,-0.29571707958447524,-0.36704287038589589,-0.031470902508149101,-0.18778174514807122,-0.330671069527668,0.24018918276099066,0.72022239041061797,0.31184001744015222,0.41951886957719597,0.45968512592765176,0.31712083993425849,0.42995520845010821],"mode":"markers","marker":{"color":"rgba(102,194,165,1)","size":3,"line":{"color":"rgba(102,194,165,1)"}},"type":"scatter3d","name":"Adelie","textfont":{"color":"rgba(102,194,165,1)"},"error_y":{"color":"rgba(102,194,165,1)"},"error_x":{"color":"rgba(102,194,165,1)"},"line":{"color":"rgba(102,194,165,1)"},"frame":null},{"x":[-0.79264400626786125,-0.38878389265751301,-0.51425346961677554,-1.1935828250780258,-0.30385537024539178,-0.32612328502953802,-1.6334623664937959,-0.078726743114822612,-0.46958722406833336,-0.41619261181467898,-0.51813435341310721,-0.57748314826140157,-0.78113250968130343,0.36903318042129346,-0.71142807937204311,-0.059387724707237424,-0.83364245938717163,-0.13436890552801939,-1.0592328322072122,0.10843633010790246,-1.3956954805083406,-0.65506095063515679,-1.4183856640140855,-0.51046647113943522,-0.78911157975261559,0.090299068450207312,-0.30109211038512063,-0.23259268004946523,-0.68530415730201877,0.55633759387446946,-1.4044313129657269,0.17510514152985671,-1.1895417782470148,0.26065446889363952,-0.47724750470507865,0.074379176853572537,-0.42003843367254268,0.72454839989751774,-1.0421359925195888,0.60055079914285592,0.13855116974191883,-0.83986049957793574,-0.4719766493021107,-0.52861886815888193,-0.14347748019587045,0.46146609945903172,-0.64451547299708234,0.43952293719065766,-0.91632821167990519,-0.030852755594256598,-0.18730016748475986,0.06860833857160234,-0.62801847582401793,0.019253737409672081,-1.3111261923258448,-0.33042805351137061,-0.84889245250441303,-0.13743694588596425,-0.051672387582655938,-1.0719040134282405,0.2145518213310289,-0.50512497966811765,-0.45078325059931784,0.55264285339575936,-0.73880174788665076,-0.367336957792463,0.49161976786365413,-0.21309615037093937],"y":[-0.50154228962455616,-1.5721950303257277,-1.5686018639101502,-0.70498076901005069,-1.9736103085820345,-0.36364492830718126,-0.54941105047560179,-1.1754459480788388,-0.91393359371091931,-1.8584274695842589,-0.50098817158536468,-2.0695197722219985,-0.32993701463889774,-1.241981695425044,-0.11854434287096113,-1.6838101451390424,-1.7507091345433652,-1.7377042485763385,-0.7680058639076075,-1.0058660075584247,0.18606812804870285,-0.5494148511082001,0.44527404561758055,-1.5868806099898747,-0.50573943852717484,-1.6136993157305592,-1.1365082375535986,-1.3073231735384165,-0.46871586204249022,-2.147092417766669,0.66921450665373172,-2.5987956823569549,0.43893754963332055,-1.420816810091643,-1.1464949716892505,-0.20743461470529168,-0.81846564158960511,-2.3681088630572176,0.056120471219990239,-2.1787401035037388,-1.4729731480960067,-0.31907446475391343,-1.476013733423472,-0.029569150694091717,-1.0027191535738496,-1.3099855458258813,-0.88632592349175432,-1.5474656447901181,-1.3479382091631145,-0.64023606609575623,-0.056961746368201463,-1.5305081890396941,-0.18106774114263827,-1.7470167956380445,0.19635523131455143,-1.4883165377563641,0.1908828558978819,-1.6742253787335715,-1.3041144469056769,-1.0124216404307917,-1.7896007812533548,0.01855250937604716,-0.065350555999905066,-2.3440840385942487,-0.24778208130872575,-0.98959039793947301,-1.4826180996087062,-1.259658146558662],"z":[-0.80625838777438308,-0.51016728471279948,-0.96202274125670328,-0.55305002004600223,-0.87427226198919916,-0.24338242612886177,-1.113945595399902,-1.0373810724759878,-0.0030816075815937594,-0.6896954775326043,-0.60232055351374569,-0.66246344735640394,-0.96567613008891451,-0.85340026806696501,-0.88732136135908202,-0.35283101583819582,-0.8613834468391538,-2.2172951627958599,-0.71358531230051403,-0.34667689708926236,-0.56610583611065335,-1.218055055153564,-1.2247999946884145,-0.72630481538121505,-0.92619688711236259,-0.65268846534518454,-1.1068198214668552,-0.56564529640729877,-0.68600123008762437,-0.10173949522658765,-0.7341167345701789,-0.34433968958006189,-0.79024054836802726,-0.51412134609281201,-0.90683406859729687,-0.74972685679882278,-0.54126002629640713,0.4115531231791949,-1.7222515506820439,-0.24234674577736673,-0.12010709643062209,-0.83149570316792398,-0.95960387543692838,-0.81599557055766225,-1.1272153308466226,-0.33197368157280505,-1.3363880341334395,0.19241364308079062,-1.4886552086291625,-1.094025919214064,-1.3292655863445277,-0.66179273697093577,-0.75167186941360109,-0.32101576182441155,-0.66050479007417873,-1.2338473749058358,-1.1351850817208118,-0.11328930966525616,-0.65744120703848763,-0.32411912407697629,-0.52819803598070336,-1.0845239677579663,-0.74610578225862745,-0.86793878833201688,-0.31559176181038706,-0.88666177320841233,-0.32946398272153732,-0.76481572931779007],"mode":"markers","marker":{"color":"rgba(252,141,98,1)","size":3,"line":{"color":"rgba(252,141,98,1)"}},"type":"scatter3d","name":"Chinstrap","textfont":{"color":"rgba(252,141,98,1)"},"error_y":{"color":"rgba(252,141,98,1)"},"error_x":{"color":"rgba(252,141,98,1)"},"line":{"color":"rgba(252,141,98,1)"},"frame":null},{"x":[1.5911740434454944,2.8877082161219669,1.5492402862594161,2.6167476844313704,2.231201234647636,1.5565478305309735,1.4541886229034708,2.0225059786776338,1.1677456603157814,1.8117853343354542,1.284255547797829,2.1666905257480051,1.665932482254296,2.5021941085403103,1.0366368440957476,2.5185870349663686,0.91011112970114705,3.0834210463965581,1.4585204074075333,2.4548433417929285,2.8157189548738093,1.7507110270597521,1.3749770539700736,1.6209781622135511,1.8518668506775517,1.7803641323607577,2.3171362208032988,1.5696219340609501,2.5763980880857891,2.2298883857384273,1.1689393031767823,1.4555996362157724,3.7813278552473459,2.3299854201571497,2.138603794222556,1.5889474444271459,1.4605182675660662,1.1100112176418262,1.7570827550731278,0.70882483698596943,2.7095339199983615,1.2457911146623712,1.8932650507941968,2.5786111791232975,1.761882180254114,1.1535933532014246,2.5996810926937806,1.963238596846228,1.7003682728276437,1.6277894903776953,2.5244463644148318,1.1556122550050731,2.4758113241281809,1.9011842503892384,1.7999464221734747,0.99849222489878486,1.8883571851570817,0.92952027198566911,2.7742091503458832,1.0749518910845155,2.2126507859844184,1.4713383116550534,3.373100895194467,1.8294134520689602,2.7697932217320811,2.8935944936805575,1.6797304257436534,2.8187378904686633,1.7356158822143519,1.8826041339400521,2.1002202506166645,2.0249207926132775,1.5936185252276567,2.9006021506508866,1.4906492895364822,2.7722171966523632,1.730196152916657,2.3517451589048433,1.7031466679891163,2.695930165742864,1.6100923524791912,2.482906892100937,1.5818378562215858,2.6008709687226435,1.4803298084905623,2.6541965041345592,1.8423705003584145,2.8177071417957422,1.9378606602137385,2.6210331065005517,1.4897733211022008,2.605684949040767,1.5168470910196703,2.5697281000915471,1.834020326692908,2.0825565473362668,1.294930496241236,2.4254842174492377,1.993725074978772,3.0848267335290109,1.7052480866426927,2.8576257640103098,1.9088618058995104,1.0175038277309496,2.6818992042490404,1.1244682826620374,1.9724350712205971,2.0980735166239541,3.0816750838445595,1.154869512912353,2.8756395405356954,1.5786970514583258,3.4740603900666311,2.6839536802431208,1.9947137515968234,1.8298972752033829,2.7473705380052054,1.7112783674913832,2.0155037158598033],"y":[1.3397795044938088,-0.46339265583019551,0.69571295883783102,-0.013702697770209687,0.56244082391092243,1.1702526726478875,0.82209205363104843,0.35511432872668031,1.5765451078074937,0.31010871125282757,1.6928527105512425,-0.25275459174609721,1.1879955158969446,0.39230293314522346,0.83558067624167454,-0.1528596273585755,1.702118892617988,0.0158833539397919,0.77554714007476855,0.20098897829131274,0.32822046689688567,0.87480391577045868,0.77895394997654521,0.21275899316495553,1.6822827661025399,0.51297398796607552,0.31459846559172766,0.6554838999470497,-0.040714967312657446,0.28327644062611784,1.2794896624524459,0.87335969826123205,-1.8332565344722984,0.29819755399073422,-0.25517226054332109,1.4781998910170069,-0.2058128243905652,1.4240192385617823,-0.035811680917061106,1.5642500671685182,-0.29613599279498592,1.2448338903171359,0.20209708351447134,-0.3389990189605519,1.2906836743009982,1.1515188501634888,-0.32599387776728023,1.3732487710902044,0.3097456000499334,0.84777667524613154,0.63281712898363507,0.97427545299262863,0.11976440705431632,0.77025220660837301,0.5150926937289555,1.329426414928621,0.62668647996232663,1.138450966897522,-0.086267495537740047,1.2147255006624917,0.56138965956834963,1.1089245438887965,-0.68840701588471531,0.94610521377917445,-0.64359427495144583,-0.37716955719568268,1.1981208354555808,0.0025111700558018979,0.41062505521950726,0.284914778343062,0.077865917613220939,0.58004252477152907,0.5580501112065408,-0.19794535242374878,0.77315335682295216,-0.60847775607457955,1.170581577645992,0.002135181228063332,0.47264675686530522,-0.42730196683065635,0.60929798394249124,-0.2659570973737303,1.2047459738148043,-0.94517577420721743,1.1385572158200032,0.28590831454386906,0.82666107771023234,-0.96263957690601876,0.41275732586841363,-0.99897510025102487,0.85588233067640518,-0.32043022441001068,0.87445112522694712,-0.25947945900101832,-0.11601377426924575,0.64579994131720853,0.59362001894714644,-0.62018306637371901,0.31208883159272183,-1.3836175917297719,0.24239577874733512,0.18079681700570738,-0.0061401524585672912,1.1976514753302059,-0.61086121866701482,1.3177576856363857,0.25796453203863517,-0.001280210484036759,-0.30304793539838221,0.80145582386133007,-0.60902791105245324,0.97432307349358871,-0.91607854149824908,-0.31644472366245313,0.97530373206954968,0.78333109779490118,-0.26615518064276572,0.72478443629710776,-0.33604800429812454],"z":[-0.72059226252877939,0.69342256313842809,-0.88504270506441496,0.25343402194885911,0.11304434809008934,-0.68281995822444186,-0.11517074665199056,0.31216705882163209,-0.45556260174818353,0.21791711997173613,0.15921802472212579,0.42160221514143092,-0.38122020185993111,0.33768399608563127,-0.61993863962019169,0.53717485605592374,-0.44808258451160404,0.83888648514619635,-0.26447257166187521,0.19471565022446535,0.03533307030886701,0.11280857981072878,-0.52629085506891993,0.28966286205661562,0.068562266649835113,0.19854581605087973,0.38138028815841551,-0.6728220933881458,0.19851451674826071,0.32895405344121925,-0.0033741583644634199,0.014792836959142908,-0.025881962449561868,-0.09781289703639906,0.49248722075149659,0.16311002994061485,1.0515827242300224,-0.54814694406738695,0.088621815703436413,-0.66774397115975914,0.59132445781320153,-0.68231094262051217,-0.47464300920083508,0.30319693137475601,0.1195045708993242,-0.73605105299751827,0.24349977070719764,-0.083367515466041597,0.6026182125083297,-0.32274608382068964,-0.068447265701292448,-0.43396719480273427,-0.19806143410474386,-0.11309335307782342,0.44012975339905408,-0.49652577519244373,0.25815193790057117,-0.18606600088733347,0.21889977201121447,-0.76786630701130276,0.39159782956354822,-0.54519238565054062,0.038595496005500163,-0.18738416219927756,0.82503300924918832,0.78718630028122316,0.099679922007098798,0.10194095065011199,-0.25141852430824668,0.29899475321327845,0.16100697436270145,0.1938612992786154,-0.13543000648451808,0.86652393232844482,-0.62904909098853268,0.6162017727164415,-0.23401858432104278,1.3447860562505787,-0.68325280045372172,-0.086977109622117355,-0.3884149544356425,0.24865406081869779,-0.24930752576825771,0.70848157939153,0.047495841098226299,-0.40947697993875898,-0.41966729641549744,0.48782707530917202,-0.047255170393525225,0.35377902934757011,-0.16844108368976135,0.57110674590857036,0.099468730844052666,0.03487741967429614,-0.14956059829394674,-0.050989886370505777,-0.7742395653768952,0.19251151298978264,-0.22138481941667848,0.044432188164499342,0.063941032306399803,0.33740029434941143,0.62648367594630028,0.25081917255813369,-0.14641568811348615,-0.21406772872048008,0.15645504433619972,-0.35341554797670283,0.79730452324907297,0.16124736495153938,0.37021660875947471,-0.52852751787352992,0.13960524532500029,0.89848820145585884,-0.37885523796169418,-0.24039591706085867,0.41867643359455431,0.26236898699680222,0.15509731508529312],"mode":"markers","marker":{"color":"rgba(141,160,203,1)","size":3,"line":{"color":"rgba(141,160,203,1)"}},"type":"scatter3d","name":"Gentoo","textfont":{"color":"rgba(141,160,203,1)"},"error_y":{"color":"rgba(141,160,203,1)"},"error_x":{"color":"rgba(141,160,203,1)"},"line":{"color":"rgba(141,160,203,1)"},"frame":null}],"highlight":{"on":"plotly_click","persistent":false,"dynamic":false,"selectize":false,"opacityDim":0.20000000000000001,"selected":{"opacity":1},"debounce":0},"shinyEvents":["plotly_hover","plotly_click","plotly_selected","plotly_relayout","plotly_brushed","plotly_brushing","plotly_clickannotation","plotly_doubleclick","plotly_deselect","plotly_afterplot","plotly_sunburstclick"],"base_url":"https://plot.ly"},"evals":[],"jsHooks":[]}</script>
+</div>
+</div>
+<p><strong>Cómo se interpreta.</strong> Cada punto es un pingüino situado según sus <strong>tres primeras componentes</strong>, coloreado por especie. Girando la nube se aprecia cómo cada especie ocupa una <strong>región distinta</strong> del espacio. Como la tercera componente aporta poca variabilidad (lo vimos en el scree plot), la vista 3D confirma, sobre todo, lo que ya mostraba el plano 2D; es una buena forma de <strong>explorar</strong> cuando las dos primeras componentes no bastan.</p>
+</section>
+<section id="y-los-hiperparámetros-del-pca" class="level3" data-number="13.4.6">
+<h3 data-number="13.4.6" class="anchored" data-anchor-id="y-los-hiperparámetros-del-pca"><span class="header-section-number">13.4.6</span> ¿Y los hiperparámetros del PCA?</h3>
+<p>En los modelos supervisados afinábamos hiperparámetros por validación cruzada. El PCA es distinto: es un método <strong>determinista</strong> y <strong>sin hiperparámetros que ajustar</strong> —dados los datos y la decisión de estandarizar, siempre produce las mismas componentes—. La única <strong>decisión</strong> que tomamos es <strong>cuántas componentes conservar</strong>. Para eso no hay un “método del codo de grupos”, sino su equivalente en PCA: el <strong>scree plot</strong> y la <strong>varianza acumulada</strong>. La regla habitual es quedarse con las primeras componentes hasta cubrir un porcentaje alto de la variabilidad (por ejemplo, 80-90 %) o hasta el “codo” de las barras. En nuestro caso, <strong>dos componentes</strong> son más que suficientes.</p>
+</section>
+</section>
+<section id="en-resumen" class="level2" data-number="13.5">
+<h2 data-number="13.5" class="anchored" data-anchor-id="en-resumen"><span class="header-section-number">13.5</span> En resumen</h2>
+<p>En este último capítulo exploraste el aprendizaje <strong>no supervisado</strong>, sin variable respuesta:</p>
+<ul>
+<li>El <strong>clustering</strong> para <strong>agrupar</strong> individuos parecidos: <strong>k-means</strong> (con la elección de <code>k</code> por el método del codo) y el <strong>clustering jerárquico</strong> (con su <strong>dendrograma</strong>), comparando ambos con las especies reales.</li>
+<li>El <strong>PCA</strong> para <strong>reducir dimensiones</strong>: resumir las cuatro medidas en pocas <strong>componentes principales</strong>, con su <strong>scree plot</strong>, su <strong>biplot</strong>, una comparación de los <strong>grupos del clustering frente a las especies</strong> sobre el mapa del PCA y un vistazo <strong>3D interactivo</strong>. Vimos que el PCA no <em>crea</em> grupos: los <strong>revela</strong>, y que su única decisión (cuántas componentes conservar) no es un hiperparámetro que se ajuste por validación cruzada.</li>
+<li>La idea clave: estos métodos <strong>descubren estructura</strong> solo con las medidas, y esa estructura <strong>coincide</strong> en gran parte con las especies reales.</li>
+</ul>
+<p>Con esto cierras un recorrido completo: de abrir RStudio y describir datos, a inferir, contrastar hipótesis, diseñar experimentos y, finalmente, construir modelos de <strong>aprendizaje automático</strong> supervisado y no supervisado. Tienes ya una base sólida y moderna para el <strong>análisis de datos</strong> con R.</p>
+</section>
+<section id="para-practicar" class="level2" data-number="13.6">
+<h2 data-number="13.6" class="anchored" data-anchor-id="para-practicar"><span class="header-section-number">13.6</span> Para practicar</h2>
+<p>Explora el aprendizaje no supervisado <strong>cambiando las variables y el número de grupos</strong>:</p>
+<ul>
+<li><strong>Otra selección de variables:</strong> repite el <em>k-means</em> usando solo las dos medidas del pico (<code>bill_length_mm</code> y <code>bill_depth_mm</code>). ¿Siguen apareciendo grupos claros?</li>
+<li><strong>Número de grupos:</strong> usa el método del codo (<code>fviz_nbclust</code>) para justificar un k distinto de 3 y compara el resultado con las especies reales.</li>
+<li><strong>Clustering jerárquico:</strong> aplica un enlace distinto (por ejemplo <code>complete</code> en lugar de <code>ward.D2</code>) y observa si el dendrograma cambia mucho.</li>
+<li><strong>PCA:</strong> proyecta los datos con PCA y colorea los puntos por isla en lugar de por especie; interpreta qué separa cada componente.</li>
+</ul>
+
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copiado");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copiado");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+<nav class="page-navigation">
+  <div class="nav-page nav-page-previous">
+      <a href="./11-regresion-validacion.html" class="pagination-link" aria-label="Regresión predictiva y validación">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">12</span>&nbsp; <span class="chapter-title">Regresión predictiva y validación</span></span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+  </div>
+</nav>
+</div> <!-- /content -->
+
+
+
+
+</body></html>

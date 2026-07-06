@@ -1,0 +1,1292 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="es" xml:lang="es"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.8.25">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>1&nbsp; Introducción a R y RStudio – Análisis de datos con R: de la estadística al aprendizaje automático</title>
+<style>
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="./">
+<link href="./02-conceptos-datos.html" rel="next">
+<link href="./index.html" rel="prev">
+<script src="site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/axe/axe-check.js" type="module"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-7b89279ff1a6dce999919e0e67d4d9ec.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-ef4d8e9faa04af36b84e1866e7343808.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No se han encontrado resultados",
+    "search-matching-documents-text": "documentos encontrados",
+    "search-copy-link-title": "Copiar el enlace en la búsqueda",
+    "search-hide-matches-text": "Ocultar resultados adicionales",
+    "search-more-match-text": "resultado adicional en este documento",
+    "search-more-matches-text": "resultados adicionales en este documento",
+    "search-clear-button-title": "Borrar",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancelar",
+    "search-submit-button-title": "Enviar",
+    "search-label": "Buscar"
+  }
+}</script>
+<link href="site_libs/pagedtable-1.1/css/pagedtable.css" rel="stylesheet">
+
+<script src="site_libs/pagedtable-1.1/js/pagedtable.js"></script>
+
+
+
+</head>
+
+<body class="nav-sidebar floating quarto-light">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Alternar barra lateral" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./01-introduccion-r.html">Estadística con R</a></li><li class="breadcrumb-item"><a href="./01-introduccion-r.html"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">Introducción a R y RStudio</span></a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Alternar barra lateral" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Buscar" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header sidebar-header-stacked">
+      <a href="./index.html" class="sidebar-logo-link">
+      </a>
+    <div class="sidebar-title mb-0 py-0">
+      <a href="./">Análisis de datos con R: de la estadística al aprendizaje automático</a> 
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Buscar"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Prefacio</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true">
+ <span class="menu-text">Estadística con R</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true" aria-label="Alternar sección">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./01-introduccion-r.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">Introducción a R y RStudio</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./02-conceptos-datos.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">Conceptos fundamentales de los datos</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./03-manejo-datos-dplyr.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Manejo de datos con dplyr</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./03-estadistica-descriptiva.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">Estadística descriptiva</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./04-probabilidad-distribuciones.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Probabilidad y distribuciones</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./05-muestreo-estimacion.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Inferencia estadística: muestreo y estimación</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./06-pruebas-hipotesis.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Pruebas de hipótesis</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./07-correlacion-regresion.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Relación entre variables: correlación y regresión</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./08-diseno-experimental.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Diseño experimental</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true">
+ <span class="menu-text">Introducción a la ciencia de datos</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true" aria-label="Alternar sección">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-2" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./09-fundamentos-ml.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">Introducción al aprendizaje automático</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./10-clasificacion.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">11</span>&nbsp; <span class="chapter-title">Modelos de clasificación</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./11-regresion-validacion.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">12</span>&nbsp; <span class="chapter-title">Regresión predictiva y validación</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./12-no-supervisado.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">13</span>&nbsp; <span class="chapter-title">Aprendizaje no supervisado: clustering y PCA</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">En esta página</h2>
+   
+  <ul>
+  <li><a href="#qué-es-r-y-qué-es-rstudio" id="toc-qué-es-r-y-qué-es-rstudio" class="nav-link active" data-scroll-target="#qué-es-r-y-qué-es-rstudio"><span class="header-section-number">1.1</span> ¿Qué es R y qué es RStudio?</a></li>
+  <li><a href="#la-interfaz-de-rstudio" id="toc-la-interfaz-de-rstudio" class="nav-link" data-scroll-target="#la-interfaz-de-rstudio"><span class="header-section-number">1.2</span> La interfaz de RStudio</a>
+  <ul class="collapse">
+  <li><a href="#qué-es-un-script" id="toc-qué-es-un-script" class="nav-link" data-scroll-target="#qué-es-un-script"><span class="header-section-number">1.2.1</span> ¿Qué es un script?</a></li>
+  </ul></li>
+  <li><a href="#r-como-calculadora" id="toc-r-como-calculadora" class="nav-link" data-scroll-target="#r-como-calculadora"><span class="header-section-number">1.3</span> R como calculadora</a></li>
+  <li><a href="#variables-qué-son-y-cómo-se-crean" id="toc-variables-qué-son-y-cómo-se-crean" class="nav-link" data-scroll-target="#variables-qué-son-y-cómo-se-crean"><span class="header-section-number">1.4</span> Variables: qué son y cómo se crean</a>
+  <ul class="collapse">
+  <li><a href="#reglas-para-nombrar-variables" id="toc-reglas-para-nombrar-variables" class="nav-link" data-scroll-target="#reglas-para-nombrar-variables"><span class="header-section-number">1.4.1</span> Reglas para nombrar variables</a></li>
+  </ul></li>
+  <li><a href="#tipos-de-datos-en-r" id="toc-tipos-de-datos-en-r" class="nav-link" data-scroll-target="#tipos-de-datos-en-r"><span class="header-section-number">1.5</span> Tipos de datos en R</a>
+  <ul class="collapse">
+  <li><a href="#el-tipo-texto-y-las-comillas" id="toc-el-tipo-texto-y-las-comillas" class="nav-link" data-scroll-target="#el-tipo-texto-y-las-comillas"><span class="header-section-number">1.5.1</span> El tipo texto y las comillas</a></li>
+  </ul></li>
+  <li><a href="#estructuras-de-datos" id="toc-estructuras-de-datos" class="nav-link" data-scroll-target="#estructuras-de-datos"><span class="header-section-number">1.6</span> Estructuras de datos</a>
+  <ul class="collapse">
+  <li><a href="#vectores" id="toc-vectores" class="nav-link" data-scroll-target="#vectores"><span class="header-section-number">1.6.1</span> Vectores</a></li>
+  <li><a href="#factores" id="toc-factores" class="nav-link" data-scroll-target="#factores"><span class="header-section-number">1.6.2</span> Factores</a></li>
+  <li><a href="#data-frames" id="toc-data-frames" class="nav-link" data-scroll-target="#data-frames"><span class="header-section-number">1.6.3</span> Data frames</a></li>
+  </ul></li>
+  <li><a href="#funciones" id="toc-funciones" class="nav-link" data-scroll-target="#funciones"><span class="header-section-number">1.7</span> Funciones</a></li>
+  <li><a href="#paquetes-ampliando-lo-que-r-puede-hacer" id="toc-paquetes-ampliando-lo-que-r-puede-hacer" class="nav-link" data-scroll-target="#paquetes-ampliando-lo-que-r-puede-hacer"><span class="header-section-number">1.8</span> Paquetes: ampliando lo que R puede hacer</a></li>
+  <li><a href="#importar-datos-en-distintos-formatos" id="toc-importar-datos-en-distintos-formatos" class="nav-link" data-scroll-target="#importar-datos-en-distintos-formatos"><span class="header-section-number">1.9</span> Importar datos en distintos formatos</a>
+  <ul class="collapse">
+  <li><a href="#csv-valores-separados-por-comas" id="toc-csv-valores-separados-por-comas" class="nav-link" data-scroll-target="#csv-valores-separados-por-comas"><span class="header-section-number">1.9.1</span> <code>.csv</code> — valores separados por comas</a></li>
+  <li><a href="#tsv-valores-separados-por-tabulaciones" id="toc-tsv-valores-separados-por-tabulaciones" class="nav-link" data-scroll-target="#tsv-valores-separados-por-tabulaciones"><span class="header-section-number">1.9.2</span> <code>.tsv</code> — valores separados por tabulaciones</a></li>
+  <li><a href="#xlsx-libros-de-excel" id="toc-xlsx-libros-de-excel" class="nav-link" data-scroll-target="#xlsx-libros-de-excel"><span class="header-section-number">1.9.3</span> <code>.xlsx</code> — libros de Excel</a></li>
+  <li><a href="#cuál-usar" id="toc-cuál-usar" class="nav-link" data-scroll-target="#cuál-usar"><span class="header-section-number">1.9.4</span> ¿Cuál usar?</a></li>
+  </ul></li>
+  <li><a href="#nuestro-conjunto-de-datos-palmerpenguins" id="toc-nuestro-conjunto-de-datos-palmerpenguins" class="nav-link" data-scroll-target="#nuestro-conjunto-de-datos-palmerpenguins"><span class="header-section-number">1.10</span> Nuestro conjunto de datos: palmerpenguins</a></li>
+  <li><a href="#datos-limpios-nuestra-convención-con-na.omit" id="toc-datos-limpios-nuestra-convención-con-na.omit" class="nav-link" data-scroll-target="#datos-limpios-nuestra-convención-con-na.omit"><span class="header-section-number">1.11</span> Datos limpios: nuestra convención con <code>na.omit()</code></a></li>
+  <li><a href="#primeros-pasos-con-dplyr" id="toc-primeros-pasos-con-dplyr" class="nav-link" data-scroll-target="#primeros-pasos-con-dplyr"><span class="header-section-number">1.12</span> Primeros pasos con dplyr</a></li>
+  <li><a href="#en-resumen" id="toc-en-resumen" class="nav-link" data-scroll-target="#en-resumen"><span class="header-section-number">1.13</span> En resumen</a></li>
+  <li><a href="#para-practicar" id="toc-para-practicar" class="nav-link" data-scroll-target="#para-practicar"><span class="header-section-number">1.14</span> Para practicar</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+<div style="text-align:center; margin: 0 0 1.25rem 0; font-size: 0.9rem;">
+  <a href="https://www.linkedin.com/in/diegomauriciogomezlondono/" target="_blank" rel="noopener">
+    <i class="bi bi-linkedin"></i> LinkedIn
+  </a>
+  &nbsp;&nbsp;·&nbsp;&nbsp;
+  <a href="https://scienti.minciencias.gov.co/cvlac/visualizador/generarCurriculoCv.do?cod_rh=0001663750" target="_blank" rel="noopener">
+    <i class="bi bi-person-vcard"></i> CvLAC
+  </a>
+</div>
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./01-introduccion-r.html">Estadística con R</a></li><li class="breadcrumb-item"><a href="./01-introduccion-r.html"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">Introducción a R y RStudio</span></a></li></ol></nav>
+<div class="quarto-title">
+<h1 class="title"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">Introducción a R y RStudio</span></h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<p>En este primer capítulo no haremos estadística todavía. El objetivo es conocer a fondo las herramientas con las que trabajaremos durante todo el libro: el lenguaje <strong>R</strong> y el entorno <strong>RStudio</strong>. Aprenderás qué es una variable y cómo se crea, qué tipos de datos existen, cómo se organizan en estructuras como vectores y tablas, y cómo cargar y preparar nuestro conjunto de datos. Tómate este capítulo con calma: todo lo que viene después se apoya en estas ideas.</p>
+<section id="qué-es-r-y-qué-es-rstudio" class="level2" data-number="1.1">
+<h2 data-number="1.1" class="anchored" data-anchor-id="qué-es-r-y-qué-es-rstudio"><span class="header-section-number">1.1</span> ¿Qué es R y qué es RStudio?</h2>
+<p><strong>R</strong> es un lenguaje de programación creado específicamente para el análisis estadístico y la representación gráfica de datos. Es gratuito, de código abierto y uno de los estándares en investigación científica y análisis de datos.</p>
+<p><strong>RStudio</strong> es un <em>entorno de desarrollo integrado</em> (IDE): un programa que hace mucho más cómodo escribir, ejecutar y organizar código en R. Una analogía útil: R es el <strong>motor</strong> que hace los cálculos, y RStudio es el <strong>tablero del auto</strong> desde el que lo conducimos con comodidad.</p>
+<p>Para trabajar necesitas instalar <strong>primero R</strong> y <strong>luego RStudio</strong>:</p>
+<ul>
+<li>R se descarga desde <a href="https://cran.r-project.org" class="uri">https://cran.r-project.org</a></li>
+<li>RStudio Desktop (versión gratuita) desde <a href="https://posit.co/download/rstudio-desktop/" class="uri">https://posit.co/download/rstudio-desktop/</a></li>
+</ul>
+</section>
+<section id="la-interfaz-de-rstudio" class="level2" data-number="1.2">
+<h2 data-number="1.2" class="anchored" data-anchor-id="la-interfaz-de-rstudio"><span class="header-section-number">1.2</span> La interfaz de RStudio</h2>
+<p>Cuando trabajas en RStudio, la ventana se divide en cuatro paneles. Vale la pena reconocerlos porque los usarás todo el tiempo:</p>
+<ul>
+<li><strong>Editor de scripts</strong> (arriba a la izquierda): donde escribes y guardas tu código en archivos <code>.R</code> o <code>.qmd</code>. Escribir aquí —y no directamente en la consola— te permite guardar tu trabajo y repetirlo después.</li>
+<li><strong>Consola</strong> (abajo a la izquierda): donde R ejecuta las órdenes y muestra los resultados. El símbolo <code>&gt;</code> indica que R está listo para recibir una instrucción.</li>
+<li><strong>Environment / History</strong> (arriba a la derecha): el panel <em>Environment</em> lista los objetos (datos y variables) que tienes cargados en memoria; <em>History</em> guarda las órdenes ejecutadas.</li>
+<li><strong>Files / Plots / Packages / Help</strong> (abajo a la derecha): explorador de archivos, gráficos generados, paquetes instalados y sistema de ayuda.</li>
+</ul>
+<div id="fig-interfaz" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-interfaz-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="imagenes/rstudio-interfaz.png" class="img-fluid figure-img" style="width:90.0%">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-interfaz-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figura&nbsp;1.1: Interfaz de RStudio con sus paneles.
+</figcaption>
+</figure>
+</div>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Importante</span>Al abrir RStudio puede que veas solo tres paneles
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>La primera vez que abres RStudio es normal que <strong>el editor de scripts no aparezca</strong>: en su lugar, la consola ocupa todo el lado izquierdo. Ese panel de edición aparece en cuanto <strong>creas o abres un script</strong>. Lo hacemos en la siguiente sección.</p>
+</div>
+</div>
+<section id="qué-es-un-script" class="level3" data-number="1.2.1">
+<h3 data-number="1.2.1" class="anchored" data-anchor-id="qué-es-un-script"><span class="header-section-number">1.2.1</span> ¿Qué es un script?</h3>
+<p>Un <strong>script</strong> es simplemente un archivo de texto donde escribes y guardas tus órdenes de R, una debajo de otra. En lugar de teclear comandos sueltos en la consola (que se pierden al cerrar el programa), un script te permite <strong>conservar todo tu análisis</strong>, corregirlo, repetirlo y compartirlo. Es el documento de trabajo de cualquier proyecto en R.</p>
+<p>Para crear uno nuevo ve al menú <strong>File → New File → R Script</strong>, o usa el atajo <strong>Ctrl + Shift + N</strong> (Windows) / <strong>Cmd + Shift + N</strong> (Mac). Al hacerlo, aparece el panel del editor en la parte superior izquierda.</p>
+<div id="fig-crear-script" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-crear-script-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="imagenes/crear-script.png" class="img-fluid figure-img" style="width:90.0%">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-crear-script-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figura&nbsp;1.2: Cómo crear un script nuevo desde el menú File → New File → R Script.
+</figcaption>
+</figure>
+</div>
+<p>Un flujo de trabajo típico es: escribes una línea en el <strong>editor</strong> (el script), la ejecutas, y observas el resultado en la <strong>consola</strong>. Para ejecutar la línea donde está el cursor (o el texto seleccionado), presiona <strong>Ctrl + Enter</strong> (Windows) o <strong>Cmd + Enter</strong> (Mac).</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Comentarios en el código
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Todo lo que escribas después de un <code>#</code> es un <strong>comentario</strong>: R lo ignora. Sirve para explicar qué hace cada parte del código. Los usaremos a menudo.</p>
+</div>
+</div>
+</section>
+</section>
+<section id="r-como-calculadora" class="level2" data-number="1.3">
+<h2 data-number="1.3" class="anchored" data-anchor-id="r-como-calculadora"><span class="header-section-number">1.3</span> R como calculadora</h2>
+<p>En su nivel más básico, R funciona como una calculadora. Puedes escribir operaciones aritméticas directamente:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="dv">3</span> <span class="sc">+</span> <span class="dv">5</span></span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 8</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="dv">12</span> <span class="sc">/</span> <span class="dv">4</span></span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 3</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="dv">2</span><span class="sc">^</span><span class="dv">10</span>      <span class="co"># potencia: 2 elevado a la 10</span></span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 1024</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="dv">17</span> <span class="sc">%%</span> <span class="dv">5</span>   <span class="co"># resto de la división (módulo)</span></span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 2</code></pre>
+</div>
+</div>
+<p>También entiende operadores de <strong>comparación</strong>, que devuelven un valor lógico (<code>TRUE</code> o <code>FALSE</code>):</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="dv">10</span> <span class="sc">&gt;</span> <span class="dv">7</span></span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] TRUE</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="dv">5</span> <span class="sc">==</span> <span class="dv">5</span>    <span class="co"># ¿son iguales? (ojo: doble igual)</span></span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] TRUE</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="dv">3</span> <span class="sc">!=</span> <span class="dv">4</span>    <span class="co"># ¿son distintos?</span></span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] TRUE</code></pre>
+</div>
+</div>
+<p>Y operadores <strong>lógicos</strong> para combinar condiciones: <code>&amp;</code> (y), <code>|</code> (o), <code>!</code> (no):</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a>(<span class="dv">10</span> <span class="sc">&gt;</span> <span class="dv">7</span>) <span class="sc">&amp;</span> (<span class="dv">2</span> <span class="sc">&gt;</span> <span class="dv">3</span>)   <span class="co"># ¿se cumplen ambas?</span></span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] FALSE</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb17"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a>(<span class="dv">10</span> <span class="sc">&gt;</span> <span class="dv">7</span>) <span class="sc">|</span> (<span class="dv">2</span> <span class="sc">&gt;</span> <span class="dv">3</span>)   <span class="co"># ¿se cumple al menos una?</span></span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] TRUE</code></pre>
+</div>
+</div>
+</section>
+<section id="variables-qué-son-y-cómo-se-crean" class="level2" data-number="1.4">
+<h2 data-number="1.4" class="anchored" data-anchor-id="variables-qué-son-y-cómo-se-crean"><span class="header-section-number">1.4</span> Variables: qué son y cómo se crean</h2>
+<p>Hasta aquí los resultados aparecen y se pierden. Para <strong>guardarlos y reutilizarlos</strong> creamos una <strong>variable</strong>.</p>
+<p>Una variable es, sencillamente, un <strong>nombre que le ponemos a un valor</strong> para poder referirnos a él después. En R, a las variables también se les llama <em>objetos</em>. Crear una variable se llama <strong>asignación</strong>, y se hace con el operador <code>&lt;-</code> (una flecha que apunta del valor hacia el nombre):</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb19"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a>edad <span class="ot">&lt;-</span> <span class="dv">25</span></span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a>edad</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 25</code></pre>
+</div>
+</div>
+<p>Lo que ocurrió: R guardó el valor <code>25</code> bajo el nombre <code>edad</code>. Desde ese momento, cada vez que escribas <code>edad</code>, R lo reemplaza por su valor. Lo verás aparecer en el panel <em>Environment</em>.</p>
+<p>Una vez creada, una variable se usa en cálculos como si fuera su valor:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb21"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a>peso_kg <span class="ot">&lt;-</span> <span class="fl">3.5</span></span>
+<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a>peso_g <span class="ot">&lt;-</span> peso_kg <span class="sc">*</span> <span class="dv">1000</span></span>
+<span id="cb21-3"><a href="#cb21-3" aria-hidden="true" tabindex="-1"></a>peso_g</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 3500</code></pre>
+</div>
+</div>
+<p>Puedes <strong>reasignar</strong> una variable en cualquier momento; el nuevo valor reemplaza al anterior:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb23"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a>contador <span class="ot">&lt;-</span> <span class="dv">1</span></span>
+<span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a>contador <span class="ot">&lt;-</span> contador <span class="sc">+</span> <span class="dv">1</span>   <span class="co"># toma su valor actual, le suma 1 y lo vuelve a guardar</span></span>
+<span id="cb23-3"><a href="#cb23-3" aria-hidden="true" tabindex="-1"></a>contador</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 2</code></pre>
+</div>
+</div>
+<section id="reglas-para-nombrar-variables" class="level3" data-number="1.4.1">
+<h3 data-number="1.4.1" class="anchored" data-anchor-id="reglas-para-nombrar-variables"><span class="header-section-number">1.4.1</span> Reglas para nombrar variables</h3>
+<p>Elegir buenos nombres hace tu código legible. Ten en cuenta:</p>
+<ul>
+<li>Pueden contener letras, números, punto <code>.</code> y guion bajo <code>_</code>, pero <strong>deben empezar por una letra</strong>.</li>
+<li>R <strong>distingue mayúsculas de minúsculas</strong>: <code>Edad</code> y <code>edad</code> son variables diferentes.</li>
+<li>No se permiten espacios ni acentos en el nombre.</li>
+<li>Conviene usar nombres <strong>descriptivos</strong>: <code>masa_corporal</code> es mejor que <code>x</code>.</li>
+</ul>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb25"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a>masa_corporal <span class="ot">&lt;-</span> <span class="dv">4200</span>   <span class="co"># claro y descriptivo</span></span>
+<span id="cb25-2"><a href="#cb25-2" aria-hidden="true" tabindex="-1"></a>masa_corporal</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 4200</code></pre>
+</div>
+</div>
+</section>
+</section>
+<section id="tipos-de-datos-en-r" class="level2" data-number="1.5">
+<h2 data-number="1.5" class="anchored" data-anchor-id="tipos-de-datos-en-r"><span class="header-section-number">1.5</span> Tipos de datos en R</h2>
+<p>No todos los datos son iguales: un número no se trata igual que un texto. R clasifica los valores en varios <strong>tipos</strong>. Conocerlos es clave, porque muchas funciones esperan un tipo concreto. Los cuatro fundamentales son:</p>
+<ul>
+<li><strong>Numérico</strong> (<code>numeric</code>): números, con o sin decimales. Por ejemplo <code>39.1</code> o <code>4200</code>.</li>
+<li><strong>Carácter</strong> (<code>character</code>): texto, siempre <strong>entre comillas</strong>. Por ejemplo <code>"Adelie"</code>.</li>
+<li><strong>Lógico</strong> (<code>logical</code>): solo dos valores, <code>TRUE</code> o <code>FALSE</code>.</li>
+<li><strong>Factor</strong> (<code>factor</code>): un tipo especial para <strong>variables categóricas</strong> (categorías o <em>niveles</em> fijos). Lo veremos en detalle más abajo.</li>
+</ul>
+<p>Para saber de qué tipo es una variable usamos la función <code>class()</code>:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb27"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a><span class="fu">class</span>(<span class="fl">39.1</span>)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] "numeric"</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb29"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a><span class="fu">class</span>(<span class="st">"Adelie"</span>)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] "character"</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb31"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb31-1"><a href="#cb31-1" aria-hidden="true" tabindex="-1"></a><span class="fu">class</span>(<span class="cn">TRUE</span>)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] "logical"</code></pre>
+</div>
+</div>
+<section id="el-tipo-texto-y-las-comillas" class="level3" data-number="1.5.1">
+<h3 data-number="1.5.1" class="anchored" data-anchor-id="el-tipo-texto-y-las-comillas"><span class="header-section-number">1.5.1</span> El tipo texto y las comillas</h3>
+<p>El tipo <strong>carácter</strong> merece una aclaración importante: todo texto debe ir <strong>siempre entre comillas</strong>, dobles <code>"..."</code> o simples <code>'...'</code>. Las comillas son la señal que le dice a R “esto es texto literal, no el nombre de una variable ni una orden”:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb33"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb33-1"><a href="#cb33-1" aria-hidden="true" tabindex="-1"></a>especie <span class="ot">&lt;-</span> <span class="st">"Adelie"</span></span>
+<span id="cb33-2"><a href="#cb33-2" aria-hidden="true" tabindex="-1"></a>especie</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] "Adelie"</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb35"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb35-1"><a href="#cb35-1" aria-hidden="true" tabindex="-1"></a><span class="fu">class</span>(especie)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] "character"</code></pre>
+</div>
+</div>
+<p>Si olvidas las comillas, R cree que <code>Adelie</code> es el nombre de una variable y, al no encontrarla, devuelve un error como <code>object 'Adelie' not found</code>. Por eso:</p>
+<ul>
+<li>Texto → <strong>con comillas</strong>: <code>"Adelie"</code>, <code>"hembra"</code>, <code>"isla Dream"</code>.</li>
+<li>Nombres de variables → <strong>sin comillas</strong>: <code>especie</code>, <code>medidas</code>, <code>pinguinos</code>.</li>
+</ul>
+<p>Un detalle útil: los números también pueden escribirse como texto si los pones entre comillas, pero entonces R <strong>no</strong> los tratará como números y no podrás hacer cálculos con ellos. Compara:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb37"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb37-1"><a href="#cb37-1" aria-hidden="true" tabindex="-1"></a><span class="fu">class</span>(<span class="dv">2024</span>)     <span class="co"># número</span></span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] "numeric"</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb39"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb39-1"><a href="#cb39-1" aria-hidden="true" tabindex="-1"></a><span class="fu">class</span>(<span class="st">"2024"</span>)   <span class="co"># texto: ¡no es un número!</span></span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] "character"</code></pre>
+</div>
+</div>
+<p>Hay un valor especial que aparecerá con frecuencia: <strong><code>NA</code></strong> (<em>Not Available</em>), que representa un <strong>dato faltante o desconocido</strong>. No es un cero ni un texto vacío: es la ausencia de información. Más adelante veremos cómo tratarlo.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb41"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb41-1"><a href="#cb41-1" aria-hidden="true" tabindex="-1"></a>temperatura <span class="ot">&lt;-</span> <span class="cn">NA</span></span>
+<span id="cb41-2"><a href="#cb41-2" aria-hidden="true" tabindex="-1"></a><span class="fu">is.na</span>(temperatura)   <span class="co"># ¿es un dato faltante?</span></span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] TRUE</code></pre>
+</div>
+</div>
+</section>
+</section>
+<section id="estructuras-de-datos" class="level2" data-number="1.6">
+<h2 data-number="1.6" class="anchored" data-anchor-id="estructuras-de-datos"><span class="header-section-number">1.6</span> Estructuras de datos</h2>
+<p>Las variables que hemos visto guardan un solo valor. Pero en estadística trabajamos con <strong>muchos</strong> valores a la vez. Para organizarlos, R ofrece varias estructuras. Veremos las tres esenciales.</p>
+<section id="vectores" class="level3" data-number="1.6.1">
+<h3 data-number="1.6.1" class="anchored" data-anchor-id="vectores"><span class="header-section-number">1.6.1</span> Vectores</h3>
+<p>Un <strong>vector</strong> es una secuencia ordenada de valores <strong>del mismo tipo</strong>. Es la estructura más básica para guardar varios datos. Se construye con la función <code>c()</code> (de <em>combine</em>):</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb43"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb43-1"><a href="#cb43-1" aria-hidden="true" tabindex="-1"></a>medidas <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="fl">39.1</span>, <span class="fl">40.3</span>, <span class="fl">36.7</span>, <span class="fl">38.9</span>, <span class="fl">42.0</span>)</span>
+<span id="cb43-2"><a href="#cb43-2" aria-hidden="true" tabindex="-1"></a>medidas</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 39.1 40.3 36.7 38.9 42.0</code></pre>
+</div>
+</div>
+<p>Podemos preguntar cuántos elementos tiene con <code>length()</code>:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb45"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb45-1"><a href="#cb45-1" aria-hidden="true" tabindex="-1"></a><span class="fu">length</span>(medidas)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 5</code></pre>
+</div>
+</div>
+<p>Para acceder a un elemento concreto usamos <strong>corchetes</strong> <code>[ ]</code> con su posición. En R, las posiciones empiezan en 1:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb47"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb47-1"><a href="#cb47-1" aria-hidden="true" tabindex="-1"></a>medidas[<span class="dv">1</span>]          <span class="co"># el primer valor</span></span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 39.1</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb49"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb49-1"><a href="#cb49-1" aria-hidden="true" tabindex="-1"></a>medidas[<span class="fu">c</span>(<span class="dv">2</span>, <span class="dv">4</span>)]    <span class="co"># el segundo y el cuarto</span></span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 40.3 38.9</code></pre>
+</div>
+</div>
+<p>También podemos seleccionar por una <strong>condición</strong>. Esto se llama <em>indexación lógica</em> y es muy potente:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb51"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb51-1"><a href="#cb51-1" aria-hidden="true" tabindex="-1"></a>medidas[medidas <span class="sc">&gt;</span> <span class="dv">39</span>]   <span class="co"># solo los valores mayores que 39</span></span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 39.1 40.3 42.0</code></pre>
+</div>
+</div>
+<p>Una característica central de R es que las operaciones son <strong>vectorizadas</strong>: se aplican a todos los elementos a la vez, sin escribir bucles. Por ejemplo, convertir todas las medidas:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb53"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb53-1"><a href="#cb53-1" aria-hidden="true" tabindex="-1"></a>medidas <span class="sc">*</span> <span class="dv">2</span></span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 78.2 80.6 73.4 77.8 84.0</code></pre>
+</div>
+</div>
+<p>Y muchas funciones resumen un vector completo en un solo número. Las usaremos sin parar en los capítulos de estadística:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb55"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb55-1"><a href="#cb55-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sum</span>(medidas)     <span class="co"># suma</span></span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 197</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb57"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb57-1"><a href="#cb57-1" aria-hidden="true" tabindex="-1"></a><span class="fu">mean</span>(medidas)    <span class="co"># media (promedio)</span></span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 39.4</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb59"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb59-1"><a href="#cb59-1" aria-hidden="true" tabindex="-1"></a><span class="fu">min</span>(medidas)     <span class="co"># mínimo</span></span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 36.7</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb61"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb61-1"><a href="#cb61-1" aria-hidden="true" tabindex="-1"></a><span class="fu">max</span>(medidas)     <span class="co"># máximo</span></span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 42</code></pre>
+</div>
+</div>
+<p>Los vectores también pueden ser de texto o lógicos, siempre que todos los elementos sean del mismo tipo:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb63"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb63-1"><a href="#cb63-1" aria-hidden="true" tabindex="-1"></a>especies <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"Adelie"</span>, <span class="st">"Gentoo"</span>, <span class="st">"Chinstrap"</span>)</span>
+<span id="cb63-2"><a href="#cb63-2" aria-hidden="true" tabindex="-1"></a>especies</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] "Adelie"    "Gentoo"    "Chinstrap"</code></pre>
+</div>
+</div>
+</section>
+<section id="factores" class="level3" data-number="1.6.2">
+<h3 data-number="1.6.2" class="anchored" data-anchor-id="factores"><span class="header-section-number">1.6.2</span> Factores</h3>
+<p>Cuando una variable de texto representa <strong>categorías</strong> (como la especie o el sexo), lo correcto en R es guardarla como <strong>factor</strong>. Un factor se ve como texto, pero internamente R conoce el conjunto de categorías posibles, llamadas <strong>niveles</strong> (<em>levels</em>). Esto es importante para análisis y gráficos.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb65"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb65-1"><a href="#cb65-1" aria-hidden="true" tabindex="-1"></a>sexo <span class="ot">&lt;-</span> <span class="fu">factor</span>(<span class="fu">c</span>(<span class="st">"hembra"</span>, <span class="st">"macho"</span>, <span class="st">"macho"</span>, <span class="st">"hembra"</span>, <span class="st">"macho"</span>))</span>
+<span id="cb65-2"><a href="#cb65-2" aria-hidden="true" tabindex="-1"></a>sexo</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] hembra macho  macho  hembra macho 
+Levels: hembra macho</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb67"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb67-1"><a href="#cb67-1" aria-hidden="true" tabindex="-1"></a><span class="fu">levels</span>(sexo)   <span class="co"># las categorías posibles</span></span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] "hembra" "macho" </code></pre>
+</div>
+</div>
+<p>Fíjate en que, además de mostrar los valores, R indica los <code>Levels</code>. Más adelante veremos por qué esta distinción entre texto y factor es tan útil en estadística.</p>
+</section>
+<section id="data-frames" class="level3" data-number="1.6.3">
+<h3 data-number="1.6.3" class="anchored" data-anchor-id="data-frames"><span class="header-section-number">1.6.3</span> Data frames</h3>
+<p>El <strong>data frame</strong> es la estructura más importante para nosotros: es una <strong>tabla</strong> en la que las <strong>filas son observaciones</strong> (por ejemplo, cada pingüino) y las <strong>columnas son variables</strong> (especie, masa, etc.). Cada columna es un vector, y distintas columnas pueden ser de distinto tipo. Así es exactamente como vienen organizados los datos reales —y como veremos a continuación, <code>palmerpenguins</code> es un data frame.</p>
+</section>
+</section>
+<section id="funciones" class="level2" data-number="1.7">
+<h2 data-number="1.7" class="anchored" data-anchor-id="funciones"><span class="header-section-number">1.7</span> Funciones</h2>
+<p>Una <strong>función</strong> es una orden que realiza una tarea: recibe unos <strong>argumentos</strong> (datos de entrada), hace algo con ellos y devuelve un resultado. Ya hemos usado varias: <code>c()</code>, <code>mean()</code>, <code>length()</code>. Se reconocen por los paréntesis, dentro de los cuales van los argumentos.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb69"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb69-1"><a href="#cb69-1" aria-hidden="true" tabindex="-1"></a><span class="fu">mean</span>(medidas)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 39.4</code></pre>
+</div>
+</div>
+<p>Muchas funciones aceptan argumentos adicionales que ajustan su comportamiento. Por ejemplo, <code>mean()</code> tiene un argumento <code>na.rm</code> que indica si debe ignorar los valores faltantes:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb71"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb71-1"><a href="#cb71-1" aria-hidden="true" tabindex="-1"></a>con_faltante <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="fl">39.1</span>, <span class="fl">40.3</span>, <span class="cn">NA</span>, <span class="fl">38.9</span>)</span>
+<span id="cb71-2"><a href="#cb71-2" aria-hidden="true" tabindex="-1"></a><span class="fu">mean</span>(con_faltante)              <span class="co"># devuelve NA: un faltante "contamina" el cálculo</span></span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] NA</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb73"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb73-1"><a href="#cb73-1" aria-hidden="true" tabindex="-1"></a><span class="fu">mean</span>(con_faltante, <span class="at">na.rm =</span> <span class="cn">TRUE</span>) <span class="co"># ignora el NA y calcula con el resto</span></span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 39.43333</code></pre>
+</div>
+</div>
+<p>Si alguna vez no recuerdas cómo funciona una función o qué argumentos acepta, escribe <code>?</code> seguido de su nombre para abrir su página de ayuda:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb75"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb75-1"><a href="#cb75-1" aria-hidden="true" tabindex="-1"></a>?mean</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+<section id="paquetes-ampliando-lo-que-r-puede-hacer" class="level2" data-number="1.8">
+<h2 data-number="1.8" class="anchored" data-anchor-id="paquetes-ampliando-lo-que-r-puede-hacer"><span class="header-section-number">1.8</span> Paquetes: ampliando lo que R puede hacer</h2>
+<p>R base ya trae muchas funciones, pero gran parte de su potencia viene de los <strong>paquetes</strong>: colecciones de funciones que la comunidad ha desarrollado y compartido. Un paquete se <strong>instala una sola vez</strong> con <code>install.packages()</code> y se <strong>carga en cada sesión</strong> con <code>library()</code>.</p>
+<p>En este libro usaremos principalmente tres:</p>
+<ul>
+<li><strong><code>palmerpenguins</code></strong>: nuestro conjunto de datos.</li>
+<li><strong><code>dplyr</code></strong>: para manipular y resumir datos.</li>
+<li><strong><code>ggplot2</code></strong>: para hacer gráficos.</li>
+</ul>
+<p>La instalación se hace una sola vez (puedes ejecutarla en la consola):</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb76"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb76-1"><a href="#cb76-1" aria-hidden="true" tabindex="-1"></a><span class="fu">install.packages</span>(<span class="fu">c</span>(<span class="st">"palmerpenguins"</span>, <span class="st">"dplyr"</span>, <span class="st">"ggplot2"</span>))</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Y la carga, al inicio de cada sesión o documento:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb77"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb77-1"><a href="#cb77-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(palmerpenguins)</span>
+<span id="cb77-2"><a href="#cb77-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(dplyr)</span>
+<span id="cb77-3"><a href="#cb77-3" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(ggplot2)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</section>
+<section id="importar-datos-en-distintos-formatos" class="level2" data-number="1.9">
+<h2 data-number="1.9" class="anchored" data-anchor-id="importar-datos-en-distintos-formatos"><span class="header-section-number">1.9</span> Importar datos en distintos formatos</h2>
+<p>En este libro los datos vienen dentro de un paquete (<code>palmerpenguins</code>), lo cual es muy cómodo. Pero en la práctica <strong>tus datos estarán en un archivo</strong> en tu computadora, y lo primero que harás será <strong>importarlos</strong> a R. Los formatos más comunes son tres: <code>.csv</code>, <code>.tsv</code> y <code>.xlsx</code>. Conviene conocerlos porque cada uno se lee de una forma distinta.</p>
+<section id="csv-valores-separados-por-comas" class="level3" data-number="1.9.1">
+<h3 data-number="1.9.1" class="anchored" data-anchor-id="csv-valores-separados-por-comas"><span class="header-section-number">1.9.1</span> <code>.csv</code> — valores separados por comas</h3>
+<p>Es el formato <strong>más universal</strong> para datos tabulares. Un <code>.csv</code> (del inglés <em>comma-separated values</em>) es un archivo de <strong>texto plano</strong>: cada fila es una línea y las columnas se separan con <strong>comas</strong>. Se puede abrir con cualquier programa (Excel, un editor de texto, R) y no depende de ningún software propietario, por lo que es el estándar de intercambio de datos.</p>
+<p>Para leerlo, la función base es <code>read.csv()</code>, aunque es preferible <code>read_csv()</code> del paquete <code>readr</code> (parte de <code>tidyverse</code>), que es más rápida y ordenada:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb78"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb78-1"><a href="#cb78-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(readr)</span>
+<span id="cb78-2"><a href="#cb78-2" aria-hidden="true" tabindex="-1"></a>datos <span class="ot">&lt;-</span> <span class="fu">read_csv</span>(<span class="st">"datos/pinguinos.csv"</span>)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Un detalle importante: en muchos países de habla hispana la coma se usa como <strong>separador decimal</strong>, así que los archivos usan <strong>punto y coma</strong> (<code>;</code>) para separar columnas. En ese caso se usa <code>read_csv2()</code>, que espera <code>;</code> como separador y <code>,</code> como decimal.</p>
+</section>
+<section id="tsv-valores-separados-por-tabulaciones" class="level3" data-number="1.9.2">
+<h3 data-number="1.9.2" class="anchored" data-anchor-id="tsv-valores-separados-por-tabulaciones"><span class="header-section-number">1.9.2</span> <code>.tsv</code> — valores separados por tabulaciones</h3>
+<p>El <code>.tsv</code> (<em>tab-separated values</em>) es casi idéntico al <code>.csv</code>, con una sola diferencia: las columnas se separan con <strong>tabulaciones</strong> en lugar de comas. Es útil cuando <strong>los propios datos contienen comas</strong> (por ejemplo, texto), porque así no se confunden con los separadores de columna. Se lee con <code>read_tsv()</code>:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb79"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb79-1"><a href="#cb79-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(readr)</span>
+<span id="cb79-2"><a href="#cb79-2" aria-hidden="true" tabindex="-1"></a>datos <span class="ot">&lt;-</span> <span class="fu">read_tsv</span>(<span class="st">"datos/pinguinos.tsv"</span>)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+<section id="xlsx-libros-de-excel" class="level3" data-number="1.9.3">
+<h3 data-number="1.9.3" class="anchored" data-anchor-id="xlsx-libros-de-excel"><span class="header-section-number">1.9.3</span> <code>.xlsx</code> — libros de Excel</h3>
+<p>El <code>.xlsx</code> es el formato de <strong>Microsoft Excel</strong>. A diferencia de los anteriores, <strong>no es texto plano</strong>: es un archivo comprimido que puede contener <strong>varias hojas</strong>, fórmulas, formato de celdas, colores, etc. Es muy común porque mucha gente organiza sus datos directamente en Excel.</p>
+<p>R no lee <code>.xlsx</code> de fábrica; hace falta el paquete <code>readxl</code>. Su función <code>read_excel()</code> permite además elegir <strong>qué hoja</strong> leer:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb80"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb80-1"><a href="#cb80-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(readxl)</span>
+<span id="cb80-2"><a href="#cb80-2" aria-hidden="true" tabindex="-1"></a>datos <span class="ot">&lt;-</span> <span class="fu">read_excel</span>(<span class="st">"datos/pinguinos.xlsx"</span>)           <span class="co"># primera hoja</span></span>
+<span id="cb80-3"><a href="#cb80-3" aria-hidden="true" tabindex="-1"></a>datos <span class="ot">&lt;-</span> <span class="fu">read_excel</span>(<span class="st">"datos/pinguinos.xlsx"</span>, <span class="at">sheet =</span> <span class="dv">2</span>) <span class="co"># segunda hoja</span></span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+<section id="cuál-usar" class="level3" data-number="1.9.4">
+<h3 data-number="1.9.4" class="anchored" data-anchor-id="cuál-usar"><span class="header-section-number">1.9.4</span> ¿Cuál usar?</h3>
+<p>En resumen: <strong><code>.csv</code> y <code>.tsv</code></strong> son texto plano, ligeros, universales e ideales para compartir e importar datos; la diferencia entre ellos es solo el separador (coma frente a tabulación). <strong><code>.xlsx</code></strong> es más rico (varias hojas, formato, fórmulas) pero más pesado y atado a Excel. Como regla práctica, para <strong>analizar</strong> datos en R el <code>.csv</code> suele ser la opción más sencilla y confiable; si tus datos ya están en Excel, <code>read_excel()</code> te evita tener que convertirlos.</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Rutas de archivo
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>La cadena entre comillas (por ejemplo <code>"datos/pinguinos.csv"</code>) es la <strong>ruta</strong> donde está el archivo. Lo más cómodo es trabajar dentro de un <strong>proyecto de RStudio</strong> (<code>.Rproj</code>): así las rutas son <em>relativas</em> a la carpeta del proyecto y todo funciona aunque muevas la carpeta de sitio.</p>
+</div>
+</div>
+</section>
+</section>
+<section id="nuestro-conjunto-de-datos-palmerpenguins" class="level2" data-number="1.10">
+<h2 data-number="1.10" class="anchored" data-anchor-id="nuestro-conjunto-de-datos-palmerpenguins"><span class="header-section-number">1.10</span> Nuestro conjunto de datos: palmerpenguins</h2>
+<p>Al cargar el paquete <code>palmerpenguins</code> queda disponible el data frame <code>penguins</code>. Veamos sus primeras filas con <code>head()</code>:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb81"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb81-1"><a href="#cb81-1" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(penguins)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div data-pagedtable="false">
+  <script data-pagedtable-source="" type="application/json">
+{"columns":[{"label":["species"],"name":[1],"type":["fct"],"align":["left"]},{"label":["island"],"name":[2],"type":["fct"],"align":["left"]},{"label":["bill_length_mm"],"name":[3],"type":["dbl"],"align":["right"]},{"label":["bill_depth_mm"],"name":[4],"type":["dbl"],"align":["right"]},{"label":["flipper_length_mm"],"name":[5],"type":["int"],"align":["right"]},{"label":["body_mass_g"],"name":[6],"type":["int"],"align":["right"]},{"label":["sex"],"name":[7],"type":["fct"],"align":["left"]},{"label":["year"],"name":[8],"type":["int"],"align":["right"]}],"data":[{"1":"Adelie","2":"Torgersen","3":"39.1","4":"18.7","5":"181","6":"3750","7":"male","8":"2007"},{"1":"Adelie","2":"Torgersen","3":"39.5","4":"17.4","5":"186","6":"3800","7":"female","8":"2007"},{"1":"Adelie","2":"Torgersen","3":"40.3","4":"18.0","5":"195","6":"3250","7":"female","8":"2007"},{"1":"Adelie","2":"Torgersen","3":"NA","4":"NA","5":"NA","6":"NA","7":"NA","8":"2007"},{"1":"Adelie","2":"Torgersen","3":"36.7","4":"19.3","5":"193","6":"3450","7":"female","8":"2007"},{"1":"Adelie","2":"Torgersen","3":"39.3","4":"20.6","5":"190","6":"3650","7":"male","8":"2007"}],"options":{"columns":{"min":{},"max":[10]},"rows":{"min":[10],"max":[10]},"pages":{}}}
+  </script>
+</div>
+</div>
+</div>
+<p>La función <code>glimpse()</code> (de <code>dplyr</code>) da una mirada compacta y muy útil: lista cada variable, su tipo y sus primeros valores:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb82"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb82-1"><a href="#cb82-1" aria-hidden="true" tabindex="-1"></a><span class="fu">glimpse</span>(penguins)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Rows: 344
+Columns: 8
+$ species           &lt;fct&gt; Adelie, Adelie, Adelie, Adelie, Adelie, Adelie, Adel…
+$ island            &lt;fct&gt; Torgersen, Torgersen, Torgersen, Torgersen, Torgerse…
+$ bill_length_mm    &lt;dbl&gt; 39.1, 39.5, 40.3, NA, 36.7, 39.3, 38.9, 39.2, 34.1, …
+$ bill_depth_mm     &lt;dbl&gt; 18.7, 17.4, 18.0, NA, 19.3, 20.6, 17.8, 19.6, 18.1, …
+$ flipper_length_mm &lt;int&gt; 181, 186, 195, NA, 193, 190, 181, 195, 193, 190, 186…
+$ body_mass_g       &lt;int&gt; 3750, 3800, 3250, NA, 3450, 3650, 3625, 4675, 3475, …
+$ sex               &lt;fct&gt; male, female, female, NA, female, male, female, male…
+$ year              &lt;int&gt; 2007, 2007, 2007, 2007, 2007, 2007, 2007, 2007, 2007…</code></pre>
+</div>
+</div>
+<p>Observa la conexión con lo que aprendimos: cada columna tiene un <strong>tipo</strong>. Las marcadas con <code>&lt;dbl&gt;</code> son numéricas (<em>double</em>), las <code>&lt;fct&gt;</code> son <strong>factores</strong> (categóricas, como <code>species</code>, <code>island</code> y <code>sex</code>) y las <code>&lt;int&gt;</code> son números enteros. Reconocer estos tipos será fundamental: en el próximo capítulo veremos que determinan qué análisis estadístico corresponde a cada variable.</p>
+<p>Podemos consultar las dimensiones de la tabla y los nombres de sus columnas:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb84"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb84-1"><a href="#cb84-1" aria-hidden="true" tabindex="-1"></a><span class="fu">dim</span>(penguins)     <span class="co"># número de filas y de columnas</span></span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 344   8</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb86"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb86-1"><a href="#cb86-1" aria-hidden="true" tabindex="-1"></a><span class="fu">names</span>(penguins)   <span class="co"># nombres de las columnas</span></span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] "species"           "island"            "bill_length_mm"   
+[4] "bill_depth_mm"     "flipper_length_mm" "body_mass_g"      
+[7] "sex"               "year"             </code></pre>
+</div>
+</div>
+</section>
+<section id="datos-limpios-nuestra-convención-con-na.omit" class="level2" data-number="1.11">
+<h2 data-number="1.11" class="anchored" data-anchor-id="datos-limpios-nuestra-convención-con-na.omit"><span class="header-section-number">1.11</span> Datos limpios: nuestra convención con <code>na.omit()</code></h2>
+<p>Como adelantamos en el prefacio, el conjunto original tiene algunos <strong>valores faltantes</strong> (<code>NA</code>). Para que ningún análisis se vea afectado por ellos, a lo largo de todo el libro trabajamos con los datos <strong>ya depurados</strong>. La función <code>na.omit()</code> elimina las filas que contienen algún <code>NA</code>, y guardamos el resultado en un objeto llamado <code>pinguinos</code>:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb88"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb88-1"><a href="#cb88-1" aria-hidden="true" tabindex="-1"></a>pinguinos <span class="ot">&lt;-</span> <span class="fu">na.omit</span>(penguins)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>Comparemos el tamaño antes y después:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb89"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb89-1"><a href="#cb89-1" aria-hidden="true" tabindex="-1"></a><span class="fu">dim</span>(penguins)    <span class="co"># original</span></span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 344   8</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb91"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb91-1"><a href="#cb91-1" aria-hidden="true" tabindex="-1"></a><span class="fu">dim</span>(pinguinos)   <span class="co"># limpio</span></span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 333   8</code></pre>
+</div>
+</div>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb93"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb93-1"><a href="#cb93-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sum</span>(<span class="fu">is.na</span>(pinguinos))</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 0</code></pre>
+</div>
+</div>
+<p>Pasamos de 344 a 333 filas y ya no queda ningún <code>NA</code>. <strong>De aquí en adelante, siempre que digamos “los datos” nos referimos a <code>pinguinos</code>.</strong></p>
+</section>
+<section id="primeros-pasos-con-dplyr" class="level2" data-number="1.12">
+<h2 data-number="1.12" class="anchored" data-anchor-id="primeros-pasos-con-dplyr"><span class="header-section-number">1.12</span> Primeros pasos con dplyr</h2>
+<p>Antes de cerrar el capítulo, veamos un adelanto de <code>dplyr</code>, el paquete que usaremos para manipular datos (lo trabajaremos a fondo en el Capítulo 3). Su idea central es el <strong>pipe</strong> <code>|&gt;</code>, que se lee como “y luego”: toma lo que hay a la izquierda y se lo pasa a la función de la derecha.</p>
+<p>Por ejemplo, para quedarnos solo con los pingüinos de la especie <em>Adelie</em> y ver sus primeras filas:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb95"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb95-1"><a href="#cb95-1" aria-hidden="true" tabindex="-1"></a>pinguinos <span class="sc">|&gt;</span></span>
+<span id="cb95-2"><a href="#cb95-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(species <span class="sc">==</span> <span class="st">"Adelie"</span>) <span class="sc">|&gt;</span></span>
+<span id="cb95-3"><a href="#cb95-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">head</span>()</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div data-pagedtable="false">
+  <script data-pagedtable-source="" type="application/json">
+{"columns":[{"label":["species"],"name":[1],"type":["fct"],"align":["left"]},{"label":["island"],"name":[2],"type":["fct"],"align":["left"]},{"label":["bill_length_mm"],"name":[3],"type":["dbl"],"align":["right"]},{"label":["bill_depth_mm"],"name":[4],"type":["dbl"],"align":["right"]},{"label":["flipper_length_mm"],"name":[5],"type":["int"],"align":["right"]},{"label":["body_mass_g"],"name":[6],"type":["int"],"align":["right"]},{"label":["sex"],"name":[7],"type":["fct"],"align":["left"]},{"label":["year"],"name":[8],"type":["int"],"align":["right"]}],"data":[{"1":"Adelie","2":"Torgersen","3":"39.1","4":"18.7","5":"181","6":"3750","7":"male","8":"2007"},{"1":"Adelie","2":"Torgersen","3":"39.5","4":"17.4","5":"186","6":"3800","7":"female","8":"2007"},{"1":"Adelie","2":"Torgersen","3":"40.3","4":"18.0","5":"195","6":"3250","7":"female","8":"2007"},{"1":"Adelie","2":"Torgersen","3":"36.7","4":"19.3","5":"193","6":"3450","7":"female","8":"2007"},{"1":"Adelie","2":"Torgersen","3":"39.3","4":"20.6","5":"190","6":"3650","7":"male","8":"2007"},{"1":"Adelie","2":"Torgersen","3":"38.9","4":"17.8","5":"181","6":"3625","7":"female","8":"2007"}],"options":{"columns":{"min":{},"max":[10]},"rows":{"min":[10],"max":[10]},"pages":{}}}
+  </script>
+</div>
+</div>
+</div>
+<p>Y para calcular la masa corporal media por especie:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb96"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb96-1"><a href="#cb96-1" aria-hidden="true" tabindex="-1"></a>pinguinos <span class="sc">|&gt;</span></span>
+<span id="cb96-2"><a href="#cb96-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(species) <span class="sc">|&gt;</span></span>
+<span id="cb96-3"><a href="#cb96-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(<span class="at">masa_media =</span> <span class="fu">mean</span>(body_mass_g))</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div data-pagedtable="false">
+  <script data-pagedtable-source="" type="application/json">
+{"columns":[{"label":["species"],"name":[1],"type":["fct"],"align":["left"]},{"label":["masa_media"],"name":[2],"type":["dbl"],"align":["right"]}],"data":[{"1":"Adelie","2":"3706.164"},{"1":"Chinstrap","2":"3733.088"},{"1":"Gentoo","2":"5092.437"}],"options":{"columns":{"min":{},"max":[10]},"rows":{"min":[10],"max":[10]},"pages":{}}}
+  </script>
+</div>
+</div>
+</div>
+<p>No te preocupes si aún no entiendes cada pieza: en el Capítulo 3 desglosaremos estos verbos con calma. Aquí solo queríamos que vieras lo legible que resulta encadenar operaciones con el pipe.</p>
+</section>
+<section id="en-resumen" class="level2" data-number="1.13">
+<h2 data-number="1.13" class="anchored" data-anchor-id="en-resumen"><span class="header-section-number">1.13</span> En resumen</h2>
+<p>En este primer capítulo conociste las herramientas de todo el libro:</p>
+<ul>
+<li>Qué son <strong>R</strong> y <strong>RStudio</strong> y cómo se reparten el trabajo el motor y el entorno.</li>
+<li>Cómo crear <strong>variables</strong> con <code>&lt;-</code> y los <strong>tipos de datos</strong> fundamentales (numérico, carácter, lógico y factor), con especial atención al texto entre comillas.</li>
+<li>Las <strong>estructuras de datos</strong> (vectores y data frames) y el uso de <strong>funciones</strong> y <strong>paquetes</strong>.</li>
+<li>Cómo <strong>importar datos</strong> en los formatos más comunes (<code>.csv</code>, <code>.tsv</code>, <code>.xlsx</code>).</li>
+<li>Nuestro conjunto de datos, <strong><code>palmerpenguins</code></strong>, y la convención de trabajar siempre con los datos limpios en el objeto <code>pinguinos</code>.</li>
+</ul>
+<p>Con estas bases, en el próximo capítulo empezamos a hablar de los <strong>conceptos fundamentales de los datos</strong>.</p>
+</section>
+<section id="para-practicar" class="level2" data-number="1.14">
+<h2 data-number="1.14" class="anchored" data-anchor-id="para-practicar"><span class="header-section-number">1.14</span> Para practicar</h2>
+<p>Antes de seguir, dedica un rato a <strong>experimentar con R como entorno</strong>. No hay respuestas únicas: la idea es perder el miedo a escribir y ejecutar código.</p>
+<ul>
+<li><strong>Crea tus propias variables:</strong> guarda tu edad, tu nombre (recuerda las comillas para el texto) y tu estatura en metros; luego combínalas en operaciones (por ejemplo, calcula tu edad en meses).</li>
+<li><strong>Prueba cada tipo de dato:</strong> crea un valor numérico, uno de texto, uno lógico (<code>TRUE</code>/<code>FALSE</code>) y comprueba su tipo con <code>class()</code>.</li>
+<li><strong>Construye estructuras:</strong> arma un vector con las notas de una asignatura y calcula su media con <code>mean()</code>.</li>
+<li><strong>Explora <code>penguins</code> a tu manera:</strong> aplica <code>head()</code>, <code>glimpse()</code> y <code>summary()</code> y fíjate en qué información distinta te da cada uno.</li>
+</ul>
+
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copiado");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copiado");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+<nav class="page-navigation">
+  <div class="nav-page nav-page-previous">
+      <a href="./index.html" class="pagination-link" aria-label="Prefacio">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text">Prefacio</span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="./02-conceptos-datos.html" class="pagination-link" aria-label="Conceptos fundamentales de los datos">
+        <span class="nav-page-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">Conceptos fundamentales de los datos</span></span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+
+
+
+
+</body></html>

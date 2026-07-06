@@ -1,0 +1,1944 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="es" xml:lang="es"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.8.25">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>4&nbsp; Estadística descriptiva – Análisis de datos con R: de la estadística al aprendizaje automático</title>
+<style>
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="./">
+<link href="./04-probabilidad-distribuciones.html" rel="next">
+<link href="./03-manejo-datos-dplyr.html" rel="prev">
+<script src="site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/axe/axe-check.js" type="module"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-7b89279ff1a6dce999919e0e67d4d9ec.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-ef4d8e9faa04af36b84e1866e7343808.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No se han encontrado resultados",
+    "search-matching-documents-text": "documentos encontrados",
+    "search-copy-link-title": "Copiar el enlace en la búsqueda",
+    "search-hide-matches-text": "Ocultar resultados adicionales",
+    "search-more-match-text": "resultado adicional en este documento",
+    "search-more-matches-text": "resultados adicionales en este documento",
+    "search-clear-button-title": "Borrar",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancelar",
+    "search-submit-button-title": "Enviar",
+    "search-label": "Buscar"
+  }
+}</script>
+<script src="site_libs/quarto-diagram/mermaid.min.js"></script>
+<script src="site_libs/quarto-diagram/mermaid-init.js"></script>
+<link href="site_libs/quarto-diagram/mermaid.css" rel="stylesheet">
+<link href="site_libs/pagedtable-1.1/css/pagedtable.css" rel="stylesheet">
+
+<script src="site_libs/pagedtable-1.1/js/pagedtable.js"></script>
+
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+</head>
+
+<body class="nav-sidebar floating quarto-light">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Alternar barra lateral" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./01-introduccion-r.html">Estadística con R</a></li><li class="breadcrumb-item"><a href="./03-estadistica-descriptiva.html"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">Estadística descriptiva</span></a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Alternar barra lateral" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Buscar" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header sidebar-header-stacked">
+      <a href="./index.html" class="sidebar-logo-link">
+      </a>
+    <div class="sidebar-title mb-0 py-0">
+      <a href="./">Análisis de datos con R: de la estadística al aprendizaje automático</a> 
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Buscar"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Prefacio</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true">
+ <span class="menu-text">Estadística con R</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true" aria-label="Alternar sección">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./01-introduccion-r.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">Introducción a R y RStudio</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./02-conceptos-datos.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">Conceptos fundamentales de los datos</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./03-manejo-datos-dplyr.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Manejo de datos con dplyr</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./03-estadistica-descriptiva.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">Estadística descriptiva</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./04-probabilidad-distribuciones.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Probabilidad y distribuciones</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./05-muestreo-estimacion.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Inferencia estadística: muestreo y estimación</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./06-pruebas-hipotesis.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Pruebas de hipótesis</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./07-correlacion-regresion.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Relación entre variables: correlación y regresión</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./08-diseno-experimental.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Diseño experimental</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true">
+ <span class="menu-text">Introducción a la ciencia de datos</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true" aria-label="Alternar sección">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-2" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./09-fundamentos-ml.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">Introducción al aprendizaje automático</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./10-clasificacion.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">11</span>&nbsp; <span class="chapter-title">Modelos de clasificación</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./11-regresion-validacion.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">12</span>&nbsp; <span class="chapter-title">Regresión predictiva y validación</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./12-no-supervisado.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">13</span>&nbsp; <span class="chapter-title">Aprendizaje no supervisado: clustering y PCA</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">En esta página</h2>
+   
+  <ul>
+  <li><a href="#tres-paquetes-para-manejar-y-describir-datos" id="toc-tres-paquetes-para-manejar-y-describir-datos" class="nav-link active" data-scroll-target="#tres-paquetes-para-manejar-y-describir-datos"><span class="header-section-number">4.1</span> Tres paquetes para manejar y describir datos</a>
+  <ul class="collapse">
+  <li><a href="#dplyr-manipular-y-resumir" id="toc-dplyr-manipular-y-resumir" class="nav-link" data-scroll-target="#dplyr-manipular-y-resumir"><span class="header-section-number">4.1.1</span> dplyr: manipular y resumir</a></li>
+  <li><a href="#ggplot2-la-gramática-de-los-gráficos" id="toc-ggplot2-la-gramática-de-los-gráficos" class="nav-link" data-scroll-target="#ggplot2-la-gramática-de-los-gráficos"><span class="header-section-number">4.1.2</span> ggplot2: la gramática de los gráficos</a></li>
+  <li><a href="#gtsummary-tablas-resumen-listas-para-presentar" id="toc-gtsummary-tablas-resumen-listas-para-presentar" class="nav-link" data-scroll-target="#gtsummary-tablas-resumen-listas-para-presentar"><span class="header-section-number">4.1.3</span> gtsummary: tablas resumen listas para presentar</a></li>
+  </ul></li>
+  <li><a href="#distribución-de-frecuencias" id="toc-distribución-de-frecuencias" class="nav-link" data-scroll-target="#distribución-de-frecuencias"><span class="header-section-number">4.2</span> Distribución de frecuencias</a>
+  <ul class="collapse">
+  <li><a href="#para-una-variable-cualitativa" id="toc-para-una-variable-cualitativa" class="nav-link" data-scroll-target="#para-una-variable-cualitativa"><span class="header-section-number">4.2.1</span> Para una variable cualitativa</a></li>
+  <li><a href="#para-una-variable-cuantitativa-la-regla-de-sturges" id="toc-para-una-variable-cuantitativa-la-regla-de-sturges" class="nav-link" data-scroll-target="#para-una-variable-cuantitativa-la-regla-de-sturges"><span class="header-section-number">4.2.2</span> Para una variable cuantitativa: la regla de Sturges</a></li>
+  </ul></li>
+  <li><a href="#representación-gráfica" id="toc-representación-gráfica" class="nav-link" data-scroll-target="#representación-gráfica"><span class="header-section-number">4.3</span> Representación gráfica</a>
+  <ul class="collapse">
+  <li><a href="#gráfico-de-barras-variables-cualitativas" id="toc-gráfico-de-barras-variables-cualitativas" class="nav-link" data-scroll-target="#gráfico-de-barras-variables-cualitativas"><span class="header-section-number">4.3.1</span> Gráfico de barras (variables cualitativas)</a></li>
+  <li><a href="#histograma-variables-cuantitativas" id="toc-histograma-variables-cuantitativas" class="nav-link" data-scroll-target="#histograma-variables-cuantitativas"><span class="header-section-number">4.3.2</span> Histograma (variables cuantitativas)</a></li>
+  </ul></li>
+  <li><a href="#medidas-de-tendencia-central" id="toc-medidas-de-tendencia-central" class="nav-link" data-scroll-target="#medidas-de-tendencia-central"><span class="header-section-number">4.4</span> Medidas de tendencia central</a>
+  <ul class="collapse">
+  <li><a href="#media-aritmética-promedio" id="toc-media-aritmética-promedio" class="nav-link" data-scroll-target="#media-aritmética-promedio"><span class="header-section-number">4.4.1</span> Media aritmética (promedio)</a></li>
+  <li><a href="#media-ponderada" id="toc-media-ponderada" class="nav-link" data-scroll-target="#media-ponderada"><span class="header-section-number">4.4.2</span> Media ponderada</a></li>
+  <li><a href="#media-armónica" id="toc-media-armónica" class="nav-link" data-scroll-target="#media-armónica"><span class="header-section-number">4.4.3</span> Media armónica</a></li>
+  <li><a href="#mediana" id="toc-mediana" class="nav-link" data-scroll-target="#mediana"><span class="header-section-number">4.4.4</span> Mediana</a></li>
+  <li><a href="#moda" id="toc-moda" class="nav-link" data-scroll-target="#moda"><span class="header-section-number">4.4.5</span> Moda</a></li>
+  </ul></li>
+  <li><a href="#medidas-de-posición" id="toc-medidas-de-posición" class="nav-link" data-scroll-target="#medidas-de-posición"><span class="header-section-number">4.5</span> Medidas de posición</a>
+  <ul class="collapse">
+  <li><a href="#el-diagrama-de-caja-boxplot" id="toc-el-diagrama-de-caja-boxplot" class="nav-link" data-scroll-target="#el-diagrama-de-caja-boxplot"><span class="header-section-number">4.5.1</span> El diagrama de caja (boxplot)</a></li>
+  </ul></li>
+  <li><a href="#medidas-de-dispersión" id="toc-medidas-de-dispersión" class="nav-link" data-scroll-target="#medidas-de-dispersión"><span class="header-section-number">4.6</span> Medidas de dispersión</a></li>
+  <li><a href="#medidas-de-forma" id="toc-medidas-de-forma" class="nav-link" data-scroll-target="#medidas-de-forma"><span class="header-section-number">4.7</span> Medidas de forma</a>
+  <ul class="collapse">
+  <li><a href="#sesgo-asimetría" id="toc-sesgo-asimetría" class="nav-link" data-scroll-target="#sesgo-asimetría"><span class="header-section-number">4.7.1</span> Sesgo (asimetría)</a></li>
+  <li><a href="#curtosis" id="toc-curtosis" class="nav-link" data-scroll-target="#curtosis"><span class="header-section-number">4.7.2</span> Curtosis</a></li>
+  </ul></li>
+  <li><a href="#visualizar-la-dispersión-y-la-forma-el-gráfico-de-densidad" id="toc-visualizar-la-dispersión-y-la-forma-el-gráfico-de-densidad" class="nav-link" data-scroll-target="#visualizar-la-dispersión-y-la-forma-el-gráfico-de-densidad"><span class="header-section-number">4.8</span> Visualizar la dispersión y la forma: el gráfico de densidad</a></li>
+  <li><a href="#tablas-resumen-con-gtsummary" id="toc-tablas-resumen-con-gtsummary" class="nav-link" data-scroll-target="#tablas-resumen-con-gtsummary"><span class="header-section-number">4.9</span> Tablas resumen con gtsummary</a></li>
+  <li><a href="#en-resumen" id="toc-en-resumen" class="nav-link" data-scroll-target="#en-resumen"><span class="header-section-number">4.10</span> En resumen</a></li>
+  <li><a href="#para-practicar" id="toc-para-practicar" class="nav-link" data-scroll-target="#para-practicar"><span class="header-section-number">4.11</span> Para practicar</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+<div style="text-align:center; margin: 0 0 1.25rem 0; font-size: 0.9rem;">
+  <a href="https://www.linkedin.com/in/diegomauriciogomezlondono/" target="_blank" rel="noopener">
+    <i class="bi bi-linkedin"></i> LinkedIn
+  </a>
+  &nbsp;&nbsp;·&nbsp;&nbsp;
+  <a href="https://scienti.minciencias.gov.co/cvlac/visualizador/generarCurriculoCv.do?cod_rh=0001663750" target="_blank" rel="noopener">
+    <i class="bi bi-person-vcard"></i> CvLAC
+  </a>
+</div>
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./01-introduccion-r.html">Estadística con R</a></li><li class="breadcrumb-item"><a href="./03-estadistica-descriptiva.html"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">Estadística descriptiva</span></a></li></ol></nav>
+<div class="quarto-title">
+<h1 class="title"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">Estadística descriptiva</span></h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<p>La <strong>estadística descriptiva</strong> es el primer paso de todo análisis: consiste en <strong>resumir y describir</strong> lo que tenemos en los datos, sin sacar todavía conclusiones sobre una población más amplia. Antes de cualquier prueba o modelo, necesitamos entender la forma de nuestras variables: cómo se reparten sus valores, dónde está su centro, cuánto varían y qué forma tiene su distribución.</p>
+<p>Este capítulo combina dos cosas a la vez: la <strong>estadística</strong> (qué es cada medida y para qué sirve) y su <strong>manejo en R</strong>. Por eso empezaremos presentando tres paquetes que usaremos durante todo el libro. La idea es que entiendas no solo <em>qué</em> resultado obtienes, sino <em>cómo</em> construirlo paso a paso.</p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Nota</span>Paquetes nuevos en este capítulo
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Además de <code>dplyr</code> y <code>ggplot2</code>, usaremos <code>gtsummary</code> (tablas resumen) y <code>moments</code> (sesgo y curtosis). Instálalos una sola vez:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">install.packages</span>(<span class="fu">c</span>(<span class="st">"gtsummary"</span>, <span class="st">"moments"</span>))</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div>
+<section id="tres-paquetes-para-manejar-y-describir-datos" class="level2" data-number="4.1">
+<h2 data-number="4.1" class="anchored" data-anchor-id="tres-paquetes-para-manejar-y-describir-datos"><span class="header-section-number">4.1</span> Tres paquetes para manejar y describir datos</h2>
+<section id="dplyr-manipular-y-resumir" class="level3" data-number="4.1.1">
+<h3 data-number="4.1.1" class="anchored" data-anchor-id="dplyr-manipular-y-resumir"><span class="header-section-number">4.1.1</span> dplyr: manipular y resumir</h3>
+<p>Ya conocimos <code>dplyr</code> en el Capítulo 1. Es nuestra herramienta para <strong>transformar y resumir</strong> data frames con verbos legibles. Los que más usaremos aquí son:</p>
+<ul>
+<li><code>count()</code>: cuenta cuántas observaciones hay por categoría.</li>
+<li><code>group_by()</code> + <code>summarise()</code>: calcula resúmenes (medias, etc.) por grupo.</li>
+<li><code>mutate()</code>: crea columnas nuevas.</li>
+</ul>
+<p>Y el <strong>pipe</strong> <code>|&gt;</code>, que encadena operaciones leyéndose como “luego”. Por ejemplo, contar pingüinos por especie:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(dplyr)</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>pinguinos <span class="sc">|&gt;</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">count</span>(species)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div data-pagedtable="false">
+  <script data-pagedtable-source="" type="application/json">
+{"columns":[{"label":["species"],"name":[1],"type":["fct"],"align":["left"]},{"label":["n"],"name":[2],"type":["int"],"align":["right"]}],"data":[{"1":"Adelie","2":"146"},{"1":"Chinstrap","2":"68"},{"1":"Gentoo","2":"119"}],"options":{"columns":{"min":{},"max":[10]},"rows":{"min":[10],"max":[10]},"pages":{}}}
+  </script>
+</div>
+</div>
+</div>
+<p>El resultado se lee directo: cuántos individuos hay de cada especie. Sobre esta base construiremos las tablas de frecuencias.</p>
+</section>
+<section id="ggplot2-la-gramática-de-los-gráficos" class="level3" data-number="4.1.2">
+<h3 data-number="4.1.2" class="anchored" data-anchor-id="ggplot2-la-gramática-de-los-gráficos"><span class="header-section-number">4.1.2</span> ggplot2: la gramática de los gráficos</h3>
+<p><code>ggplot2</code> construye gráficos por <strong>capas</strong>, siguiendo una idea llamada <em>gramática de los gráficos</em>. En lugar de tener una función distinta para cada tipo de gráfico, siempre combinamos las mismas piezas:</p>
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div>
+<p></p><figure class="figure"><p></p>
+<div>
+<pre class="mermaid mermaid-js">flowchart LR
+  D["Datos&lt;br/&gt;(data frame)"] --&gt; A["aes()&lt;br/&gt;qué variable&lt;br/&gt;va en cada eje"]
+  A --&gt; G["geom_*()&lt;br/&gt;tipo de gráfico:&lt;br/&gt;barras, histograma, puntos..."]
+  G --&gt; E["capas extra&lt;br/&gt;labs(), theme()..."]
+</pre>
+</div>
+<p></p></figure><p></p>
+</div>
+</div>
+</div>
+<p>Las piezas son:</p>
+<ol type="1">
+<li><strong>Los datos</strong>: el data frame que queremos graficar, indicado en <code>ggplot(data = ...)</code>.</li>
+<li><strong>El <em>mapping</em> estético <code>aes()</code></strong>: qué variable va en cada eje (o en el color, el tamaño, etc.).</li>
+<li><strong>La geometría <code>geom_*()</code></strong>: la forma visual (barras con <code>geom_bar</code>, histograma con <code>geom_histogram</code>, puntos con <code>geom_point</code>…).</li>
+<li><strong>Capas adicionales</strong>: títulos y etiquetas con <code>labs()</code>, apariencia con <code>theme()</code>, etc.</li>
+</ol>
+<p>Las capas se <strong>suman</strong> con el signo <code>+</code>. Veámoslo construyéndolo por partes. Primero, solo los datos y los ejes: R prepara el lienzo pero aún no dibuja nada, porque no hemos dicho <em>qué forma</em> usar.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(ggplot2)</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(pinguinos, <span class="fu">aes</span>(<span class="at">x =</span> body_mass_g))</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="03-estadistica-descriptiva_files/figure-html/unnamed-chunk-4-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>El eje horizontal ya está listo para <code>body_mass_g</code>, pero el panel está vacío. Ahora añadimos una geometría —un histograma— sumando una capa:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(pinguinos, <span class="fu">aes</span>(<span class="at">x =</span> body_mass_g)) <span class="sc">+</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_histogram</span>()</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="03-estadistica-descriptiva_files/figure-html/unnamed-chunk-5-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>¡Ya aparece el gráfico! A partir de aquí, todo es añadir capas para mejorarlo. Más adelante en este capítulo lo haremos con cada gráfico, explicando siempre <strong>qué aspecto tiene y cómo se interpreta</strong>.</p>
+</section>
+<section id="gtsummary-tablas-resumen-listas-para-presentar" class="level3" data-number="4.1.3">
+<h3 data-number="4.1.3" class="anchored" data-anchor-id="gtsummary-tablas-resumen-listas-para-presentar"><span class="header-section-number">4.1.3</span> gtsummary: tablas resumen listas para presentar</h3>
+<p>A menudo queremos una <strong>tabla</strong> que resuma varias variables a la vez, con un formato limpio. <code>gtsummary</code> hace justo eso con la función <code>tbl_summary()</code>. La veremos en detalle al final del capítulo, una vez entendidas las medidas que resume.</p>
+</section>
+</section>
+<section id="distribución-de-frecuencias" class="level2" data-number="4.2">
+<h2 data-number="4.2" class="anchored" data-anchor-id="distribución-de-frecuencias"><span class="header-section-number">4.2</span> Distribución de frecuencias</h2>
+<p>La forma más básica de describir una variable es construir su <strong>tabla de frecuencias</strong>: contar cuántas veces aparece cada valor o categoría. En ella se usan estos términos:</p>
+<ul>
+<li><strong><span class="math inline">\(X_i\)</span></strong>: cada valor o categoría de la variable.</li>
+<li><strong><span class="math inline">\(f_i\)</span></strong> (frecuencia absoluta): cuántas veces aparece <span class="math inline">\(X_i\)</span>.</li>
+<li><strong><span class="math inline">\(F_i\)</span></strong> (frecuencia absoluta acumulada): suma de las frecuencias hasta <span class="math inline">\(X_i\)</span>.</li>
+<li><strong><span class="math inline">\(fr_i\)</span></strong> (frecuencia relativa): la proporción, <span class="math inline">\(f_i / n\)</span>.</li>
+<li><strong><span class="math inline">\(Fr_i\)</span></strong> (frecuencia relativa acumulada): suma de las relativas hasta <span class="math inline">\(X_i\)</span>.</li>
+</ul>
+<section id="para-una-variable-cualitativa" class="level3" data-number="4.2.1">
+<h3 data-number="4.2.1" class="anchored" data-anchor-id="para-una-variable-cualitativa"><span class="header-section-number">4.2.1</span> Para una variable cualitativa</h3>
+<p>Construyamos la tabla completa para la especie usando <code>dplyr</code>:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>pinguinos <span class="sc">|&gt;</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">count</span>(species, <span class="at">name =</span> <span class="st">"fi"</span>) <span class="sc">|&gt;</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">Fi  =</span> <span class="fu">cumsum</span>(fi),</span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">fri =</span> fi <span class="sc">/</span> <span class="fu">sum</span>(fi),</span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">Fri =</span> <span class="fu">cumsum</span>(fri)</span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>  )</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div data-pagedtable="false">
+  <script data-pagedtable-source="" type="application/json">
+{"columns":[{"label":["species"],"name":[1],"type":["fct"],"align":["left"]},{"label":["fi"],"name":[2],"type":["int"],"align":["right"]},{"label":["Fi"],"name":[3],"type":["int"],"align":["right"]},{"label":["fri"],"name":[4],"type":["dbl"],"align":["right"]},{"label":["Fri"],"name":[5],"type":["dbl"],"align":["right"]}],"data":[{"1":"Adelie","2":"146","3":"146","4":"0.4384384","5":"0.4384384"},{"1":"Chinstrap","2":"68","3":"214","4":"0.2042042","5":"0.6426426"},{"1":"Gentoo","2":"119","3":"333","4":"0.3573574","5":"1.0000000"}],"options":{"columns":{"min":{},"max":[10]},"rows":{"min":[10],"max":[10]},"pages":{}}}
+  </script>
+</div>
+</div>
+</div>
+<p>Así leemos, por ejemplo, que la frecuencia relativa de <em>Adelie</em> es su proporción sobre el total, y que <span class="math inline">\(Fr_i\)</span> llega a 1 en la última fila (el 100 % de los datos).</p>
+</section>
+<section id="para-una-variable-cuantitativa-la-regla-de-sturges" class="level3" data-number="4.2.2">
+<h3 data-number="4.2.2" class="anchored" data-anchor-id="para-una-variable-cuantitativa-la-regla-de-sturges"><span class="header-section-number">4.2.2</span> Para una variable cuantitativa: la regla de Sturges</h3>
+<p>Con una variable <strong>continua</strong> como la masa, cada valor es casi único, así que no tiene sentido contar valores sueltos: hay que <strong>agruparlos en clases (intervalos)</strong>. ¿Cuántas clases? Una guía clásica es la <strong>regla de Sturges</strong>:</p>
+<p><span class="math display">\[ k = 1 + 3{,}322 \cdot \log_{10}(n) \]</span></p>
+<p>donde <span class="math inline">\(n\)</span> es el número de datos y <span class="math inline">\(k\)</span> el número de clases (redondeado). Calculémoslo:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>n <span class="ot">&lt;-</span> <span class="fu">nrow</span>(pinguinos)</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>k <span class="ot">&lt;-</span> <span class="fu">ceiling</span>(<span class="dv">1</span> <span class="sc">+</span> <span class="fl">3.322</span> <span class="sc">*</span> <span class="fu">log10</span>(n))</span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>k</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 10</code></pre>
+</div>
+</div>
+<p>Con ese número de clases, construimos la tabla de frecuencias agrupada. Para que los intervalos se lean con claridad, definimos nosotros mismos los límites de las clases y les damos una etiqueta con <strong>dos decimales</strong>. Luego añadimos las cuatro columnas de frecuencias, igual que hicimos con la variable cualitativa:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="co"># 1) Definimos los k+1 límites (breaks) de las clases, de igual amplitud,</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="co">#    desde el valor mínimo hasta el máximo de la masa corporal.</span></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>limites <span class="ot">&lt;-</span> <span class="fu">seq</span>(<span class="at">from =</span> <span class="fu">min</span>(pinguinos<span class="sc">$</span>body_mass_g),</span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>               <span class="at">to   =</span> <span class="fu">max</span>(pinguinos<span class="sc">$</span>body_mass_g),</span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>               <span class="at">length.out =</span> k <span class="sc">+</span> <span class="dv">1</span>)</span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a><span class="co"># 2) Creamos una etiqueta para cada intervalo con formato "[inf, sup)" y</span></span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a><span class="co">#    dos decimales. sprintf() con "%.2f" fuerza los dos decimales.</span></span>
+<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a>etiquetas <span class="ot">&lt;-</span> <span class="fu">sprintf</span>(<span class="st">"[%.2f, %.2f)"</span>,</span>
+<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a>                     limites[<span class="sc">-</span><span class="fu">length</span>(limites)],  <span class="co"># límites inferiores</span></span>
+<span id="cb8-11"><a href="#cb8-11" aria-hidden="true" tabindex="-1"></a>                     limites[<span class="sc">-</span><span class="dv">1</span>])                <span class="co"># límites superiores</span></span>
+<span id="cb8-12"><a href="#cb8-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-13"><a href="#cb8-13" aria-hidden="true" tabindex="-1"></a><span class="co"># 3) Clasificamos cada pingüino en su intervalo y armamos la tabla completa.</span></span>
+<span id="cb8-14"><a href="#cb8-14" aria-hidden="true" tabindex="-1"></a>pinguinos <span class="sc">|&gt;</span></span>
+<span id="cb8-15"><a href="#cb8-15" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb8-16"><a href="#cb8-16" aria-hidden="true" tabindex="-1"></a>    <span class="co"># cut() asigna cada masa a una clase.</span></span>
+<span id="cb8-17"><a href="#cb8-17" aria-hidden="true" tabindex="-1"></a>    <span class="co"># right = FALSE  -&gt; intervalos cerrados por la izquierda: [a, b)</span></span>
+<span id="cb8-18"><a href="#cb8-18" aria-hidden="true" tabindex="-1"></a>    <span class="co"># include.lowest -&gt; el valor máximo entra en la última clase</span></span>
+<span id="cb8-19"><a href="#cb8-19" aria-hidden="true" tabindex="-1"></a>    <span class="at">clase =</span> <span class="fu">cut</span>(body_mass_g,</span>
+<span id="cb8-20"><a href="#cb8-20" aria-hidden="true" tabindex="-1"></a>                <span class="at">breaks =</span> limites,</span>
+<span id="cb8-21"><a href="#cb8-21" aria-hidden="true" tabindex="-1"></a>                <span class="at">labels =</span> etiquetas,</span>
+<span id="cb8-22"><a href="#cb8-22" aria-hidden="true" tabindex="-1"></a>                <span class="at">right =</span> <span class="cn">FALSE</span>,</span>
+<span id="cb8-23"><a href="#cb8-23" aria-hidden="true" tabindex="-1"></a>                <span class="at">include.lowest =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb8-24"><a href="#cb8-24" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb8-25"><a href="#cb8-25" aria-hidden="true" tabindex="-1"></a>  <span class="fu">count</span>(clase, <span class="at">name =</span> <span class="st">"fi"</span>) <span class="sc">|&gt;</span>      <span class="co"># fi: frecuencia absoluta de cada clase</span></span>
+<span id="cb8-26"><a href="#cb8-26" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb8-27"><a href="#cb8-27" aria-hidden="true" tabindex="-1"></a>    <span class="at">Fi  =</span> <span class="fu">cumsum</span>(fi),               <span class="co"># Fi:  frecuencia absoluta acumulada</span></span>
+<span id="cb8-28"><a href="#cb8-28" aria-hidden="true" tabindex="-1"></a>    <span class="at">fri =</span> fi <span class="sc">/</span> <span class="fu">sum</span>(fi),             <span class="co"># fri: frecuencia relativa (proporción)</span></span>
+<span id="cb8-29"><a href="#cb8-29" aria-hidden="true" tabindex="-1"></a>    <span class="at">Fri =</span> <span class="fu">cumsum</span>(fri)               <span class="co"># Fri: frecuencia relativa acumulada</span></span>
+<span id="cb8-30"><a href="#cb8-30" aria-hidden="true" tabindex="-1"></a>  )</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div data-pagedtable="false">
+  <script data-pagedtable-source="" type="application/json">
+{"columns":[{"label":["clase"],"name":[1],"type":["fct"],"align":["left"]},{"label":["fi"],"name":[2],"type":["int"],"align":["right"]},{"label":["Fi"],"name":[3],"type":["int"],"align":["right"]},{"label":["fri"],"name":[4],"type":["dbl"],"align":["right"]},{"label":["Fri"],"name":[5],"type":["dbl"],"align":["right"]}],"data":[{"1":"[2700.00, 3060.00)","2":"14","3":"14","4":"0.04204204","5":"0.04204204"},{"1":"[3060.00, 3420.00)","2":"42","3":"56","4":"0.12612613","5":"0.16816817"},{"1":"[3420.00, 3780.00)","2":"69","3":"125","4":"0.20720721","5":"0.37537538"},{"1":"[3780.00, 4140.00)","2":"52","3":"177","4":"0.15615616","5":"0.53153153"},{"1":"[4140.00, 4500.00)","2":"41","3":"218","4":"0.12312312","5":"0.65465465"},{"1":"[4500.00, 4860.00)","2":"39","3":"257","4":"0.11711712","5":"0.77177177"},{"1":"[4860.00, 5220.00)","2":"27","3":"284","4":"0.08108108","5":"0.85285285"},{"1":"[5220.00, 5580.00)","2":"27","3":"311","4":"0.08108108","5":"0.93393393"},{"1":"[5580.00, 5940.00)","2":"16","3":"327","4":"0.04804805","5":"0.98198198"},{"1":"[5940.00, 6300.00)","2":"6","3":"333","4":"0.01801802","5":"1.00000000"}],"options":{"columns":{"min":{},"max":[10]},"rows":{"min":[10],"max":[10]},"pages":{}}}
+  </script>
+</div>
+</div>
+</div>
+<p>Ahora la tabla está <strong>completa</strong>: cada fila es un intervalo de masa (con sus límites a dos decimales) acompañado de sus cuatro frecuencias. Igual que antes, <span class="math inline">\(F_i\)</span> termina en el total de datos y <span class="math inline">\(Fr_i\)</span> en 1. Esta tabla es, justamente, la información que un <strong>histograma</strong> representa de forma visual.</p>
+</section>
+</section>
+<section id="representación-gráfica" class="level2" data-number="4.3">
+<h2 data-number="4.3" class="anchored" data-anchor-id="representación-gráfica"><span class="header-section-number">4.3</span> Representación gráfica</h2>
+<section id="gráfico-de-barras-variables-cualitativas" class="level3" data-number="4.3.1">
+<h3 data-number="4.3.1" class="anchored" data-anchor-id="gráfico-de-barras-variables-cualitativas"><span class="header-section-number">4.3.1</span> Gráfico de barras (variables cualitativas)</h3>
+<p>Para una variable categórica usamos <strong>barras</strong>: una por categoría, con altura igual a su frecuencia. Con <code>geom_bar()</code>, <code>ggplot2</code> cuenta las categorías automáticamente:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(pinguinos, <span class="fu">aes</span>(<span class="at">x =</span> species)) <span class="sc">+</span>   <span class="co"># base: datos + eje X = especie</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_bar</span>(<span class="at">fill =</span> <span class="st">"steelblue"</span>) <span class="sc">+</span>         <span class="co"># capa de barras (relleno azul acero)</span></span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(                                  <span class="co"># capa de etiquetas</span></span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">x =</span> <span class="st">"Especie"</span>,</span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">y =</span> <span class="st">"Número de pingüinos"</span>,</span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">title =</span> <span class="st">"Cantidad de pingüinos por especie"</span></span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a>  )</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="03-estadistica-descriptiva_files/figure-html/unnamed-chunk-9-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+<p><strong>Capa por capa.</strong> Así se construye el gráfico, sumando una capa con cada <code>+</code>:</p>
+<ol type="1">
+<li><code>ggplot(pinguinos, aes(x = species))</code> — la <strong>base</strong>. El primer argumento son los datos (<code>pinguinos</code>) y dentro de <code>aes()</code> mapeamos la variable <code>species</code> al <strong>eje X</strong>. No indicamos eje Y porque <code>geom_bar()</code> lo calcula solo: cuenta cuántas observaciones hay en cada categoría.</li>
+<li><code>+ geom_bar(...)</code> — la <strong>geometría</strong> de barras. El argumento <code>fill</code> fija el <strong>color de relleno</strong> de las barras (<code>"steelblue"</code>, azul acero).</li>
+<li><code>+ labs(...)</code> — la capa de <strong>etiquetas</strong>: <code>x</code> e <code>y</code> nombran los ejes y <code>title</code> añade el título.</li>
+</ol>
+<p><strong>Cómo se interpreta.</strong> Cada barra es una especie y su altura indica cuántos individuos hay. La lectura es inmediata: vemos qué categoría es la más frecuente (la barra más alta) y comparamos tamaños de un vistazo. Las barras están separadas entre sí porque las categorías son distintas y no hay continuidad entre ellas.</p>
+</section>
+<section id="histograma-variables-cuantitativas" class="level3" data-number="4.3.2">
+<h3 data-number="4.3.2" class="anchored" data-anchor-id="histograma-variables-cuantitativas"><span class="header-section-number">4.3.2</span> Histograma (variables cuantitativas)</h3>
+<p>Para una variable continua usamos el <strong>histograma</strong>: divide el rango en intervalos (las clases de Sturges) y dibuja una barra por intervalo, con altura igual a cuántos datos caen ahí. A diferencia del gráfico de barras, las barras van <strong>pegadas</strong>, porque representan tramos contiguos de una escala continua.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(pinguinos, <span class="fu">aes</span>(<span class="at">x =</span> body_mass_g)) <span class="sc">+</span>   <span class="co"># base: datos + eje X = masa corporal</span></span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_histogram</span>(</span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>    <span class="at">bins =</span> <span class="dv">10</span>,            <span class="co"># número de intervalos (coherente con Sturges)</span></span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">fill =</span> <span class="st">"steelblue"</span>,   <span class="co"># color de relleno de las barras</span></span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">color =</span> <span class="st">"white"</span>       <span class="co"># color del borde de cada barra</span></span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">+</span></span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(                   <span class="co"># capa de etiquetas</span></span>
+<span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a>    <span class="at">x =</span> <span class="st">"Masa corporal (g)"</span>,</span>
+<span id="cb10-9"><a href="#cb10-9" aria-hidden="true" tabindex="-1"></a>    <span class="at">y =</span> <span class="st">"Frecuencia"</span>,</span>
+<span id="cb10-10"><a href="#cb10-10" aria-hidden="true" tabindex="-1"></a>    <span class="at">title =</span> <span class="st">"Distribución de la masa corporal"</span></span>
+<span id="cb10-11"><a href="#cb10-11" aria-hidden="true" tabindex="-1"></a>  )</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="03-estadistica-descriptiva_files/figure-html/unnamed-chunk-10-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+<p><strong>Capa por capa.</strong> El gráfico se arma así:</p>
+<ol type="1">
+<li><code>ggplot(pinguinos, aes(x = body_mass_g))</code> — la <strong>base</strong>: los datos y la variable continua <code>body_mass_g</code> mapeada al <strong>eje X</strong>. Tampoco fijamos eje Y, porque el histograma calcula la <strong>frecuencia</strong> de cada intervalo.</li>
+<li><code>+ geom_histogram(...)</code> — la <strong>geometría</strong> de histograma, con tres argumentos: <code>bins</code> indica en <strong>cuántos intervalos</strong> se divide el rango (usamos 10 por coherencia con la regla de Sturges); <code>fill</code> es el <strong>relleno</strong> de las barras y <code>color</code> es el <strong>color del borde</strong> (<code>"white"</code>, blanco, para separar visualmente una barra de otra).</li>
+<li><code>+ labs(...)</code> — las <strong>etiquetas</strong> de ejes y título.</li>
+</ol>
+<p><strong>Cómo se interpreta.</strong> El histograma nos muestra la <strong>forma de la distribución</strong>: dónde se concentran los datos (las barras más altas), qué tan dispersos están y si es simétrico o tiene una cola hacia un lado. En este caso, la mayoría de los pingüinos se concentra en masas intermedias, con una cola que se extiende hacia los valores altos (los pingüinos más pesados). Esa asimetría hacia la derecha la cuantificaremos más adelante con el <em>sesgo</em>.</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>El número de barras importa
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>El argumento <code>bins</code> controla en cuántos intervalos se divide el histograma. Usamos 10 por coherencia con la regla de Sturges. Con muy pocas barras se pierde detalle; con demasiadas, el gráfico se vuelve ruidoso. Conviene probar.</p>
+</div>
+</div>
+</section>
+</section>
+<section id="medidas-de-tendencia-central" class="level2" data-number="4.4">
+<h2 data-number="4.4" class="anchored" data-anchor-id="medidas-de-tendencia-central"><span class="header-section-number">4.4</span> Medidas de tendencia central</h2>
+<p>Las <strong>medidas de tendencia central</strong> buscan un valor que represente el “centro” de los datos. Responden a la pregunta: <em>si tuviera que resumir todo con un solo número, ¿cuál sería?</em> Veremos las más importantes. La idea es entender qué es cada una y <strong>calcularla fácilmente con su función en R</strong>.</p>
+<section id="media-aritmética-promedio" class="level3" data-number="4.4.1">
+<h3 data-number="4.4.1" class="anchored" data-anchor-id="media-aritmética-promedio"><span class="header-section-number">4.4.1</span> Media aritmética (promedio)</h3>
+<p>Es la más conocida: la suma de todos los valores dividida entre cuántos son.</p>
+<p><span class="math display">\[ \bar{x} = \frac{\sum_{i=1}^{n} x_i}{n} \]</span></p>
+<p><strong>Para qué sirve y cuándo usarla.</strong> Representa el “punto de equilibrio” de los datos y es la medida de centro más usada cuando la variable es numérica y su distribución es razonablemente simétrica, sin valores extremos que la distorsionen. Su debilidad es justamente esa: es <strong>sensible a valores atípicos</strong> (un dato muy grande o muy pequeño la arrastra).</p>
+<p>En R se calcula con <code>mean()</code>:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="fu">mean</span>(pinguinos<span class="sc">$</span>body_mass_g)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 4207.057</code></pre>
+</div>
+</div>
+<p>La masa corporal promedio de nuestros pingüinos ronda los 4200 gramos.</p>
+</section>
+<section id="media-ponderada" class="level3" data-number="4.4.2">
+<h3 data-number="4.4.2" class="anchored" data-anchor-id="media-ponderada"><span class="header-section-number">4.4.2</span> Media ponderada</h3>
+<p>A veces no todos los valores deben “pesar” lo mismo en el promedio. La <strong>media ponderada</strong> asigna a cada valor <span class="math inline">\(x_i\)</span> un peso <span class="math inline">\(w_i\)</span> y se calcula así:</p>
+<p><span class="math display">\[ \bar{x}_w = \frac{\sum_{i=1}^{n} w_i \, x_i}{\sum_{i=1}^{n} w_i} \]</span></p>
+<p><strong>Para qué sirve y cuándo usarla.</strong> Es útil cuando combinamos grupos de distinto tamaño o valores de distinta importancia. Un caso típico: tenemos la masa <strong>promedio de cada especie</strong> y queremos el promedio general. No podemos simplemente promediar los tres promedios, porque cada especie tiene un número distinto de individuos; hay que <strong>ponderar por el tamaño de cada grupo</strong>.</p>
+<p>Primero obtenemos la media y el tamaño de cada especie:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a>resumen_especies <span class="ot">&lt;-</span> pinguinos <span class="sc">|&gt;</span></span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(species) <span class="sc">|&gt;</span></span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(<span class="at">media =</span> <span class="fu">mean</span>(body_mass_g), <span class="at">n =</span> <span class="fu">n</span>())</span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a>resumen_especies</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div data-pagedtable="false">
+  <script data-pagedtable-source="" type="application/json">
+{"columns":[{"label":["species"],"name":[1],"type":["fct"],"align":["left"]},{"label":["media"],"name":[2],"type":["dbl"],"align":["right"]},{"label":["n"],"name":[3],"type":["int"],"align":["right"]}],"data":[{"1":"Adelie","2":"3706.164","3":"146"},{"1":"Chinstrap","2":"3733.088","3":"68"},{"1":"Gentoo","2":"5092.437","3":"119"}],"options":{"columns":{"min":{},"max":[10]},"rows":{"min":[10],"max":[10]},"pages":{}}}
+  </script>
+</div>
+</div>
+</div>
+<p>Ahora la media ponderada con <code>weighted.mean()</code>, usando <code>n</code> como peso:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb14"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="fu">weighted.mean</span>(resumen_especies<span class="sc">$</span>media, <span class="at">w =</span> resumen_especies<span class="sc">$</span>n)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 4207.057</code></pre>
+</div>
+</div>
+<p>El resultado coincide con la media global <code>mean(pinguinos$body_mass_g)</code>: justamente porque ponderamos correctamente por el número de individuos de cada grupo. Si hubiéramos promediado los tres valores sin pesos, habríamos obtenido un número distinto y erróneo.</p>
+</section>
+<section id="media-armónica" class="level3" data-number="4.4.3">
+<h3 data-number="4.4.3" class="anchored" data-anchor-id="media-armónica"><span class="header-section-number">4.4.3</span> Media armónica</h3>
+<p>La <strong>media armónica</strong> es otro tipo de promedio, pensado para <strong>razones y tasas</strong> (velocidades, precios por unidad, rendimientos…). Se define como el <strong>inverso de la media aritmética de los inversos</strong>:</p>
+<p><span class="math display">\[ H = \frac{n}{\displaystyle\sum_{i=1}^{n} \frac{1}{x_i}} \]</span></p>
+<p>es decir, invertimos cada valor, promediamos esos inversos y volvemos a invertir el resultado.</p>
+<p><strong>Para qué sirve y cuándo usarla.</strong> Es la media correcta cuando los datos son <strong>tasas referidas a una misma cantidad</strong>. El ejemplo clásico: si recorres el <strong>mismo trayecto</strong> a distintas velocidades, tu velocidad media no es la media aritmética, sino la <strong>armónica</strong>. Da más peso a los valores pequeños y siempre cumple la relación: media armónica <span class="math inline">\(\le\)</span> media geométrica <span class="math inline">\(\le\)</span> media aritmética. Usar la media aritmética con tasas conduce a resultados equivocados.</p>
+<p><strong>Ejemplo.</strong> <code>palmerpenguins</code> no tiene una variable de tasa, así que lo vemos con un caso típico: un vehículo recorre tres tramos <strong>iguales</strong> a 40, 60 y 120 km/h. ¿Cuál es su velocidad media? R base no trae una función de media armónica, pero se calcula fácil con la fórmula:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb16"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a>velocidades <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="dv">40</span>, <span class="dv">60</span>, <span class="dv">120</span>)</span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a><span class="co"># Media armónica: n dividido por la suma de los inversos</span></span>
+<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a><span class="fu">length</span>(velocidades) <span class="sc">/</span> <span class="fu">sum</span>(<span class="dv">1</span> <span class="sc">/</span> velocidades)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 60</code></pre>
+</div>
+</div>
+<p><strong>Interpretación.</strong> El resultado (60 km/h) es la velocidad media <strong>correcta</strong>, y es <strong>menor</strong> que la media aritmética de 40, 60 y 120 (que daría 73,3 km/h), porque el vehículo pasa más tiempo en los tramos lentos. Siempre que trabajes con <strong>tasas o razones</strong>, la media armónica es la herramienta adecuada; para promediar cantidades normales (como la masa), sigue siendo la media aritmética.</p>
+</section>
+<section id="mediana" class="level3" data-number="4.4.4">
+<h3 data-number="4.4.4" class="anchored" data-anchor-id="mediana"><span class="header-section-number">4.4.4</span> Mediana</h3>
+<p>La <strong>mediana</strong> es el valor que deja la mitad de los datos por debajo y la mitad por encima, una vez ordenados. Es el centro “posicional”.</p>
+<p><strong>Para qué sirve y cuándo usarla.</strong> A diferencia de la media, la mediana es <strong>robusta</strong>: no se ve afectada por valores extremos. Por eso es preferible cuando la distribución es asimétrica o tiene atípicos (por ejemplo, ingresos económicos). En R:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb18"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="fu">median</span>(pinguinos<span class="sc">$</span>body_mass_g)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 4050</code></pre>
+</div>
+</div>
+<p>Comparar la media y la mediana es revelador: si son parecidas, la distribución es bastante simétrica; si la media es bastante mayor que la mediana, hay una cola hacia la derecha (valores altos que tiran de la media).</p>
+</section>
+<section id="moda" class="level3" data-number="4.4.5">
+<h3 data-number="4.4.5" class="anchored" data-anchor-id="moda"><span class="header-section-number">4.4.5</span> Moda</h3>
+<p>La <strong>moda</strong> es el valor (o categoría) que más se repite. Es la única medida de centro que también tiene sentido para variables <strong>cualitativas</strong>.</p>
+<p>R base no trae una función <code>mode()</code> para esto (la que existe se refiere a otra cosa), así que la obtenemos con una tabla de frecuencias. La especie más frecuente:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb20"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a>tabla <span class="ot">&lt;-</span> <span class="fu">table</span>(pinguinos<span class="sc">$</span>species)</span>
+<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a><span class="fu">names</span>(tabla)[<span class="fu">which.max</span>(tabla)]</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] "Adelie"</code></pre>
+</div>
+</div>
+<p>Para una variable continua la moda exacta es poco informativa (casi no hay valores repetidos); en esos casos hablamos de la <strong>zona modal</strong>: la barra más alta del histograma.</p>
+</section>
+</section>
+<section id="medidas-de-posición" class="level2" data-number="4.5">
+<h2 data-number="4.5" class="anchored" data-anchor-id="medidas-de-posición"><span class="header-section-number">4.5</span> Medidas de posición</h2>
+<p>Las <strong>medidas de posición</strong> dividen los datos ordenados en partes iguales, ayudándonos a ubicar valores dentro del conjunto.</p>
+<ul>
+<li>Los <strong>cuartiles</strong> dividen los datos en cuatro partes: <span class="math inline">\(Q_1\)</span> (25 %), <span class="math inline">\(Q_2\)</span> (50 %, la mediana) y <span class="math inline">\(Q_3\)</span> (75 %).</li>
+<li>Los <strong>percentiles</strong> dividen en cien partes: el percentil 90, por ejemplo, deja por debajo al 90 % de los datos.</li>
+</ul>
+<p>En R usamos <code>quantile()</code>. Los cuartiles:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb22"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a><span class="fu">quantile</span>(pinguinos<span class="sc">$</span>body_mass_g)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>  0%  25%  50%  75% 100% 
+2700 3550 4050 4775 6300 </code></pre>
+</div>
+</div>
+<p>Y percentiles concretos, por ejemplo el 10 y el 90:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb24"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a><span class="fu">quantile</span>(pinguinos<span class="sc">$</span>body_mass_g, <span class="at">probs =</span> <span class="fu">c</span>(<span class="fl">0.10</span>, <span class="fl">0.90</span>))</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code> 10%  90% 
+3300 5440 </code></pre>
+</div>
+</div>
+<p>Esto se lee así: el 10 % de los pingüinos más livianos pesa hasta el primer valor, y solo el 10 % más pesado supera el segundo.</p>
+<section id="el-diagrama-de-caja-boxplot" class="level3" data-number="4.5.1">
+<h3 data-number="4.5.1" class="anchored" data-anchor-id="el-diagrama-de-caja-boxplot"><span class="header-section-number">4.5.1</span> El diagrama de caja (boxplot)</h3>
+<p>El <strong>boxplot</strong> resume estas posiciones en un solo gráfico. Es ideal para comparar grupos. Veamos la masa por especie:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb26"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(pinguinos, <span class="fu">aes</span>(<span class="at">x =</span> species, <span class="at">y =</span> body_mass_g)) <span class="sc">+</span>  <span class="co"># base: X = especie, Y = masa</span></span>
+<span id="cb26-2"><a href="#cb26-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_boxplot</span>(<span class="at">fill =</span> <span class="st">"lightblue"</span>) <span class="sc">+</span>                     <span class="co"># capa de cajas (relleno celeste)</span></span>
+<span id="cb26-3"><a href="#cb26-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(                                                  <span class="co"># capa de etiquetas</span></span>
+<span id="cb26-4"><a href="#cb26-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">x =</span> <span class="st">"Especie"</span>,</span>
+<span id="cb26-5"><a href="#cb26-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">y =</span> <span class="st">"Masa corporal (g)"</span>,</span>
+<span id="cb26-6"><a href="#cb26-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">title =</span> <span class="st">"Masa corporal por especie"</span></span>
+<span id="cb26-7"><a href="#cb26-7" aria-hidden="true" tabindex="-1"></a>  )</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="03-estadistica-descriptiva_files/figure-html/unnamed-chunk-19-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+<p><strong>Capa por capa.</strong> A diferencia de los gráficos anteriores, aquí el boxplot necesita <strong>dos variables</strong>:</p>
+<ol type="1">
+<li><code>ggplot(pinguinos, aes(x = species, y = body_mass_g))</code> — la <strong>base</strong>. Mapeamos <code>species</code> (categórica) al <strong>eje X</strong> y <code>body_mass_g</code> (numérica) al <strong>eje Y</strong>. Así se dibuja <strong>una caja por cada categoría del eje X</strong>, resumiendo la variable del eje Y dentro de ese grupo.</li>
+<li><code>+ geom_boxplot(...)</code> — la <strong>geometría</strong> de caja. El argumento <code>fill</code> da el <strong>color de relleno</strong> de las cajas (<code>"lightblue"</code>, celeste).</li>
+<li><code>+ labs(...)</code> — las <strong>etiquetas</strong> de ejes y título.</li>
+</ol>
+<p><strong>Cómo se interpreta.</strong> Cada caja resume una especie:</p>
+<ul>
+<li>La <strong>línea central</strong> de la caja es la <strong>mediana</strong> (<span class="math inline">\(Q_2\)</span>).</li>
+<li>Los <strong>bordes</strong> de la caja son <span class="math inline">\(Q_1\)</span> (abajo) y <span class="math inline">\(Q_3\)</span> (arriba); la altura de la caja es el <strong>rango intercuartílico</strong> (IQR), donde está el 50 % central de los datos.</li>
+<li>Los <strong>bigotes</strong> no se extienden hasta cualquier valor: llegan, como máximo, hasta el dato más alejado que todavía cae dentro de <strong>1,5 × IQR</strong> por encima de <span class="math inline">\(Q_3\)</span> o por debajo de <span class="math inline">\(Q_1\)</span>. Dicho de otro modo, la longitud máxima de cada bigote es <strong>1,5 veces la altura de la caja</strong>. Por eso unos bigotes son más largos que otros: dependen de cuán dispersos estén los datos dentro de ese límite.</li>
+<li>Los <strong>puntos sueltos</strong> son los <strong>valores atípicos</strong> (<em>outliers</em>): observaciones que quedan <strong>más allá de ese límite de 1,5 × IQR</strong>. Aparecen dibujados uno a uno precisamente porque superan la frontera de los bigotes, lo que permite detectarlos a simple vista.</li>
+</ul>
+<p><strong>Simetría y asimetría.</strong> La posición de la mediana dentro de la caja y la longitud de los dos bigotes revelan la <strong>forma</strong> de la distribución:</p>
+<ul>
+<li>Si la mediana está <strong>centrada</strong> en la caja y ambos bigotes miden parecido, los datos son aproximadamente <strong>simétricos</strong>.</li>
+<li>Si la mediana se desplaza hacia abajo (más cerca de <span class="math inline">\(Q_1\)</span>) y el <strong>bigote superior es más largo</strong>, hay <strong>asimetría positiva</strong>: una cola hacia los valores altos.</li>
+<li>Si la mediana queda arriba (cerca de <span class="math inline">\(Q_3\)</span>) y el <strong>bigote inferior es más largo</strong>, hay <strong>asimetría negativa</strong>: la cola apunta a los valores bajos.</li>
+</ul>
+<p>Es exactamente la misma idea del <strong>sesgo</strong> que cuantificaremos con un número más adelante; el boxplot la muestra de forma visual. De un vistazo vemos también que los <em>Gentoo</em> son claramente más pesados (su caja está más arriba) y comparamos la dispersión de cada especie por el tamaño de las cajas.</p>
+</section>
+</section>
+<section id="medidas-de-dispersión" class="level2" data-number="4.6">
+<h2 data-number="4.6" class="anchored" data-anchor-id="medidas-de-dispersión"><span class="header-section-number">4.6</span> Medidas de dispersión</h2>
+<p>El centro no cuenta toda la historia: dos grupos pueden tener la misma media pero estar muy distintos en cuán <strong>dispersos</strong> están sus datos. Las medidas de dispersión cuantifican esa variabilidad.</p>
+<p><strong>Rango</strong>: la diferencia entre el máximo y el mínimo. Es simple pero muy sensible a los extremos.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb27"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a><span class="fu">max</span>(pinguinos<span class="sc">$</span>body_mass_g) <span class="sc">-</span> <span class="fu">min</span>(pinguinos<span class="sc">$</span>body_mass_g)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 3600</code></pre>
+</div>
+</div>
+<p><strong>Varianza</strong> (<span class="math inline">\(s^2\)</span>): el promedio de las desviaciones al cuadrado respecto a la media. Mide la dispersión, pero en <strong>unidades al cuadrado</strong> (gramos²), lo que cuesta interpretar.</p>
+<p><span class="math display">\[ s^2 = \frac{\sum_{i=1}^{n} (x_i - \bar{x})^2}{n - 1} \]</span></p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb29"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a><span class="fu">var</span>(pinguinos<span class="sc">$</span>body_mass_g)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 648372.5</code></pre>
+</div>
+</div>
+<p><strong>Desviación estándar</strong> (<span class="math inline">\(s\)</span>): la raíz cuadrada de la varianza. Vuelve a las <strong>unidades originales</strong> (gramos), así que es la medida de dispersión más usada e interpretable: indica cuánto se alejan típicamente los datos de la media.</p>
+<p><span class="math display">\[ s = \sqrt{s^2} \]</span></p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb31"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb31-1"><a href="#cb31-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sd</span>(pinguinos<span class="sc">$</span>body_mass_g)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 805.2158</code></pre>
+</div>
+</div>
+<p>Una desviación estándar de unos 800 gramos significa que es habitual que un pingüino se aleje del promedio en ese orden de magnitud.</p>
+<p><strong>Coeficiente de variación</strong> (CV): la desviación estándar expresada como porcentaje de la media. Al no tener unidades, permite <strong>comparar la variabilidad de variables medidas en escalas distintas</strong> (por ejemplo, masa en gramos frente a aleta en milímetros).</p>
+<p><span class="math display">\[ CV = \frac{s}{\bar{x}} \times 100 \]</span></p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb33"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb33-1"><a href="#cb33-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sd</span>(pinguinos<span class="sc">$</span>body_mass_g) <span class="sc">/</span> <span class="fu">mean</span>(pinguinos<span class="sc">$</span>body_mass_g) <span class="sc">*</span> <span class="dv">100</span></span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 19.13965</code></pre>
+</div>
+</div>
+<p>Un CV alrededor del 19 % indica una variabilidad moderada respecto al tamaño medio.</p>
+</section>
+<section id="medidas-de-forma" class="level2" data-number="4.7">
+<h2 data-number="4.7" class="anchored" data-anchor-id="medidas-de-forma"><span class="header-section-number">4.7</span> Medidas de forma</h2>
+<p>Las <strong>medidas de forma</strong> describen la silueta de la distribución: si es simétrica o no, y qué tan apuntada es. Aquí los <strong>valores de referencia</strong> son esenciales: un número solo cobra sentido al compararlo con lo que se considera “normal”.</p>
+<p>Usaremos el paquete <code>moments</code>:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb35"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb35-1"><a href="#cb35-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(moments)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<section id="sesgo-asimetría" class="level3" data-number="4.7.1">
+<h3 data-number="4.7.1" class="anchored" data-anchor-id="sesgo-asimetría"><span class="header-section-number">4.7.1</span> Sesgo (asimetría)</h3>
+<p>El <strong>sesgo</strong> (<em>skewness</em>) mide cuán simétrica es la distribución respecto a su centro. Sus valores de referencia:</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Valor del sesgo</th>
+<th>Interpretación</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><span class="math inline">\(\approx 0\)</span></td>
+<td>Distribución <strong>simétrica</strong></td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(&gt; 0\)</span></td>
+<td><strong>Sesgo positivo</strong>: cola hacia la derecha (valores altos)</td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\(&lt; 0\)</span></td>
+<td><strong>Sesgo negativo</strong>: cola hacia la izquierda (valores bajos)</td>
+</tr>
+</tbody>
+</table>
+<p>Como guía de magnitud, suele tomarse: entre <span class="math inline">\(-0{,}5\)</span> y <span class="math inline">\(0{,}5\)</span> aproximadamente simétrica; entre <span class="math inline">\(0{,}5\)</span> y <span class="math inline">\(1\)</span> (en valor absoluto) asimetría moderada; mayor que <span class="math inline">\(1\)</span>, asimetría fuerte.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb36"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb36-1"><a href="#cb36-1" aria-hidden="true" tabindex="-1"></a><span class="fu">skewness</span>(pinguinos<span class="sc">$</span>body_mass_g)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 0.4701162</code></pre>
+</div>
+</div>
+<p>El valor es <strong>positivo</strong>, lo que confirma lo que vimos en el histograma: hay una cola hacia la derecha (algunos pingüinos bastante pesados). Su magnitud indica una asimetría leve a moderada.</p>
+</section>
+<section id="curtosis" class="level3" data-number="4.7.2">
+<h3 data-number="4.7.2" class="anchored" data-anchor-id="curtosis"><span class="header-section-number">4.7.2</span> Curtosis</h3>
+<p>La <strong>curtosis</strong> (<em>kurtosis</em>) mide cuán apuntada es la distribución y qué tan pesadas son sus colas, tomando como referencia la distribución normal. La función <code>kurtosis()</code> de <code>moments</code> usa la escala en la que <strong>la normal vale 3</strong>:</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Valor de la curtosis</th>
+<th>Interpretación</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><span class="math inline">\(\approx 3\)</span></td>
+<td><strong>Mesocúrtica</strong>: como la normal</td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(&gt; 3\)</span></td>
+<td><strong>Leptocúrtica</strong>: más apuntada, colas pesadas (más atípicos)</td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\(&lt; 3\)</span></td>
+<td><strong>Platicúrtica</strong>: más plana, colas ligeras</td>
+</tr>
+</tbody>
+</table>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb38"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb38-1"><a href="#cb38-1" aria-hidden="true" tabindex="-1"></a><span class="fu">kurtosis</span>(pinguinos<span class="sc">$</span>body_mass_g)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 2.259514</code></pre>
+</div>
+</div>
+<p>Un valor por debajo de 3 indica una distribución algo más <strong>plana</strong> que la normal (platicúrtica), coherente con que la masa de los pingüinos se reparte en un rango amplio sin una concentración muy puntiaguda.</p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Nota</span>Cuidado con la escala de la curtosis
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Algunos paquetes reportan la <strong>curtosis en exceso</strong> (restando 3), de modo que la normal vale 0. <code>moments::kurtosis()</code> <strong>no</strong> resta 3 (normal = 3). Siempre conviene saber qué convención usa tu función para interpretar el número correctamente.</p>
+</div>
+</div>
+</section>
+</section>
+<section id="visualizar-la-dispersión-y-la-forma-el-gráfico-de-densidad" class="level2" data-number="4.8">
+<h2 data-number="4.8" class="anchored" data-anchor-id="visualizar-la-dispersión-y-la-forma-el-gráfico-de-densidad"><span class="header-section-number">4.8</span> Visualizar la dispersión y la forma: el gráfico de densidad</h2>
+<p>Las medidas de dispersión y de forma que acabamos de calcular son números. El <strong>gráfico de densidad</strong> nos permite <strong>verlas</strong> directamente sobre la distribución, lo que hace mucho más intuitivo entender qué significan.</p>
+<p><strong>¿Qué es?</strong> Un gráfico de densidad es, en esencia, una <strong>versión suavizada del histograma</strong>: en lugar de barras, dibuja una curva continua que estima cómo se reparten los valores de la variable. Mientras el histograma cuenta frecuencias en intervalos, la curva de densidad traza la “silueta” de la distribución sin depender del número de barras. (En el Capítulo 5 veremos <strong>cómo se construye</strong> esa curva: la estimación de densidad por núcleos.)</p>
+<p><strong>¿Para qué sirve?</strong> Justamente para apreciar de un vistazo la <strong>dispersión</strong> (cuán ancha es la distribución) y la <strong>forma</strong> (si es simétrica o sesgada, y si es apuntada o plana). Es el complemento visual perfecto de la desviación estándar, el sesgo y la curtosis.</p>
+<p>Lo construimos con <code>geom_density()</code>:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb40"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb40-1"><a href="#cb40-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(pinguinos, <span class="fu">aes</span>(<span class="at">x =</span> body_mass_g)) <span class="sc">+</span>   <span class="co"># base: datos + eje X = masa corporal</span></span>
+<span id="cb40-2"><a href="#cb40-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_density</span>(</span>
+<span id="cb40-3"><a href="#cb40-3" aria-hidden="true" tabindex="-1"></a>    <span class="at">fill =</span> <span class="st">"steelblue"</span>,   <span class="co"># relleno bajo la curva</span></span>
+<span id="cb40-4"><a href="#cb40-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">alpha =</span> <span class="fl">0.5</span>,          <span class="co"># transparencia del relleno (0 = invisible, 1 = opaco)</span></span>
+<span id="cb40-5"><a href="#cb40-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">color =</span> <span class="st">"steelblue"</span>   <span class="co"># color de la línea de la curva</span></span>
+<span id="cb40-6"><a href="#cb40-6" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">+</span></span>
+<span id="cb40-7"><a href="#cb40-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(                   <span class="co"># capa de etiquetas</span></span>
+<span id="cb40-8"><a href="#cb40-8" aria-hidden="true" tabindex="-1"></a>    <span class="at">x =</span> <span class="st">"Masa corporal (g)"</span>,</span>
+<span id="cb40-9"><a href="#cb40-9" aria-hidden="true" tabindex="-1"></a>    <span class="at">y =</span> <span class="st">"Densidad"</span>,</span>
+<span id="cb40-10"><a href="#cb40-10" aria-hidden="true" tabindex="-1"></a>    <span class="at">title =</span> <span class="st">"Densidad de la masa corporal"</span></span>
+<span id="cb40-11"><a href="#cb40-11" aria-hidden="true" tabindex="-1"></a>  )</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="03-estadistica-descriptiva_files/figure-html/unnamed-chunk-27-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+<p><strong>Capa por capa.</strong></p>
+<ol type="1">
+<li><code>ggplot(pinguinos, aes(x = body_mass_g))</code> — la <strong>base</strong>: la variable continua en el <strong>eje X</strong>.</li>
+<li><code>+ geom_density(...)</code> — la <strong>geometría</strong> de densidad. <code>fill</code> rellena el área bajo la curva, <code>alpha</code> controla su <strong>transparencia</strong> (0,5 = medio transparente, útil al superponer curvas) y <code>color</code> fija el color de la línea.</li>
+<li><code>+ labs(...)</code> — las <strong>etiquetas</strong>. Fíjate en que el eje Y se llama <strong>“Densidad”</strong>, no “Frecuencia”: no cuenta casos, sino que se ajusta para que <strong>el área total bajo la curva sea 1</strong>.</li>
+</ol>
+<p><strong>Cómo se interpreta.</strong> Esta curva concentra todo lo aprendido sobre dispersión y forma:</p>
+<ul>
+<li><strong>Dispersión</strong>: el <strong>ancho</strong> de la curva. Una curva ancha y baja indica <strong>mucha dispersión</strong> (desviación estándar grande); una curva angosta y alta, <strong>poca dispersión</strong>. Los datos más concentrados producen un pico más estrecho.</li>
+<li><strong>Simetría / sesgo</strong>: si la curva es <strong>simétrica</strong> respecto a su pico, el sesgo es cercano a 0. Si una <strong>cola</strong> se estira más hacia un lado, hay sesgo: cola hacia la derecha → <strong>sesgo positivo</strong>; cola hacia la izquierda → <strong>sesgo negativo</strong>. En nuestra masa corporal se aprecia esa cola derecha que el valor de <code>skewness()</code> confirmó.</li>
+<li><strong>Apuntamiento / curtosis</strong>: un pico <strong>alto y estrecho</strong> con colas marcadas sugiere una distribución <strong>leptocúrtica</strong>; un perfil <strong>aplanado</strong> sugiere una <strong>platicúrtica</strong>, como vimos al obtener una curtosis menor que 3.</li>
+</ul>
+<p>Comparar la densidad <strong>por grupos</strong> hace aún más evidentes las diferencias de dispersión y forma. Superpongamos las tres especies usando <code>fill = species</code>:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb41"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb41-1"><a href="#cb41-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(pinguinos, <span class="fu">aes</span>(<span class="at">x =</span> body_mass_g, <span class="at">fill =</span> species)) <span class="sc">+</span>  <span class="co"># color de relleno según especie</span></span>
+<span id="cb41-2"><a href="#cb41-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_density</span>(<span class="at">alpha =</span> <span class="fl">0.5</span>) <span class="sc">+</span>                               <span class="co"># curvas semitransparentes</span></span>
+<span id="cb41-3"><a href="#cb41-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(</span>
+<span id="cb41-4"><a href="#cb41-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">x =</span> <span class="st">"Masa corporal (g)"</span>,</span>
+<span id="cb41-5"><a href="#cb41-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">y =</span> <span class="st">"Densidad"</span>,</span>
+<span id="cb41-6"><a href="#cb41-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">fill =</span> <span class="st">"Especie"</span>,</span>
+<span id="cb41-7"><a href="#cb41-7" aria-hidden="true" tabindex="-1"></a>    <span class="at">title =</span> <span class="st">"Densidad de la masa corporal por especie"</span></span>
+<span id="cb41-8"><a href="#cb41-8" aria-hidden="true" tabindex="-1"></a>  )</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="03-estadistica-descriptiva_files/figure-html/unnamed-chunk-28-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+<p><strong>Cómo se interpreta.</strong> Ahora hay <strong>una curva por especie</strong>, distinguidas por color (la transparencia <code>alpha = 0.5</code> permite ver dónde se solapan). Vemos que los <em>Gentoo</em> se desplazan hacia masas mayores y que cada especie tiene su propio ancho: una curva más extendida significa más variabilidad interna. Es la misma comparación que ofrecía el boxplot, pero mostrando la <strong>forma completa</strong> de cada distribución.</p>
+</section>
+<section id="tablas-resumen-con-gtsummary" class="level2" data-number="4.9">
+<h2 data-number="4.9" class="anchored" data-anchor-id="tablas-resumen-con-gtsummary"><span class="header-section-number">4.9</span> Tablas resumen con gtsummary</h2>
+<p>Hasta aquí calculamos cada medida por separado. En la práctica suele quererse <strong>una sola tabla</strong> que resuma varias variables, idealmente comparando grupos. Para eso usamos <code>tbl_summary()</code> de <code>gtsummary</code>.</p>
+<p>Resumamos varias variables comparando las tres especies:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb42"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb42-1"><a href="#cb42-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(gtsummary)</span>
+<span id="cb42-2"><a href="#cb42-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb42-3"><a href="#cb42-3" aria-hidden="true" tabindex="-1"></a>pinguinos <span class="sc">|&gt;</span></span>
+<span id="cb42-4"><a href="#cb42-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(species, body_mass_g, flipper_length_mm, bill_length_mm, sex) <span class="sc">|&gt;</span></span>
+<span id="cb42-5"><a href="#cb42-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">tbl_summary</span>(<span class="at">by =</span> species)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div id="hpawgtdslv" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
+<style>#hpawgtdslv table {
+  font-family: system-ui, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+#hpawgtdslv thead, #hpawgtdslv tbody, #hpawgtdslv tfoot, #hpawgtdslv tr, #hpawgtdslv td, #hpawgtdslv th {
+  border-style: none;
+}
+
+#hpawgtdslv p {
+  margin: 0;
+  padding: 0;
+}
+
+#hpawgtdslv .gt_table {
+  display: table;
+  border-collapse: collapse;
+  line-height: normal;
+  margin-left: auto;
+  margin-right: auto;
+  color: #333333;
+  font-size: 16px;
+  font-weight: normal;
+  font-style: normal;
+  background-color: #FFFFFF;
+  width: auto;
+  border-top-style: solid;
+  border-top-width: 2px;
+  border-top-color: #A8A8A8;
+  border-right-style: none;
+  border-right-width: 2px;
+  border-right-color: #D3D3D3;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #A8A8A8;
+  border-left-style: none;
+  border-left-width: 2px;
+  border-left-color: #D3D3D3;
+}
+
+#hpawgtdslv .gt_caption {
+  padding-top: 4px;
+  padding-bottom: 4px;
+}
+
+#hpawgtdslv .gt_title {
+  color: #333333;
+  font-size: 125%;
+  font-weight: initial;
+  padding-top: 4px;
+  padding-bottom: 4px;
+  padding-left: 5px;
+  padding-right: 5px;
+  border-bottom-color: #FFFFFF;
+  border-bottom-width: 0;
+}
+
+#hpawgtdslv .gt_subtitle {
+  color: #333333;
+  font-size: 85%;
+  font-weight: initial;
+  padding-top: 3px;
+  padding-bottom: 5px;
+  padding-left: 5px;
+  padding-right: 5px;
+  border-top-color: #FFFFFF;
+  border-top-width: 0;
+}
+
+#hpawgtdslv .gt_heading {
+  background-color: #FFFFFF;
+  text-align: center;
+  border-bottom-color: #FFFFFF;
+  border-left-style: none;
+  border-left-width: 1px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 1px;
+  border-right-color: #D3D3D3;
+}
+
+#hpawgtdslv .gt_bottom_border {
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+}
+
+#hpawgtdslv .gt_col_headings {
+  border-top-style: solid;
+  border-top-width: 2px;
+  border-top-color: #D3D3D3;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  border-left-style: none;
+  border-left-width: 1px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 1px;
+  border-right-color: #D3D3D3;
+}
+
+#hpawgtdslv .gt_col_heading {
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: normal;
+  text-transform: inherit;
+  border-left-style: none;
+  border-left-width: 1px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 1px;
+  border-right-color: #D3D3D3;
+  vertical-align: bottom;
+  padding-top: 5px;
+  padding-bottom: 6px;
+  padding-left: 5px;
+  padding-right: 5px;
+  overflow-x: hidden;
+}
+
+#hpawgtdslv .gt_column_spanner_outer {
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: normal;
+  text-transform: inherit;
+  padding-top: 0;
+  padding-bottom: 0;
+  padding-left: 4px;
+  padding-right: 4px;
+}
+
+#hpawgtdslv .gt_column_spanner_outer:first-child {
+  padding-left: 0;
+}
+
+#hpawgtdslv .gt_column_spanner_outer:last-child {
+  padding-right: 0;
+}
+
+#hpawgtdslv .gt_column_spanner {
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  vertical-align: bottom;
+  padding-top: 5px;
+  padding-bottom: 5px;
+  overflow-x: hidden;
+  display: inline-block;
+  width: 100%;
+}
+
+#hpawgtdslv .gt_spanner_row {
+  border-bottom-style: hidden;
+}
+
+#hpawgtdslv .gt_group_heading {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: initial;
+  text-transform: inherit;
+  border-top-style: solid;
+  border-top-width: 2px;
+  border-top-color: #D3D3D3;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  border-left-style: none;
+  border-left-width: 1px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 1px;
+  border-right-color: #D3D3D3;
+  vertical-align: middle;
+  text-align: left;
+}
+
+#hpawgtdslv .gt_empty_group_heading {
+  padding: 0.5px;
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: initial;
+  border-top-style: solid;
+  border-top-width: 2px;
+  border-top-color: #D3D3D3;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  vertical-align: middle;
+}
+
+#hpawgtdslv .gt_from_md > :first-child {
+  margin-top: 0;
+}
+
+#hpawgtdslv .gt_from_md > :last-child {
+  margin-bottom: 0;
+}
+
+#hpawgtdslv .gt_row {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+  margin: 10px;
+  border-top-style: solid;
+  border-top-width: 1px;
+  border-top-color: #D3D3D3;
+  border-left-style: none;
+  border-left-width: 1px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 1px;
+  border-right-color: #D3D3D3;
+  vertical-align: middle;
+  overflow-x: hidden;
+}
+
+#hpawgtdslv .gt_stub {
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: initial;
+  text-transform: inherit;
+  border-right-style: solid;
+  border-right-width: 2px;
+  border-right-color: #D3D3D3;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+#hpawgtdslv .gt_stub_row_group {
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: initial;
+  text-transform: inherit;
+  border-right-style: solid;
+  border-right-width: 2px;
+  border-right-color: #D3D3D3;
+  padding-left: 5px;
+  padding-right: 5px;
+  vertical-align: top;
+}
+
+#hpawgtdslv .gt_row_group_first td {
+  border-top-width: 2px;
+}
+
+#hpawgtdslv .gt_row_group_first th {
+  border-top-width: 2px;
+}
+
+#hpawgtdslv .gt_summary_row {
+  color: #333333;
+  background-color: #FFFFFF;
+  text-transform: inherit;
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+#hpawgtdslv .gt_first_summary_row {
+  border-top-style: solid;
+  border-top-color: #D3D3D3;
+}
+
+#hpawgtdslv .gt_first_summary_row.thick {
+  border-top-width: 2px;
+}
+
+#hpawgtdslv .gt_last_summary_row {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+}
+
+#hpawgtdslv .gt_grand_summary_row {
+  color: #333333;
+  background-color: #FFFFFF;
+  text-transform: inherit;
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+#hpawgtdslv .gt_first_grand_summary_row {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+  border-top-style: double;
+  border-top-width: 6px;
+  border-top-color: #D3D3D3;
+}
+
+#hpawgtdslv .gt_last_grand_summary_row_top {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+  border-bottom-style: double;
+  border-bottom-width: 6px;
+  border-bottom-color: #D3D3D3;
+}
+
+#hpawgtdslv .gt_striped {
+  background-color: rgba(128, 128, 128, 0.05);
+}
+
+#hpawgtdslv .gt_table_body {
+  border-top-style: solid;
+  border-top-width: 2px;
+  border-top-color: #D3D3D3;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+}
+
+#hpawgtdslv .gt_footnotes {
+  color: #333333;
+  background-color: #FFFFFF;
+  border-bottom-style: none;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  border-left-style: none;
+  border-left-width: 2px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 2px;
+  border-right-color: #D3D3D3;
+}
+
+#hpawgtdslv .gt_footnote {
+  margin: 0px;
+  font-size: 90%;
+  padding-top: 4px;
+  padding-bottom: 4px;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+#hpawgtdslv .gt_sourcenotes {
+  color: #333333;
+  background-color: #FFFFFF;
+  border-bottom-style: none;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  border-left-style: none;
+  border-left-width: 2px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 2px;
+  border-right-color: #D3D3D3;
+}
+
+#hpawgtdslv .gt_sourcenote {
+  font-size: 90%;
+  padding-top: 4px;
+  padding-bottom: 4px;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+#hpawgtdslv .gt_left {
+  text-align: left;
+}
+
+#hpawgtdslv .gt_center {
+  text-align: center;
+}
+
+#hpawgtdslv .gt_right {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+#hpawgtdslv .gt_font_normal {
+  font-weight: normal;
+}
+
+#hpawgtdslv .gt_font_bold {
+  font-weight: bold;
+}
+
+#hpawgtdslv .gt_font_italic {
+  font-style: italic;
+}
+
+#hpawgtdslv .gt_super {
+  font-size: 65%;
+}
+
+#hpawgtdslv .gt_footnote_marks {
+  font-size: 75%;
+  vertical-align: 0.4em;
+  position: initial;
+}
+
+#hpawgtdslv .gt_asterisk {
+  font-size: 100%;
+  vertical-align: 0;
+}
+
+#hpawgtdslv .gt_indent_1 {
+  text-indent: 5px;
+}
+
+#hpawgtdslv .gt_indent_2 {
+  text-indent: 10px;
+}
+
+#hpawgtdslv .gt_indent_3 {
+  text-indent: 15px;
+}
+
+#hpawgtdslv .gt_indent_4 {
+  text-indent: 20px;
+}
+
+#hpawgtdslv .gt_indent_5 {
+  text-indent: 25px;
+}
+
+#hpawgtdslv .katex-display {
+  display: inline-flex !important;
+  margin-bottom: 0.75em !important;
+}
+
+#hpawgtdslv div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
+  height: 0px !important;
+}
+</style>
+
+<table class="gt_table caption-top table table-sm table-striped small" data-quarto-bootstrap="false">
+<colgroup>
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+</colgroup>
+<thead>
+<tr class="gt_col_headings header">
+<th id="label" class="gt_col_heading gt_columns_bottom_border gt_left" data-quarto-table-cell-role="th" scope="col"><strong>Characteristic</strong></th>
+<th id="stat_1" class="gt_col_heading gt_columns_bottom_border gt_center" data-quarto-table-cell-role="th" scope="col"><strong>Adelie</strong><br>
+N = 146<span class="gt_footnote_marks" style="white-space:nowrap;font-style:italic;font-weight:normal;line-height:0;"><sup>1</sup></span></th>
+<th id="stat_2" class="gt_col_heading gt_columns_bottom_border gt_center" data-quarto-table-cell-role="th" scope="col"><strong>Chinstrap</strong><br>
+N = 68<span class="gt_footnote_marks" style="white-space:nowrap;font-style:italic;font-weight:normal;line-height:0;"><sup>1</sup></span></th>
+<th id="stat_3" class="gt_col_heading gt_columns_bottom_border gt_center" data-quarto-table-cell-role="th" scope="col"><strong>Gentoo</strong><br>
+N = 119<span class="gt_footnote_marks" style="white-space:nowrap;font-style:italic;font-weight:normal;line-height:0;"><sup>1</sup></span></th>
+</tr>
+</thead>
+<tbody class="gt_table_body">
+<tr class="odd">
+<td class="gt_row gt_left" headers="label">body_mass_g</td>
+<td class="gt_row gt_center" headers="stat_1">3,700 (3,350, 4,000)</td>
+<td class="gt_row gt_center" headers="stat_2">3,700 (3,475, 3,950)</td>
+<td class="gt_row gt_center" headers="stat_3">5,050 (4,700, 5,500)</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_left" headers="label">flipper_length_mm</td>
+<td class="gt_row gt_center" headers="stat_1">190 (186, 195)</td>
+<td class="gt_row gt_center" headers="stat_2">196 (191, 201)</td>
+<td class="gt_row gt_center" headers="stat_3">216 (212, 222)</td>
+</tr>
+<tr class="odd">
+<td class="gt_row gt_left" headers="label">bill_length_mm</td>
+<td class="gt_row gt_center" headers="stat_1">38.9 (36.7, 40.8)</td>
+<td class="gt_row gt_center" headers="stat_2">49.6 (46.3, 51.2)</td>
+<td class="gt_row gt_center" headers="stat_3">47.4 (45.3, 49.6)</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_left" headers="label">sex</td>
+<td class="gt_row gt_center" headers="stat_1"><br>
+</td>
+<td class="gt_row gt_center" headers="stat_2"><br>
+</td>
+<td class="gt_row gt_center" headers="stat_3"><br>
+</td>
+</tr>
+<tr class="odd">
+<td class="gt_row gt_left" headers="label">&nbsp;&nbsp;&nbsp;&nbsp;female</td>
+<td class="gt_row gt_center" headers="stat_1">73 (50%)</td>
+<td class="gt_row gt_center" headers="stat_2">34 (50%)</td>
+<td class="gt_row gt_center" headers="stat_3">58 (49%)</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_left" headers="label">&nbsp;&nbsp;&nbsp;&nbsp;male</td>
+<td class="gt_row gt_center" headers="stat_1">73 (50%)</td>
+<td class="gt_row gt_center" headers="stat_2">34 (50%)</td>
+<td class="gt_row gt_center" headers="stat_3">61 (51%)</td>
+</tr>
+</tbody><tfoot>
+<tr class="gt_footnotes odd">
+<td colspan="4" class="gt_footnote"><span class="gt_footnote_marks" style="white-space:nowrap;font-style:italic;font-weight:normal;line-height:0;"><sup>1</sup></span> Median (Q1, Q3); n (%)</td>
+</tr>
+</tfoot>
+
+</table>
+
+</div>
+</div>
+</div>
+<p><strong>Cómo se interpreta.</strong> Cada columna es una especie y cada fila una variable. Por defecto, <code>tbl_summary()</code> resume las variables <strong>numéricas</strong> con su mediana y rango intercuartílico —escrito como <em>mediana (Q1, Q3)</em>— y las <strong>categóricas</strong> con el conteo y el porcentaje, <em>n (%)</em>. Es una tabla lista para un informe, generada directamente desde los datos limpios.</p>
+</section>
+<section id="en-resumen" class="level2" data-number="4.10">
+<h2 data-number="4.10" class="anchored" data-anchor-id="en-resumen"><span class="header-section-number">4.10</span> En resumen</h2>
+<p>En este capítulo unimos manejo de datos y estadística descriptiva:</p>
+<ul>
+<li>Conociste tres paquetes clave: <strong><code>dplyr</code></strong> (manipular y resumir), <strong><code>ggplot2</code></strong> (gráficos por capas) y <strong><code>gtsummary</code></strong> (tablas resumen).</li>
+<li>Construiste <strong>tablas de frecuencias</strong> (<span class="math inline">\(f_i\)</span>, <span class="math inline">\(F_i\)</span>, <span class="math inline">\(fr_i\)</span>, <span class="math inline">\(Fr_i\)</span>) y aplicaste la <strong>regla de Sturges</strong> para variables continuas.</li>
+<li>Representaste los datos con <strong>gráficos de barras</strong>, <strong>histogramas</strong>, <strong>boxplots</strong> y <strong>gráficos de densidad</strong>, aprendiendo a interpretarlos capa por capa.</li>
+<li>Calculaste medidas de <strong>tendencia central</strong> (media aritmética, ponderada y armónica, mediana, moda), de <strong>posición</strong> (cuartiles y percentiles), de <strong>dispersión</strong> (rango, varianza, desviación estándar, CV) y de <strong>forma</strong> (sesgo y curtosis), siempre con sus valores de referencia.</li>
+</ul>
+<p>Con los datos ya descritos, en el próximo capítulo daremos el salto hacia la <strong>probabilidad y las distribuciones</strong>, la base teórica que nos permitirá, más adelante, inferir.</p>
+</section>
+<section id="para-practicar" class="level2" data-number="4.11">
+<h2 data-number="4.11" class="anchored" data-anchor-id="para-practicar"><span class="header-section-number">4.11</span> Para practicar</h2>
+<p>Este capítulo describió sobre todo la masa corporal. Te proponemos <strong>repetir el mismo recorrido con otras variables</strong> para afianzar cada técnica:</p>
+<ul>
+<li><strong>Tabla de frecuencias:</strong> construye una para <code>bill_length_mm</code> (largo del pico), eligiendo el número de clases con la regla de Sturges, tal como hicimos aquí.</li>
+<li><strong>Gráficos:</strong> haz un histograma y un diagrama de cajas de <code>flipper_length_mm</code>, e interpreta su forma, su centro y su dispersión.</li>
+<li><strong>Medidas por grupo:</strong> calcula media, mediana, desviación estándar y coeficiente de variación de <code>bill_depth_mm</code> <strong>por especie</strong>, y compáralas.</li>
+<li><strong>Forma de la distribución:</strong> calcula el sesgo y la curtosis de otra variable numérica y contrasta el resultado con lo que ves en su histograma.</li>
+</ul>
+
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copiado");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copiado");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+<nav class="page-navigation">
+  <div class="nav-page nav-page-previous">
+      <a href="./03-manejo-datos-dplyr.html" class="pagination-link" aria-label="Manejo de datos con dplyr">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Manejo de datos con dplyr</span></span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="./04-probabilidad-distribuciones.html" class="pagination-link" aria-label="Probabilidad y distribuciones">
+        <span class="nav-page-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Probabilidad y distribuciones</span></span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+
+
+
+
+</body></html>

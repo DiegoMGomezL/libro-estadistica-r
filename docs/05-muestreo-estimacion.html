@@ -1,0 +1,1152 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="es" xml:lang="es"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.8.25">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>6&nbsp; Inferencia estadística: muestreo y estimación – Análisis de datos con R: de la estadística al aprendizaje automático</title>
+<style>
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="./">
+<link href="./06-pruebas-hipotesis.html" rel="next">
+<link href="./04-probabilidad-distribuciones.html" rel="prev">
+<script src="site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/axe/axe-check.js" type="module"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-7b89279ff1a6dce999919e0e67d4d9ec.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-ef4d8e9faa04af36b84e1866e7343808.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No se han encontrado resultados",
+    "search-matching-documents-text": "documentos encontrados",
+    "search-copy-link-title": "Copiar el enlace en la búsqueda",
+    "search-hide-matches-text": "Ocultar resultados adicionales",
+    "search-more-match-text": "resultado adicional en este documento",
+    "search-more-matches-text": "resultados adicionales en este documento",
+    "search-clear-button-title": "Borrar",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancelar",
+    "search-submit-button-title": "Enviar",
+    "search-label": "Buscar"
+  }
+}</script>
+<link href="site_libs/pagedtable-1.1/css/pagedtable.css" rel="stylesheet">
+
+<script src="site_libs/pagedtable-1.1/js/pagedtable.js"></script>
+
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+</head>
+
+<body class="nav-sidebar floating quarto-light">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Alternar barra lateral" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./01-introduccion-r.html">Estadística con R</a></li><li class="breadcrumb-item"><a href="./05-muestreo-estimacion.html"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Inferencia estadística: muestreo y estimación</span></a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Alternar barra lateral" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Buscar" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header sidebar-header-stacked">
+      <a href="./index.html" class="sidebar-logo-link">
+      </a>
+    <div class="sidebar-title mb-0 py-0">
+      <a href="./">Análisis de datos con R: de la estadística al aprendizaje automático</a> 
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Buscar"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Prefacio</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true">
+ <span class="menu-text">Estadística con R</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true" aria-label="Alternar sección">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./01-introduccion-r.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">Introducción a R y RStudio</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./02-conceptos-datos.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">Conceptos fundamentales de los datos</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./03-manejo-datos-dplyr.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Manejo de datos con dplyr</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./03-estadistica-descriptiva.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">Estadística descriptiva</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./04-probabilidad-distribuciones.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Probabilidad y distribuciones</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./05-muestreo-estimacion.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Inferencia estadística: muestreo y estimación</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./06-pruebas-hipotesis.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Pruebas de hipótesis</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./07-correlacion-regresion.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Relación entre variables: correlación y regresión</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./08-diseno-experimental.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Diseño experimental</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true">
+ <span class="menu-text">Introducción a la ciencia de datos</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true" aria-label="Alternar sección">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-2" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./09-fundamentos-ml.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">Introducción al aprendizaje automático</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./10-clasificacion.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">11</span>&nbsp; <span class="chapter-title">Modelos de clasificación</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./11-regresion-validacion.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">12</span>&nbsp; <span class="chapter-title">Regresión predictiva y validación</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./12-no-supervisado.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">13</span>&nbsp; <span class="chapter-title">Aprendizaje no supervisado: clustering y PCA</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">En esta página</h2>
+   
+  <ul>
+  <li><a href="#estudios-observacionales-y-experimentos" id="toc-estudios-observacionales-y-experimentos" class="nav-link active" data-scroll-target="#estudios-observacionales-y-experimentos"><span class="header-section-number">6.1</span> Estudios observacionales y experimentos</a>
+  <ul class="collapse">
+  <li><a href="#correlación-y-causalidad" id="toc-correlación-y-causalidad" class="nav-link" data-scroll-target="#correlación-y-causalidad"><span class="header-section-number">6.1.1</span> Correlación y causalidad</a></li>
+  </ul></li>
+  <li><a href="#muestreo-y-fuentes-de-sesgo" id="toc-muestreo-y-fuentes-de-sesgo" class="nav-link" data-scroll-target="#muestreo-y-fuentes-de-sesgo"><span class="header-section-number">6.2</span> Muestreo y fuentes de sesgo</a>
+  <ul class="collapse">
+  <li><a href="#muestreo-en-r" id="toc-muestreo-en-r" class="nav-link" data-scroll-target="#muestreo-en-r"><span class="header-section-number">6.2.1</span> Muestreo en R</a></li>
+  </ul></li>
+  <li><a href="#cálculo-del-tamaño-de-la-muestra" id="toc-cálculo-del-tamaño-de-la-muestra" class="nav-link" data-scroll-target="#cálculo-del-tamaño-de-la-muestra"><span class="header-section-number">6.3</span> Cálculo del tamaño de la muestra</a></li>
+  <li><a href="#distribuciones-muestrales" id="toc-distribuciones-muestrales" class="nav-link" data-scroll-target="#distribuciones-muestrales"><span class="header-section-number">6.4</span> Distribuciones muestrales</a></li>
+  <li><a href="#estimación-estadística" id="toc-estimación-estadística" class="nav-link" data-scroll-target="#estimación-estadística"><span class="header-section-number">6.5</span> Estimación estadística</a></li>
+  <li><a href="#intervalos-de-confianza" id="toc-intervalos-de-confianza" class="nav-link" data-scroll-target="#intervalos-de-confianza"><span class="header-section-number">6.6</span> Intervalos de confianza</a>
+  <ul class="collapse">
+  <li><a href="#muestras-grandes-el-intervalo-con-z" id="toc-muestras-grandes-el-intervalo-con-z" class="nav-link" data-scroll-target="#muestras-grandes-el-intervalo-con-z"><span class="header-section-number">6.6.1</span> Muestras grandes: el intervalo con Z</a></li>
+  <li><a href="#muestras-pequeñas-el-intervalo-con-t-de-student" id="toc-muestras-pequeñas-el-intervalo-con-t-de-student" class="nav-link" data-scroll-target="#muestras-pequeñas-el-intervalo-con-t-de-student"><span class="header-section-number">6.6.2</span> Muestras pequeñas: el intervalo con t de Student</a></li>
+  </ul></li>
+  <li><a href="#diferencia-de-medias" id="toc-diferencia-de-medias" class="nav-link" data-scroll-target="#diferencia-de-medias"><span class="header-section-number">6.7</span> Diferencia de medias</a></li>
+  <li><a href="#en-resumen" id="toc-en-resumen" class="nav-link" data-scroll-target="#en-resumen"><span class="header-section-number">6.8</span> En resumen</a></li>
+  <li><a href="#para-practicar" id="toc-para-practicar" class="nav-link" data-scroll-target="#para-practicar"><span class="header-section-number">6.9</span> Para practicar</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+<div style="text-align:center; margin: 0 0 1.25rem 0; font-size: 0.9rem;">
+  <a href="https://www.linkedin.com/in/diegomauriciogomezlondono/" target="_blank" rel="noopener">
+    <i class="bi bi-linkedin"></i> LinkedIn
+  </a>
+  &nbsp;&nbsp;·&nbsp;&nbsp;
+  <a href="https://scienti.minciencias.gov.co/cvlac/visualizador/generarCurriculoCv.do?cod_rh=0001663750" target="_blank" rel="noopener">
+    <i class="bi bi-person-vcard"></i> CvLAC
+  </a>
+</div>
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./01-introduccion-r.html">Estadística con R</a></li><li class="breadcrumb-item"><a href="./05-muestreo-estimacion.html"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Inferencia estadística: muestreo y estimación</span></a></li></ol></nav>
+<div class="quarto-title">
+<h1 class="title"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Inferencia estadística: muestreo y estimación</span></h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<p>En los capítulos anteriores describimos los datos y aprendimos el lenguaje del azar. Ahora damos el gran salto de la estadística: la <strong>inferencia</strong>, es decir, usar una <strong>muestra</strong> para sacar conclusiones sobre una <strong>población</strong> que no podemos observar por completo. Este capítulo cubre las dos primeras piezas de esa tarea: de dónde salen los datos (los <strong>estudios</strong> y el <strong>muestreo</strong>) y cómo <strong>estimar</strong> una característica poblacional a partir de una muestra (las <strong>distribuciones muestrales</strong> y los <strong>intervalos de confianza</strong>).</p>
+<section id="estudios-observacionales-y-experimentos" class="level2" data-number="6.1">
+<h2 data-number="6.1" class="anchored" data-anchor-id="estudios-observacionales-y-experimentos"><span class="header-section-number">6.1</span> Estudios observacionales y experimentos</h2>
+<p>La forma en que se recogen los datos limita lo que podemos concluir. Hay dos grandes enfoques:</p>
+<ul>
+<li>En un <strong>estudio observacional</strong> solo <strong>observamos y medimos</strong>, sin intervenir. Por ejemplo, anotar la masa y la especie de los pingüinos tal como los encontramos. Es el caso de <code>palmerpenguins</code>.</li>
+<li>En un <strong>experimento</strong>, el investigador <strong>manipula</strong> de forma controlada una variable (aplica tratamientos) y observa el efecto. Por ejemplo, asignar distintas dietas y medir el crecimiento.</li>
+</ul>
+<p>La diferencia es crucial porque determina si podemos hablar de <strong>causa</strong> o solo de <strong>asociación</strong>.</p>
+<section id="correlación-y-causalidad" class="level3" data-number="6.1.1">
+<h3 data-number="6.1.1" class="anchored" data-anchor-id="correlación-y-causalidad"><span class="header-section-number">6.1.1</span> Correlación y causalidad</h3>
+<p>Como vimos en el Capítulo 2, dos variables pueden estar <strong>asociadas</strong> (varían juntas) sin que una <strong>cause</strong> a la otra. El error de confundir ambas cosas es uno de los más frecuentes en estadística.</p>
+<p>El motivo más común es la presencia de una <strong>variable de confusión</strong> (<em>confounder</em>): una tercera variable que influye sobre las otras dos y crea una asociación engañosa. El ejemplo clásico:</p>
+<div id="fig-correlacion-causalidad" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-correlacion-causalidad-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="imagenes/correlacion_y_causalidad.png" class="img-fluid figure-img" style="width:100.0%">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-correlacion-causalidad-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figura&nbsp;6.1: Correlación y causalidad: el calor es la variable de confusión que explica la asociación entre helados y ahogamientos.
+</figcaption>
+</figure>
+</div>
+<p>Las ventas de helados y los ahogamientos suben a la vez, pero ninguno causa al otro: ambos los provoca el <strong>calor</strong> (más calor → más helados y más gente nadando). La correlación es real, pero la causa es una tercera variable.</p>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Importante</span>¿Por qué los experimentos sí permiten hablar de causa?
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Porque al <strong>asignar los tratamientos al azar</strong>, las posibles variables de confusión se reparten por igual entre los grupos, de modo que la única diferencia sistemática es el tratamiento. En un estudio observacional, en cambio, siempre puede haber un confundidor escondido. Por eso, con datos observacionales como los de los pingüinos, hablaremos de <strong>asociaciones</strong>, no de causas.</p>
+</div>
+</div>
+</section>
+</section>
+<section id="muestreo-y-fuentes-de-sesgo" class="level2" data-number="6.2">
+<h2 data-number="6.2" class="anchored" data-anchor-id="muestreo-y-fuentes-de-sesgo"><span class="header-section-number">6.2</span> Muestreo y fuentes de sesgo</h2>
+<p>Rara vez podemos medir a <strong>toda</strong> la población. Un <strong>censo</strong> (medir a todos) suele ser inviable, así que tomamos una <strong>muestra</strong>. La clave es que la muestra sea <strong>representativa</strong>: que se parezca a la población. Si no lo es, aparece el <strong>sesgo</strong>, una distorsión sistemática que aleja nuestras conclusiones de la realidad.</p>
+<p>Algunas fuentes de sesgo habituales:</p>
+<ul>
+<li><strong>Sesgo de conveniencia</strong>: elegir a los individuos más fáciles de alcanzar (los pingüinos de la orilla más cercana), que pueden no representar al resto.</li>
+<li><strong>Sesgo de no respuesta</strong>: cuando una parte de los seleccionados no aporta datos, y los que faltan difieren de los que sí responden.</li>
+<li><strong>Sesgo de respuesta voluntaria</strong>: cuando solo participan quienes deciden hacerlo, normalmente los más motivados o con opiniones extremas.</li>
+</ul>
+<p>La forma de evitar el sesgo es el <strong>muestreo aleatorio</strong>, en el que el azar —no la comodidad— decide quién entra en la muestra. Los métodos principales:</p>
+<ul>
+<li><strong>Aleatorio simple</strong>: cada individuo tiene la misma probabilidad de ser elegido, como sacar nombres de un sombrero.</li>
+<li><strong>Estratificado</strong>: se divide la población en grupos homogéneos (<strong>estratos</strong>, por ejemplo cada especie) y se muestrea dentro de cada uno. Garantiza representación de todos los grupos.</li>
+<li><strong>Por conglomerados</strong>: se divide en grupos (<strong>conglomerados</strong>, por ejemplo cada isla), se eligen algunos al azar y se miden completos.</li>
+<li><strong>Por etapas múltiples</strong>: combina los anteriores en sucesivas fases.</li>
+</ul>
+<section id="muestreo-en-r" class="level3" data-number="6.2.1">
+<h3 data-number="6.2.1" class="anchored" data-anchor-id="muestreo-en-r"><span class="header-section-number">6.2.1</span> Muestreo en R</h3>
+<p>Veamos un <strong>muestreo aleatorio simple</strong> de 20 pingüinos con <code>slice_sample()</code> de <code>dplyr</code>:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">123</span>)  <span class="co"># fija el azar para que el resultado sea reproducible</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="co"># slice_sample(n = 20) toma 20 filas al azar del conjunto</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>muestra_simple <span class="ot">&lt;-</span> pinguinos <span class="sc">|&gt;</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">slice_sample</span>(<span class="at">n =</span> <span class="dv">20</span>)</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="co"># Veamos cuántos de cada especie cayeron en la muestra</span></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="fu">count</span>(muestra_simple, species)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div data-pagedtable="false">
+  <script data-pagedtable-source="" type="application/json">
+{"columns":[{"label":["species"],"name":[1],"type":["fct"],"align":["left"]},{"label":["n"],"name":[2],"type":["int"],"align":["right"]}],"data":[{"1":"Adelie","2":"7"},{"1":"Chinstrap","2":"5"},{"1":"Gentoo","2":"8"}],"options":{"columns":{"min":{},"max":[10]},"rows":{"min":[10],"max":[10]},"pages":{}}}
+  </script>
+</div>
+</div>
+</div>
+<p><strong>Interpretación.</strong> Como el muestreo es aleatorio, las especies aparecen en proporciones parecidas a las del conjunto, pero por azar puede que alguna quede sobre o subrepresentada, sobre todo en muestras pequeñas.</p>
+<p>Un <strong>muestreo estratificado</strong> que tome 10 pingüinos <strong>de cada especie</strong> se logra agrupando antes de muestrear:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">123</span>)</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="co"># Al agrupar por especie, slice_sample toma 10 dentro de cada grupo</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>muestra_estrato <span class="ot">&lt;-</span> pinguinos <span class="sc">|&gt;</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(species) <span class="sc">|&gt;</span></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">slice_sample</span>(<span class="at">n =</span> <span class="dv">10</span>) <span class="sc">|&gt;</span></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ungroup</span>()</span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a><span class="fu">count</span>(muestra_estrato, species)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div data-pagedtable="false">
+  <script data-pagedtable-source="" type="application/json">
+{"columns":[{"label":["species"],"name":[1],"type":["fct"],"align":["left"]},{"label":["n"],"name":[2],"type":["int"],"align":["right"]}],"data":[{"1":"Adelie","2":"10"},{"1":"Chinstrap","2":"10"},{"1":"Gentoo","2":"10"}],"options":{"columns":{"min":{},"max":[10]},"rows":{"min":[10],"max":[10]},"pages":{}}}
+  </script>
+</div>
+</div>
+</div>
+<p><strong>Interpretación.</strong> Ahora cada especie aporta exactamente 10 individuos: el estrato garantiza que todos los grupos estén representados, algo útil cuando algún grupo es pequeño.</p>
+</section>
+</section>
+<section id="cálculo-del-tamaño-de-la-muestra" class="level2" data-number="6.3">
+<h2 data-number="6.3" class="anchored" data-anchor-id="cálculo-del-tamaño-de-la-muestra"><span class="header-section-number">6.3</span> Cálculo del tamaño de la muestra</h2>
+<p>Una pregunta práctica antes de recoger datos: <strong>¿cuántos individuos necesito?</strong> Para estimar una <strong>proporción</strong> con un nivel de confianza y un margen de error dados, en una población finita de tamaño <span class="math inline">\(N\)</span>, se usa:</p>
+<p><span class="math display">\[ n = \frac{N \cdot Z^2 \cdot p \cdot (1-p)}{e^2 \cdot (N-1) + Z^2 \cdot p \cdot (1-p)} \]</span></p>
+<p>Donde:</p>
+<ul>
+<li><span class="math inline">\(N\)</span>: tamaño de la población.</li>
+<li><span class="math inline">\(Z\)</span>: valor de la normal según el nivel de confianza (1,96 para el 95 %).</li>
+<li><span class="math inline">\(p\)</span>: proporción esperada del fenómeno (si no se conoce, se usa 0,5, el caso más exigente).</li>
+<li><span class="math inline">\(e\)</span>: margen de error admitido (por ejemplo, 0,05 = 5 %).</li>
+</ul>
+<p>Calculémoslo tomando nuestro conjunto como si fuera la población:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>N <span class="ot">&lt;-</span> <span class="fu">nrow</span>(pinguinos)   <span class="co"># tamaño de la población</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>Z <span class="ot">&lt;-</span> <span class="fl">1.96</span>              <span class="co"># confianza del 95 %</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>p <span class="ot">&lt;-</span> <span class="fl">0.5</span>               <span class="co"># proporción más conservadora</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>e <span class="ot">&lt;-</span> <span class="fl">0.05</span>              <span class="co"># margen de error del 5 %</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a><span class="co"># Aplicamos la fórmula</span></span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>n <span class="ot">&lt;-</span> (N <span class="sc">*</span> Z<span class="sc">^</span><span class="dv">2</span> <span class="sc">*</span> p <span class="sc">*</span> (<span class="dv">1</span> <span class="sc">-</span> p)) <span class="sc">/</span></span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>     (e<span class="sc">^</span><span class="dv">2</span> <span class="sc">*</span> (N <span class="sc">-</span> <span class="dv">1</span>) <span class="sc">+</span> Z<span class="sc">^</span><span class="dv">2</span> <span class="sc">*</span> p <span class="sc">*</span> (<span class="dv">1</span> <span class="sc">-</span> p))</span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a><span class="fu">ceiling</span>(n)  <span class="co"># redondeamos hacia arriba: no existen "medios individuos"</span></span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 179</code></pre>
+</div>
+</div>
+<p><strong>Interpretación.</strong> El resultado es el número mínimo de pingüinos que deberíamos medir para estimar una proporción con un error de ±5 % y un 95 % de confianza. Si quisiéramos más precisión (menor <span class="math inline">\(e\)</span>), el tamaño necesario crecería.</p>
+</section>
+<section id="distribuciones-muestrales" class="level2" data-number="6.4">
+<h2 data-number="6.4" class="anchored" data-anchor-id="distribuciones-muestrales"><span class="header-section-number">6.4</span> Distribuciones muestrales</h2>
+<p>Este es uno de los conceptos más importantes —y más sutiles— de la inferencia, así que vamos despacio.</p>
+<p><strong>La idea.</strong> Cuando tomamos una muestra y calculamos su media <span class="math inline">\(\bar{x}\)</span>, obtenemos <strong>un</strong> número. Pero si tomáramos <strong>otra</strong> muestra distinta, la media saldría <strong>algo diferente</strong>, solo por azar. Y otra muestra, otro valor… Si repitiéramos esto muchísimas veces y juntáramos todas esas medias, formarían su propia distribución: la <strong>distribución muestral de la media</strong>. Es, literalmente, la distribución de los valores que puede tomar la media según qué muestra nos toque.</p>
+<p>Es clave no confundir <strong>tres</strong> cosas distintas:</p>
+<ul>
+<li>La distribución de la <strong>población</strong> (todos los pingüinos).</li>
+<li>La distribución de <strong>una muestra</strong> concreta (los pocos que medimos).</li>
+<li>La <strong>distribución muestral</strong> de un estadístico (cómo varía, por ejemplo, la media de muestra en muestra).</li>
+</ul>
+<p><strong>Veámosla en acción.</strong> Simulemos: tomamos 1000 muestras de 30 pingüinos, calculamos la media de cada una y miramos cómo se reparten esas 1000 medias:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">123</span>)  <span class="co"># reproducibilidad</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="co"># Repetimos 1000 veces: tomar 30 pingüinos y calcular su masa media</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>medias <span class="ot">&lt;-</span> <span class="fu">replicate</span>(</span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">n =</span> <span class="dv">1000</span>,</span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">expr =</span> <span class="fu">mean</span>(<span class="fu">sample</span>(pinguinos<span class="sc">$</span>body_mass_g, <span class="at">size =</span> <span class="dv">30</span>))</span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(<span class="fu">data.frame</span>(<span class="at">media =</span> medias), <span class="fu">aes</span>(<span class="at">x =</span> media)) <span class="sc">+</span></span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_histogram</span>(<span class="at">bins =</span> <span class="dv">30</span>, <span class="at">fill =</span> <span class="st">"steelblue"</span>, <span class="at">color =</span> <span class="st">"white"</span>) <span class="sc">+</span></span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">"Media de la masa (muestras de n = 30)"</span>, <span class="at">y =</span> <span class="st">"Frecuencia"</span>,</span>
+<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a>       <span class="at">title =</span> <span class="st">"Distribución muestral de la media"</span>)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="05-muestreo-estimacion_files/figure-html/unnamed-chunk-5-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+<p><strong>Cómo se interpreta.</strong> Cada dato del histograma es la media de <strong>una</strong> muestra. Dos hechos que predice el <strong>Teorema del Límite Central</strong> (Capítulo 5) saltan a la vista: la distribución tiene <strong>forma de campana</strong> (aunque la masa individual no fuera del todo normal) y está <strong>centrada en la media poblacional</strong>. Comprobémoslo:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="at">media_poblacional   =</span> <span class="fu">mean</span>(pinguinos<span class="sc">$</span>body_mass_g),</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">media_de_las_medias =</span> <span class="fu">mean</span>(medias))</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>  media_poblacional media_de_las_medias 
+           4207.057            4208.773 </code></pre>
+</div>
+</div>
+<p>Ambos valores casi coinciden: en promedio, la media muestral <strong>acierta</strong> el valor poblacional.</p>
+<p><strong>El error estándar.</strong> La dispersión de esa distribución muestral se llama <strong>error estándar</strong> (de la media). Mide cuánto varía <span class="math inline">\(\bar{x}\)</span> de una muestra a otra:</p>
+<p><span class="math display">\[ EE = \frac{\sigma}{\sqrt{n}} \]</span></p>
+<p>donde <span class="math inline">\(\sigma\)</span> es la desviación estándar de la población y <span class="math inline">\(n\)</span> el tamaño de la muestra. La fórmula encierra una idea clave: <strong>a mayor tamaño de muestra, menor error estándar</strong>; es decir, muestras más grandes dan estimaciones más <strong>precisas</strong> (medias que varían menos).</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>sigma <span class="ot">&lt;-</span> <span class="fu">sd</span>(pinguinos<span class="sc">$</span>body_mass_g)  <span class="co"># desviación estándar de la masa</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a><span class="co"># Error estándar teórico para dos tamaños de muestra</span></span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>ee_30  <span class="ot">&lt;-</span> sigma <span class="sc">/</span> <span class="fu">sqrt</span>(<span class="dv">30</span>)</span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>ee_100 <span class="ot">&lt;-</span> sigma <span class="sc">/</span> <span class="fu">sqrt</span>(<span class="dv">100</span>)</span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="at">n30 =</span> ee_30, <span class="at">n100 =</span> ee_100)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>      n30      n100 
+147.01162  80.52158 </code></pre>
+</div>
+</div>
+<p><strong>Interpretación.</strong> El error estándar con <span class="math inline">\(n = 100\)</span> es claramente menor que con <span class="math inline">\(n = 30\)</span>. Y hay una comprobación bonita: la desviación estándar de nuestras 1000 medias simuladas se parece mucho al error estándar <strong>teórico</strong> para <span class="math inline">\(n = 30\)</span>:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="at">sd_simulada =</span> <span class="fu">sd</span>(medias), <span class="at">ee_teorico_n30 =</span> ee_30)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>   sd_simulada ee_teorico_n30 
+      137.1569       147.0116 </code></pre>
+</div>
+</div>
+<p>Esa correspondencia confirma que el error estándar <strong>es</strong>, precisamente, la dispersión de la distribución muestral.</p>
+</section>
+<section id="estimación-estadística" class="level2" data-number="6.5">
+<h2 data-number="6.5" class="anchored" data-anchor-id="estimación-estadística"><span class="header-section-number">6.5</span> Estimación estadística</h2>
+<p>Ya sabemos que una muestra varía. La <strong>estimación estadística</strong> es el arte de usar esa muestra para <strong>aproximar un parámetro desconocido de la población</strong> (por ejemplo, la media <span class="math inline">\(\mu\)</span> o una proporción <span class="math inline">\(p\)</span>). Antes conviene distinguir dos palabras que suenan parecidas:</p>
+<ul>
+<li>Un <strong>estimador</strong> es la <strong>regla o fórmula</strong> que usamos para aproximar el parámetro. Por ejemplo, la <strong>media muestral</strong> <span class="math inline">\(\bar{x}\)</span> es el estimador de la media poblacional <span class="math inline">\(\mu\)</span>.</li>
+<li>Una <strong>estimación</strong> es el <strong>valor concreto</strong> que produce ese estimador con una muestra dada (por ejemplo, “4207 g”).</li>
+</ul>
+<p>Hay dos maneras de estimar:</p>
+<p><strong>1. Estimación puntual.</strong> Damos <strong>un único valor</strong> como aproximación del parámetro. La media de nuestra muestra es una estimación puntual de la media poblacional:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">123</span>)</span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>muestra <span class="ot">&lt;-</span> pinguinos <span class="sc">|&gt;</span> <span class="fu">slice_sample</span>(<span class="at">n =</span> <span class="dv">50</span>)</span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a><span class="fu">mean</span>(muestra<span class="sc">$</span>body_mass_g)   <span class="co"># estimación puntual de la media poblacional</span></span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 4257</code></pre>
+</div>
+</div>
+<p>Es simple y directa, pero tiene una <strong>limitación</strong>: casi nunca acierta el valor exacto y, por sí sola, <strong>no dice cuánta incertidumbre</strong> tiene. ¿Estamos muy cerca del valor real o podríamos estar lejos? La estimación puntual no lo indica.</p>
+<p><strong>2. Estimación por intervalo.</strong> En lugar de un solo número, damos un <strong>rango de valores plausibles</strong> con un <strong>nivel de confianza</strong>. Es el <strong>intervalo de confianza</strong>, que desarrollamos enseguida. Su ventaja es que <strong>cuantifica la incertidumbre</strong>: cuanto más ancho, menos precisos somos.</p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Nota</span>¿Qué hace bueno a un estimador?
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Dos propiedades deseables: que sea <strong>insesgado</strong> (que, en promedio, acierte el parámetro, sin desviarse de forma sistemática ni por arriba ni por abajo) y <strong>eficiente</strong> (que varíe poco de muestra a muestra, es decir, con <strong>error estándar</strong> pequeño). La media muestral cumple ambas: acabamos de ver que el promedio de las medias coincide con la media poblacional (insesgada) y que su dispersión baja al crecer <span class="math inline">\(n\)</span> (más eficiente).</p>
+</div>
+</div>
+<p>En resumen, la <strong>estimación puntual</strong> responde “¿cuál es mi mejor apuesta?”, y la <strong>estimación por intervalo</strong> añade “¿y cuánto puedo equivocarme?”. Construyamos ahora esos intervalos.</p>
+</section>
+<section id="intervalos-de-confianza" class="level2" data-number="6.6">
+<h2 data-number="6.6" class="anchored" data-anchor-id="intervalos-de-confianza"><span class="header-section-number">6.6</span> Intervalos de confianza</h2>
+<p>Como acabamos de ver, la <strong>estimación por intervalo</strong> da un <strong>rango de valores plausibles</strong> para el parámetro, acompañado de un <strong>nivel de confianza</strong> (habitualmente el 95 %). Ese rango es el <strong>intervalo de confianza</strong> (IC).</p>
+<p>La forma general de un IC para la media es:</p>
+<p><span class="math display">\[ \bar{x} \pm (\text{valor crítico}) \times \frac{s}{\sqrt{n}} \]</span></p>
+<p>es decir, la estimación puntual <strong>más y menos</strong> un margen de error. El “valor crítico” depende de si la muestra es grande o pequeña.</p>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Importante</span>Cómo se interpreta un IC del 95 %
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>No significa que “hay un 95 % de probabilidad de que la media esté en este intervalo”. La interpretación correcta es: <strong>si repitiéramos el muestreo muchas veces y construyéramos un intervalo cada vez, alrededor del 95 % de esos intervalos contendrían la verdadera media poblacional</strong>. La confianza está en el método, no en un intervalo concreto.</p>
+</div>
+</div>
+<section id="muestras-grandes-el-intervalo-con-z" class="level3" data-number="6.6.1">
+<h3 data-number="6.6.1" class="anchored" data-anchor-id="muestras-grandes-el-intervalo-con-z"><span class="header-section-number">6.6.1</span> Muestras grandes: el intervalo con Z</h3>
+<p>Cuando la muestra es grande (por convención, <span class="math inline">\(n \ge 30\)</span>), la distribución muestral es prácticamente normal y usamos el valor crítico <span class="math inline">\(Z\)</span> que estudiamos en el Capítulo 5 (1,96 para el 95 %):</p>
+<p><span class="math display">\[ \bar{x} \pm Z \cdot \frac{s}{\sqrt{n}} \]</span></p>
+<p>Tomemos una muestra de 50 pingüinos y estimemos la masa media:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb14"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">123</span>)</span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>muestra <span class="ot">&lt;-</span> pinguinos <span class="sc">|&gt;</span> <span class="fu">slice_sample</span>(<span class="at">n =</span> <span class="dv">50</span>)</span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a>x_barra <span class="ot">&lt;-</span> <span class="fu">mean</span>(muestra<span class="sc">$</span>body_mass_g)  <span class="co"># media muestral</span></span>
+<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a>s       <span class="ot">&lt;-</span> <span class="fu">sd</span>(muestra<span class="sc">$</span>body_mass_g)    <span class="co"># desviación estándar muestral</span></span>
+<span id="cb14-6"><a href="#cb14-6" aria-hidden="true" tabindex="-1"></a>n       <span class="ot">&lt;-</span> <span class="fu">nrow</span>(muestra)              <span class="co"># tamaño de la muestra</span></span>
+<span id="cb14-7"><a href="#cb14-7" aria-hidden="true" tabindex="-1"></a>Z       <span class="ot">&lt;-</span> <span class="fl">1.96</span>                       <span class="co"># valor crítico para el 95 %</span></span>
+<span id="cb14-8"><a href="#cb14-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-9"><a href="#cb14-9" aria-hidden="true" tabindex="-1"></a>margen <span class="ot">&lt;-</span> Z <span class="sc">*</span> s <span class="sc">/</span> <span class="fu">sqrt</span>(n)             <span class="co"># margen de error</span></span>
+<span id="cb14-10"><a href="#cb14-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-11"><a href="#cb14-11" aria-hidden="true" tabindex="-1"></a><span class="co"># Límites del intervalo de confianza</span></span>
+<span id="cb14-12"><a href="#cb14-12" aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="at">inferior =</span> x_barra <span class="sc">-</span> margen,</span>
+<span id="cb14-13"><a href="#cb14-13" aria-hidden="true" tabindex="-1"></a>  <span class="at">estimacion =</span> x_barra,</span>
+<span id="cb14-14"><a href="#cb14-14" aria-hidden="true" tabindex="-1"></a>  <span class="at">superior =</span> x_barra <span class="sc">+</span> margen)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>  inferior estimacion   superior 
+  4032.772   4257.000   4481.228 </code></pre>
+</div>
+</div>
+<p><strong>Interpretación.</strong> Estimamos la masa media de los pingüinos junto con un rango de valores plausibles. Con un 95 % de confianza, la verdadera media poblacional se encontraría dentro de ese intervalo.</p>
+</section>
+<section id="muestras-pequeñas-el-intervalo-con-t-de-student" class="level3" data-number="6.6.2">
+<h3 data-number="6.6.2" class="anchored" data-anchor-id="muestras-pequeñas-el-intervalo-con-t-de-student"><span class="header-section-number">6.6.2</span> Muestras pequeñas: el intervalo con t de Student</h3>
+<p>Cuando la muestra es pequeña (<span class="math inline">\(n &lt; 30\)</span>) y no conocemos la desviación de la población, la normal subestima la incertidumbre. Se usa entonces la <strong>distribución t de Student</strong> que estudiamos en el Capítulo 5: parecida a la normal pero con <strong>colas más anchas</strong> (refleja la mayor incertidumbre) y con una forma que depende de los <strong>grados de libertad</strong>, que aquí son <span class="math inline">\(n - 1\)</span>.</p>
+<p><span class="math display">\[ \bar{x} \pm t_{\,n-1} \cdot \frac{s}{\sqrt{n}} \]</span></p>
+<p>El valor crítico <span class="math inline">\(t\)</span> se obtiene con <code>qt()</code>:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb16"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">123</span>)</span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a>muestra_p <span class="ot">&lt;-</span> pinguinos <span class="sc">|&gt;</span> <span class="fu">slice_sample</span>(<span class="at">n =</span> <span class="dv">15</span>)  <span class="co"># muestra pequeña</span></span>
+<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a>x_barra <span class="ot">&lt;-</span> <span class="fu">mean</span>(muestra_p<span class="sc">$</span>body_mass_g)</span>
+<span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a>s       <span class="ot">&lt;-</span> <span class="fu">sd</span>(muestra_p<span class="sc">$</span>body_mass_g)</span>
+<span id="cb16-6"><a href="#cb16-6" aria-hidden="true" tabindex="-1"></a>n       <span class="ot">&lt;-</span> <span class="fu">nrow</span>(muestra_p)</span>
+<span id="cb16-7"><a href="#cb16-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-8"><a href="#cb16-8" aria-hidden="true" tabindex="-1"></a><span class="co"># Valor t para el 95 % con n - 1 grados de libertad.</span></span>
+<span id="cb16-9"><a href="#cb16-9" aria-hidden="true" tabindex="-1"></a><span class="co"># Usamos 0.975 porque el 5 % se reparte entre las dos colas (2,5 % cada una).</span></span>
+<span id="cb16-10"><a href="#cb16-10" aria-hidden="true" tabindex="-1"></a>t_valor <span class="ot">&lt;-</span> <span class="fu">qt</span>(<span class="fl">0.975</span>, <span class="at">df =</span> n <span class="sc">-</span> <span class="dv">1</span>)</span>
+<span id="cb16-11"><a href="#cb16-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-12"><a href="#cb16-12" aria-hidden="true" tabindex="-1"></a>margen <span class="ot">&lt;-</span> t_valor <span class="sc">*</span> s <span class="sc">/</span> <span class="fu">sqrt</span>(n)</span>
+<span id="cb16-13"><a href="#cb16-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-14"><a href="#cb16-14" aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="at">inferior =</span> x_barra <span class="sc">-</span> margen,</span>
+<span id="cb16-15"><a href="#cb16-15" aria-hidden="true" tabindex="-1"></a>  <span class="at">estimacion =</span> x_barra,</span>
+<span id="cb16-16"><a href="#cb16-16" aria-hidden="true" tabindex="-1"></a>  <span class="at">superior =</span> x_barra <span class="sc">+</span> margen)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>  inferior estimacion   superior 
+  4002.319   4446.667   4891.015 </code></pre>
+</div>
+</div>
+<p>En la práctica, R puede hacer todo esto de una vez con <code>t.test()</code>, que devuelve directamente el intervalo de confianza:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb18"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="co"># El intervalo de confianza está en el componente $conf.int</span></span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a><span class="fu">t.test</span>(muestra_p<span class="sc">$</span>body_mass_g)<span class="sc">$</span>conf.int</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 4002.319 4891.015
+attr(,"conf.level")
+[1] 0.95</code></pre>
+</div>
+</div>
+<p><strong>Interpretación.</strong> Ambos métodos coinciden. Nota que el intervalo de la muestra pequeña es <strong>más ancho</strong> que el de la muestra de 50: con menos datos, hay más incertidumbre y el rango plausible se amplía.</p>
+</section>
+</section>
+<section id="diferencia-de-medias" class="level2" data-number="6.7">
+<h2 data-number="6.7" class="anchored" data-anchor-id="diferencia-de-medias"><span class="header-section-number">6.7</span> Diferencia de medias</h2>
+<p>A menudo no queremos estimar una media, sino <strong>comparar dos grupos</strong>: ¿difiere la masa entre sexos? La cantidad de interés es la <strong>diferencia de medias</strong> <span class="math inline">\(\bar{x}_1 - \bar{x}_2\)</span>, y también podemos construir un intervalo de confianza para ella. Si el intervalo <strong>no incluye el 0</strong>, hay evidencia de que las medias difieren.</p>
+<p>Comparemos la masa corporal entre hembras y machos con <code>t.test()</code>:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb20"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="co"># t.test(variable ~ grupo): compara la media de 'body_mass_g' entre los niveles de 'sex'</span></span>
+<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a><span class="fu">t.test</span>(body_mass_g <span class="sc">~</span> sex, <span class="at">data =</span> pinguinos)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+    Welch Two Sample t-test
+
+data:  body_mass_g by sex
+t = -8.5545, df = 323.9, p-value = 4.794e-16
+alternative hypothesis: true difference in means between group female and group male is not equal to 0
+95 percent confidence interval:
+ -840.5783 -526.2453
+sample estimates:
+mean in group female   mean in group male 
+            3862.273             4545.685 </code></pre>
+</div>
+</div>
+<p><strong>Cómo se interpreta el resultado.</strong> La salida incluye:</p>
+<ul>
+<li>Las <strong>medias de cada grupo</strong> (<code>mean in group female</code> y <code>mean in group male</code>).</li>
+<li>El <strong>intervalo de confianza del 95 % para la diferencia</strong> (<code>95 percent confidence interval</code>). Si ese rango no contiene el 0, las medias son distintas con ese nivel de confianza.</li>
+<li>Un <strong>valor p</strong>, que pertenece a la prueba de hipótesis. Lo usaremos a fondo en el próximo capítulo; por ahora basta con leer el intervalo de la diferencia.</li>
+</ul>
+<p>En este caso, el intervalo de la diferencia queda lejos del 0 y las medias por sexo son claramente distintas: los machos tienden a ser más pesados.</p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Nota</span>Esto enlaza con el Capítulo 7
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Acabamos de usar <code>t.test()</code> para <strong>estimar</strong> una diferencia con su intervalo. En el próximo capítulo veremos la otra cara de la misma herramienta: la <strong>prueba de hipótesis</strong>, que decide formalmente si esa diferencia es estadísticamente significativa, y daremos por fin el significado completo del <strong>valor p</strong>.</p>
+</div>
+</div>
+</section>
+<section id="en-resumen" class="level2" data-number="6.8">
+<h2 data-number="6.8" class="anchored" data-anchor-id="en-resumen"><span class="header-section-number">6.8</span> En resumen</h2>
+<p>En este capítulo iniciaste el camino de la inferencia:</p>
+<ul>
+<li>Distinguiste <strong>estudios observacionales</strong> de <strong>experimentos</strong>, y por qué solo los segundos permiten hablar de <strong>causa</strong>, con la idea de las <strong>variables de confusión</strong>.</li>
+<li>Conociste el <strong>muestreo</strong> y sus <strong>sesgos</strong>, y los métodos aleatorios (simple, estratificado, conglomerados), aplicándolos en R con <code>slice_sample()</code>.</li>
+<li>Calculaste el <strong>tamaño de muestra</strong> necesario con su fórmula.</li>
+<li>Entendiste la <strong>distribución muestral</strong> (cómo varía un estadístico de muestra en muestra) y el <strong>error estándar</strong> (<span class="math inline">\(\sigma/\sqrt{n}\)</span>), comprobándolos con una simulación.</li>
+<li>Distinguiste la <strong>estimación puntual</strong> (un valor) de la <strong>estimación por intervalo</strong> (un rango con nivel de confianza), y qué hace bueno a un <strong>estimador</strong> (insesgado y eficiente).</li>
+<li>Construiste <strong>intervalos de confianza</strong> para la media con <strong>Z</strong> (muestras grandes) y con <strong>t de Student</strong> (muestras pequeñas), cuidando su correcta interpretación.</li>
+<li>Estimaste la <strong>diferencia de medias</strong> entre dos grupos con <code>t.test()</code>.</li>
+</ul>
+<p>Con la estimación dominada, en el próximo capítulo formalizaremos la toma de decisiones con datos: las <strong>pruebas de hipótesis</strong>.</p>
+</section>
+<section id="para-practicar" class="level2" data-number="6.9">
+<h2 data-number="6.9" class="anchored" data-anchor-id="para-practicar"><span class="header-section-number">6.9</span> Para practicar</h2>
+<p>Repite el razonamiento de muestreo y estimación <strong>con otras variables</strong> para ver que las ideas se generalizan:</p>
+<ul>
+<li><strong>Intervalo de confianza:</strong> calcula un IC del 95 % para la media de <code>bill_length_mm</code> (largo del pico) y luego repítelo al 99 %. ¿Cómo cambia la amplitud del intervalo?</li>
+<li><strong>Distribución muestral:</strong> simula extraer muchas muestras de <code>flipper_length_mm</code>, guarda sus medias y observa cómo se distribuyen (deberías reencontrar el Teorema del Límite Central).</li>
+<li><strong>Efecto del tamaño muestral:</strong> repite el intervalo de confianza con n = 30 y con n = 200. Comprueba que a mayor tamaño, más estrecho es el intervalo.</li>
+<li><strong>Diferencia de medias:</strong> estima un intervalo para la diferencia de masa media entre dos especies distintas a las del ejemplo.</li>
+</ul>
+
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copiado");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copiado");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+<nav class="page-navigation">
+  <div class="nav-page nav-page-previous">
+      <a href="./04-probabilidad-distribuciones.html" class="pagination-link" aria-label="Probabilidad y distribuciones">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Probabilidad y distribuciones</span></span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="./06-pruebas-hipotesis.html" class="pagination-link" aria-label="Pruebas de hipótesis">
+        <span class="nav-page-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Pruebas de hipótesis</span></span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+
+
+
+
+</body></html>

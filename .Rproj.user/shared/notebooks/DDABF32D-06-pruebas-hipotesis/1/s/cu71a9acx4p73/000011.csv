@@ -1,0 +1,32 @@
+"0","install.packages(""nortest"")"
+"2","WARNING: Rtools is required to build R packages but is not currently installed. Please download and install the appropriate version of Rtools before proceeding:
+
+https://cran.rstudio.com/bin/windows/Rtools/
+"
+"2","probando la URL 'https://cran.rstudio.com/bin/windows/contrib/4.5/nortest_1.0-4.zip'
+"
+"2","Content type 'application/zip'"
+"2"," length 39886 bytes (38 KB)
+"
+"2","downloaded 38 KB
+
+"
+"1","package ‘nortest’ successfully unpacked and MD5 sums checked
+"
+"1","
+"
+"1",""
+"1","The downloaded binary packages are in
+	C:\Users\gomez\AppData\Local\Temp\RtmpqqkaEN\downloaded_packages"
+"1",""
+"1","
+"
+"0","library(nortest)"
+"0",""
+"0","# Lilliefors (K-S corregido) dentro de cada especie"
+"0","pinguinos |>"
+"0","  group_by(species) |>"
+"0","  summarise("
+"0","    D       = as.numeric(lillie.test(body_mass_g)$statistic),  # estadístico D"
+"0","    valor_p = lillie.test(body_mass_g)$p.value                 # valor p corregido"
+"0","  )"

@@ -1,0 +1,1580 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="es" xml:lang="es"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.8.25">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>5&nbsp; Probabilidad y distribuciones – Análisis de datos con R: de la estadística al aprendizaje automático</title>
+<style>
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="./">
+<link href="./05-muestreo-estimacion.html" rel="next">
+<link href="./03-estadistica-descriptiva.html" rel="prev">
+<script src="site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/axe/axe-check.js" type="module"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-7b89279ff1a6dce999919e0e67d4d9ec.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-ef4d8e9faa04af36b84e1866e7343808.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No se han encontrado resultados",
+    "search-matching-documents-text": "documentos encontrados",
+    "search-copy-link-title": "Copiar el enlace en la búsqueda",
+    "search-hide-matches-text": "Ocultar resultados adicionales",
+    "search-more-match-text": "resultado adicional en este documento",
+    "search-more-matches-text": "resultados adicionales en este documento",
+    "search-clear-button-title": "Borrar",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancelar",
+    "search-submit-button-title": "Enviar",
+    "search-label": "Buscar"
+  }
+}</script>
+<script src="site_libs/quarto-diagram/mermaid.min.js"></script>
+<script src="site_libs/quarto-diagram/mermaid-init.js"></script>
+<link href="site_libs/quarto-diagram/mermaid.css" rel="stylesheet">
+<link href="site_libs/pagedtable-1.1/css/pagedtable.css" rel="stylesheet">
+
+<script src="site_libs/pagedtable-1.1/js/pagedtable.js"></script>
+
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+</head>
+
+<body class="nav-sidebar floating quarto-light">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Alternar barra lateral" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./01-introduccion-r.html">Estadística con R</a></li><li class="breadcrumb-item"><a href="./04-probabilidad-distribuciones.html"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Probabilidad y distribuciones</span></a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Alternar barra lateral" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Buscar" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header sidebar-header-stacked">
+      <a href="./index.html" class="sidebar-logo-link">
+      </a>
+    <div class="sidebar-title mb-0 py-0">
+      <a href="./">Análisis de datos con R: de la estadística al aprendizaje automático</a> 
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Buscar"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Prefacio</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true">
+ <span class="menu-text">Estadística con R</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true" aria-label="Alternar sección">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./01-introduccion-r.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">Introducción a R y RStudio</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./02-conceptos-datos.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">Conceptos fundamentales de los datos</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./03-manejo-datos-dplyr.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Manejo de datos con dplyr</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./03-estadistica-descriptiva.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">Estadística descriptiva</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./04-probabilidad-distribuciones.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Probabilidad y distribuciones</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./05-muestreo-estimacion.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Inferencia estadística: muestreo y estimación</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./06-pruebas-hipotesis.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Pruebas de hipótesis</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./07-correlacion-regresion.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Relación entre variables: correlación y regresión</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./08-diseno-experimental.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Diseño experimental</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true">
+ <span class="menu-text">Introducción a la ciencia de datos</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true" aria-label="Alternar sección">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-2" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./09-fundamentos-ml.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">Introducción al aprendizaje automático</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./10-clasificacion.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">11</span>&nbsp; <span class="chapter-title">Modelos de clasificación</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./11-regresion-validacion.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">12</span>&nbsp; <span class="chapter-title">Regresión predictiva y validación</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./12-no-supervisado.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">13</span>&nbsp; <span class="chapter-title">Aprendizaje no supervisado: clustering y PCA</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">En esta página</h2>
+   
+  <ul>
+  <li><a href="#teoría-básica-de-conjuntos" id="toc-teoría-básica-de-conjuntos" class="nav-link active" data-scroll-target="#teoría-básica-de-conjuntos"><span class="header-section-number">5.1</span> Teoría básica de conjuntos</a></li>
+  <li><a href="#técnicas-de-conteo" id="toc-técnicas-de-conteo" class="nav-link" data-scroll-target="#técnicas-de-conteo"><span class="header-section-number">5.2</span> Técnicas de conteo</a></li>
+  <li><a href="#conceptos-de-probabilidad" id="toc-conceptos-de-probabilidad" class="nav-link" data-scroll-target="#conceptos-de-probabilidad"><span class="header-section-number">5.3</span> Conceptos de probabilidad</a>
+  <ul class="collapse">
+  <li><a href="#probabilidad-simple" id="toc-probabilidad-simple" class="nav-link" data-scroll-target="#probabilidad-simple"><span class="header-section-number">5.3.1</span> Probabilidad simple</a></li>
+  <li><a href="#eventos-independientes-y-dependientes" id="toc-eventos-independientes-y-dependientes" class="nav-link" data-scroll-target="#eventos-independientes-y-dependientes"><span class="header-section-number">5.3.2</span> Eventos independientes y dependientes</a></li>
+  <li><a href="#probabilidad-condicional" id="toc-probabilidad-condicional" class="nav-link" data-scroll-target="#probabilidad-condicional"><span class="header-section-number">5.3.3</span> Probabilidad condicional</a></li>
+  <li><a href="#teorema-de-bayes" id="toc-teorema-de-bayes" class="nav-link" data-scroll-target="#teorema-de-bayes"><span class="header-section-number">5.3.4</span> Teorema de Bayes</a></li>
+  </ul></li>
+  <li><a href="#variables-aleatorias-y-distribuciones" id="toc-variables-aleatorias-y-distribuciones" class="nav-link" data-scroll-target="#variables-aleatorias-y-distribuciones"><span class="header-section-number">5.4</span> Variables aleatorias y distribuciones</a></li>
+  <li><a href="#distribución-binomial" id="toc-distribución-binomial" class="nav-link" data-scroll-target="#distribución-binomial"><span class="header-section-number">5.5</span> Distribución binomial</a></li>
+  <li><a href="#distribución-hipergeométrica" id="toc-distribución-hipergeométrica" class="nav-link" data-scroll-target="#distribución-hipergeométrica"><span class="header-section-number">5.6</span> Distribución hipergeométrica</a></li>
+  <li><a href="#distribución-de-poisson" id="toc-distribución-de-poisson" class="nav-link" data-scroll-target="#distribución-de-poisson"><span class="header-section-number">5.7</span> Distribución de Poisson</a></li>
+  <li><a href="#distribución-normal" id="toc-distribución-normal" class="nav-link" data-scroll-target="#distribución-normal"><span class="header-section-number">5.8</span> Distribución normal</a>
+  <ul class="collapse">
+  <li><a href="#calcular-probabilidades-con-la-normal-pnorm" id="toc-calcular-probabilidades-con-la-normal-pnorm" class="nav-link" data-scroll-target="#calcular-probabilidades-con-la-normal-pnorm"><span class="header-section-number">5.8.1</span> Calcular probabilidades con la normal: <code>pnorm()</code></a></li>
+  <li><a href="#encontrar-valores-a-partir-de-una-probabilidad-qnorm" id="toc-encontrar-valores-a-partir-de-una-probabilidad-qnorm" class="nav-link" data-scroll-target="#encontrar-valores-a-partir-de-una-probabilidad-qnorm"><span class="header-section-number">5.8.2</span> Encontrar valores a partir de una probabilidad: <code>qnorm()</code></a></li>
+  <li><a href="#comparar-los-datos-con-la-curva-normal" id="toc-comparar-los-datos-con-la-curva-normal" class="nav-link" data-scroll-target="#comparar-los-datos-con-la-curva-normal"><span class="header-section-number">5.8.3</span> Comparar los datos con la curva normal</a></li>
+  </ul></li>
+  <li><a href="#estimación-de-densidad-por-núcleos-kde" id="toc-estimación-de-densidad-por-núcleos-kde" class="nav-link" data-scroll-target="#estimación-de-densidad-por-núcleos-kde"><span class="header-section-number">5.9</span> Estimación de densidad por núcleos (KDE)</a></li>
+  <li><a href="#valores-críticos-z-y-t-de-student" id="toc-valores-críticos-z-y-t-de-student" class="nav-link" data-scroll-target="#valores-críticos-z-y-t-de-student"><span class="header-section-number">5.10</span> Valores críticos: Z y t de Student</a>
+  <ul class="collapse">
+  <li><a href="#el-valor-z-de-la-normal-estándar" id="toc-el-valor-z-de-la-normal-estándar" class="nav-link" data-scroll-target="#el-valor-z-de-la-normal-estándar"><span class="header-section-number">5.10.1</span> El valor Z (de la normal estándar)</a></li>
+  <li><a href="#la-distribución-t-de-student" id="toc-la-distribución-t-de-student" class="nav-link" data-scroll-target="#la-distribución-t-de-student"><span class="header-section-number">5.10.2</span> La distribución t de Student</a></li>
+  </ul></li>
+  <li><a href="#teorema-del-límite-central" id="toc-teorema-del-límite-central" class="nav-link" data-scroll-target="#teorema-del-límite-central"><span class="header-section-number">5.11</span> Teorema del Límite Central</a></li>
+  <li><a href="#evaluar-la-normalidad-el-gráfico-q-q" id="toc-evaluar-la-normalidad-el-gráfico-q-q" class="nav-link" data-scroll-target="#evaluar-la-normalidad-el-gráfico-q-q"><span class="header-section-number">5.12</span> Evaluar la normalidad: el gráfico Q-Q</a></li>
+  <li><a href="#en-resumen" id="toc-en-resumen" class="nav-link" data-scroll-target="#en-resumen"><span class="header-section-number">5.13</span> En resumen</a></li>
+  <li><a href="#para-practicar" id="toc-para-practicar" class="nav-link" data-scroll-target="#para-practicar"><span class="header-section-number">5.14</span> Para practicar</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+<div style="text-align:center; margin: 0 0 1.25rem 0; font-size: 0.9rem;">
+  <a href="https://www.linkedin.com/in/diegomauriciogomezlondono/" target="_blank" rel="noopener">
+    <i class="bi bi-linkedin"></i> LinkedIn
+  </a>
+  &nbsp;&nbsp;·&nbsp;&nbsp;
+  <a href="https://scienti.minciencias.gov.co/cvlac/visualizador/generarCurriculoCv.do?cod_rh=0001663750" target="_blank" rel="noopener">
+    <i class="bi bi-person-vcard"></i> CvLAC
+  </a>
+</div>
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./01-introduccion-r.html">Estadística con R</a></li><li class="breadcrumb-item"><a href="./04-probabilidad-distribuciones.html"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Probabilidad y distribuciones</span></a></li></ol></nav>
+<div class="quarto-title">
+<h1 class="title"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Probabilidad y distribuciones</span></h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<p>Hasta ahora describimos los datos que tenemos. Pero la estadística da un paso más: quiere usar esos datos para <strong>decir algo sobre lo que no observamos</strong>, y para ello necesita una teoría del <strong>azar</strong>. La <strong>probabilidad</strong> es esa teoría: el lenguaje con el que medimos la incertidumbre. Y las <strong>distribuciones de probabilidad</strong> son los modelos que describen cómo se comporta una variable sujeta al azar.</p>
+<p>Este capítulo es el puente entre describir (capítulos anteriores) e inferir (capítulos siguientes). Trabajaremos con fórmulas, gráficos y, como siempre, con nuestros pingüinos. Pero antes de la probabilidad en sí, sentamos dos cimientos que la sostienen: la <strong>teoría de conjuntos</strong> (el lenguaje para hablar de sucesos) y las <strong>técnicas de conteo</strong> (la forma de contar los casos posibles y favorables).</p>
+<section id="teoría-básica-de-conjuntos" class="level2" data-number="5.1">
+<h2 data-number="5.1" class="anchored" data-anchor-id="teoría-básica-de-conjuntos"><span class="header-section-number">5.1</span> Teoría básica de conjuntos</h2>
+<p>Un <strong>conjunto</strong> es una colección de elementos. En probabilidad, el marco es siempre un conjunto: el <strong>espacio muestral</strong> (<span class="math inline">\(\Omega\)</span>), que reúne <strong>todos</strong> los resultados posibles de un experimento; cada <strong>suceso</strong> es un <strong>subconjunto</strong> de <span class="math inline">\(\Omega\)</span>. Por eso el lenguaje de los conjuntos es, en el fondo, el lenguaje de la probabilidad.</p>
+<p><strong>Nociones básicas.</strong></p>
+<ul>
+<li>Un conjunto se escribe entre llaves: <span class="math inline">\(A = \{a, b, c\}\)</span>. Que un elemento <strong>pertenece</strong> a un conjunto se denota <span class="math inline">\(a \in A\)</span>.</li>
+<li>El <strong>conjunto universal</strong> (<span class="math inline">\(\Omega\)</span> o <span class="math inline">\(U\)</span>) contiene todos los elementos considerados; el <strong>conjunto vacío</strong> (<span class="math inline">\(\varnothing\)</span>) no contiene ninguno.</li>
+<li><span class="math inline">\(A\)</span> es <strong>subconjunto</strong> de <span class="math inline">\(B\)</span> (<span class="math inline">\(A \subseteq B\)</span>) si todos los elementos de <span class="math inline">\(A\)</span> están también en <span class="math inline">\(B\)</span>.</li>
+</ul>
+<p><strong>Operaciones entre conjuntos.</strong> Son las mismas que aplicaremos a los sucesos:</p>
+<ul>
+<li><strong>Unión</strong> (<span class="math inline">\(A \cup B\)</span>): los elementos que están en <span class="math inline">\(A\)</span>, en <span class="math inline">\(B\)</span> o en ambos (“<span class="math inline">\(A\)</span> <strong>o</strong> <span class="math inline">\(B\)</span>”).</li>
+<li><strong>Intersección</strong> (<span class="math inline">\(A \cap B\)</span>): los elementos que están en <span class="math inline">\(A\)</span> <strong>y</strong> en <span class="math inline">\(B\)</span> a la vez.</li>
+<li><strong>Complemento</strong> (<span class="math inline">\(A^c\)</span>): los elementos de <span class="math inline">\(\Omega\)</span> que <strong>no</strong> están en <span class="math inline">\(A\)</span> (“<strong>no</strong> <span class="math inline">\(A\)</span>”).</li>
+<li><strong>Diferencia</strong> (<span class="math inline">\(A \setminus B\)</span>): los que están en <span class="math inline">\(A\)</span> pero no en <span class="math inline">\(B\)</span>.</li>
+</ul>
+<p>Estas operaciones se visualizan con <strong>diagramas de Venn</strong>, donde cada conjunto es un círculo y las operaciones son las zonas que se solapan o quedan fuera. Veámoslo con un ejemplo de pingüinos repartidos en tres islas:</p>
+<div id="fig-conjuntos" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-conjuntos-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="imagenes/conjuntos.png" class="img-fluid figure-img" style="width:100.0%">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-conjuntos-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figura&nbsp;5.1: Teoría de conjuntos con pingüinos: cada círculo es una isla del archipiélago Palmer.
+</figcaption>
+</figure>
+</div>
+<p><strong>Cómo se lee el diagrama.</strong> Cada círculo es una <strong>isla</strong> (un conjunto): <span class="math inline">\(A\)</span> = Biscoe, <span class="math inline">\(B\)</span> = Dream, <span class="math inline">\(C\)</span> = Torgersen. Los pingüinos se colocan según a qué isla(s) pertenecen:</p>
+<ul>
+<li>En la zona <strong>exclusiva</strong> de cada círculo están los pingüinos propios de <strong>una sola</strong> isla: los <strong>2 Gentoo</strong> solo en Biscoe y los <strong>2 Chinstrap</strong> solo en Dream.</li>
+<li>En la <strong>intersección central</strong> (<span class="math inline">\(A \cap B \cap C\)</span>) está el pingüino que pertenece a las <strong>tres</strong> islas a la vez: el <strong>Adelie</strong>. Es el elemento <strong>común</strong> a todos los conjuntos.</li>
+</ul>
+<p>Con esto, las operaciones cobran un sentido concreto:</p>
+<ul>
+<li><strong>Unión</strong> (<span class="math inline">\(A \cup B \cup C\)</span>): <strong>todos</strong> los pingüinos del diagrama (los 5 distintos). Es el espacio total.</li>
+<li><strong>Intersección</strong> (<span class="math inline">\(A \cap B \cap C\)</span>): solo el <strong>Adelie</strong> central, lo común a las tres islas.</li>
+<li><strong>Complemento</strong> de Biscoe (<span class="math inline">\(A^c\)</span>): los pingüinos que <strong>no</strong> están en Biscoe, es decir, los <strong>2 Chinstrap</strong> (el Adelie sí cuenta como de Biscoe, porque está en la intersección).</li>
+<li><strong>Diferencia</strong> <span class="math inline">\(A \setminus B\)</span>: los pingüinos de Biscoe que no están en Dream, es decir, los <strong>2 Gentoo</strong> (el Adelie se excluye, porque también está en Dream).</li>
+</ul>
+<p>Estas mismas operaciones existen en R para vectores. Ilustrémoslas con dos conjuntos sencillos:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>grupo_1 <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"Biscoe"</span>, <span class="st">"Dream"</span>)</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>grupo_2 <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"Dream"</span>, <span class="st">"Torgersen"</span>)</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="fu">union</span>(grupo_1, grupo_2)      <span class="co"># unión: en uno u otro</span></span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] "Biscoe"    "Dream"     "Torgersen"</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">intersect</span>(grupo_1, grupo_2)  <span class="co"># intersección: en ambos</span></span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] "Dream"</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="fu">setdiff</span>(grupo_1, grupo_2)    <span class="co"># diferencia: en el primero pero no en el segundo</span></span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] "Biscoe"</code></pre>
+</div>
+</div>
+<p><strong>Interpretación.</strong> La unión reúne todos los elementos; la intersección deja solo el común (Dream); la diferencia, los que están en el primer conjunto pero no en el segundo. Cuando más abajo hablemos de <span class="math inline">\(P(A \cup B)\)</span> o <span class="math inline">\(P(A \cap B)\)</span>, nos referiremos exactamente a este tipo de conjuntos de resultados.</p>
+</section>
+<section id="técnicas-de-conteo" class="level2" data-number="5.2">
+<h2 data-number="5.2" class="anchored" data-anchor-id="técnicas-de-conteo"><span class="header-section-number">5.2</span> Técnicas de conteo</h2>
+<p>Para calcular una probabilidad simple necesitamos contar los <strong>casos posibles</strong> y los <strong>favorables</strong>. Cuando son muchos, contarlos “a mano” es inviable; las <strong>técnicas de conteo</strong> nos dan fórmulas para hacerlo.</p>
+<p><strong>Regla de la multiplicación.</strong> Si un proceso se realiza en etapas sucesivas, con <span class="math inline">\(n_1\)</span> opciones en la primera, <span class="math inline">\(n_2\)</span> en la segunda, …, <span class="math inline">\(n_k\)</span> en la última, el total de resultados es el <strong>producto</strong>:</p>
+<p><span class="math display">\[ n_1 \times n_2 \times \cdots \times n_k \]</span></p>
+<p>Por ejemplo, si un menú tiene 3 entradas y 4 platos principales, hay <span class="math inline">\(3 \times 4 = 12\)</span> combinaciones posibles.</p>
+<p><strong>Regla de la potencia.</strong> Es el caso particular en que <strong>todas</strong> las etapas tienen las <strong>mismas</strong> <span class="math inline">\(n\)</span> opciones y se permite <strong>repetir</strong>. Con <span class="math inline">\(r\)</span> etapas, el total es:</p>
+<p><span class="math display">\[ n^{r} \]</span></p>
+<p>Por ejemplo, un código PIN de 4 dígitos (10 opciones por posición) tiene <span class="math inline">\(10^4 = 10\,000\)</span> combinaciones.</p>
+<p><strong>Número factorial.</strong> El <strong>factorial</strong> de <span class="math inline">\(n\)</span>, escrito <span class="math inline">\(n!\)</span>, es el producto de todos los enteros de 1 a <span class="math inline">\(n\)</span>:</p>
+<p><span class="math display">\[ n! = n \times (n-1) \times \cdots \times 2 \times 1 \]</span></p>
+<p>Cuenta de cuántas formas se pueden <strong>ordenar</strong> <span class="math inline">\(n\)</span> objetos distintos. En R:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="fu">factorial</span>(<span class="dv">5</span>)   <span class="co"># 5! = 120</span></span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 120</code></pre>
+</div>
+</div>
+<p><strong>Permutaciones y variaciones.</strong> Una <strong>permutación</strong> es una <strong>ordenación</strong> de objetos, donde <strong>el orden importa</strong>. Si ordenamos <strong>todos</strong> los <span class="math inline">\(n\)</span> objetos, hay <span class="math inline">\(n!\)</span> permutaciones. Si ordenamos solo <span class="math inline">\(r\)</span> de los <span class="math inline">\(n\)</span> (sin repetir), hablamos de <strong>variaciones</strong>:</p>
+<p><span class="math display">\[ V_{n,r} = \frac{n!}{(n-r)!} \]</span></p>
+<p>Por ejemplo, las formas de repartir oro, plata y bronce entre 8 atletas (<span class="math inline">\(r = 3\)</span> de <span class="math inline">\(n = 8\)</span>, el orden importa) son <span class="math inline">\(\dfrac{8!}{5!} = 336\)</span>. Si además se permitiera <strong>repetir</strong>, cada una de las <span class="math inline">\(r\)</span> posiciones volvería a tener <span class="math inline">\(n\)</span> opciones: reaparece la <strong>regla de la potencia</strong>, <span class="math inline">\(n^r\)</span>.</p>
+<p><strong>Combinaciones.</strong> Una <strong>combinación</strong> es una <strong>selección</strong> de <span class="math inline">\(r\)</span> objetos de <span class="math inline">\(n\)</span> en la que <strong>el orden NO importa</strong>:</p>
+<p><span class="math display">\[ C_{n,r} = \binom{n}{r} = \frac{n!}{r!\,(n-r)!} \]</span></p>
+<p>Por ejemplo, elegir un comité de 3 personas entre 8 (sin importar el orden) son <span class="math inline">\(\binom{8}{3} = 56\)</span> formas. En R se calcula con <code>choose()</code>:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="fu">choose</span>(<span class="dv">8</span>, <span class="dv">3</span>)   <span class="co"># combinaciones de 3 entre 8</span></span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 56</code></pre>
+</div>
+</div>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Nota</span>La combinación ya la conoces
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>El símbolo <span class="math inline">\(\binom{n}{r}\)</span> es el <strong>coeficiente binomial</strong>, y es exactamente el que aparece en la fórmula de la <strong>distribución binomial</strong> (más adelante en este capítulo): cuenta de cuántas formas pueden darse <span class="math inline">\(k\)</span> éxitos entre <span class="math inline">\(n\)</span> ensayos, sin importar el orden.</p>
+</div>
+</div>
+<p>Para no perderse, esta tabla resume cuándo usar cada técnica:</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Técnica</th>
+<th>¿Importa el orden?</th>
+<th>¿Se puede repetir?</th>
+<th>Fórmula</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Permutación (de <span class="math inline">\(n\)</span>)</td>
+<td>Sí</td>
+<td>No</td>
+<td><span class="math inline">\(n!\)</span></td>
+</tr>
+<tr class="even">
+<td>Variación (<span class="math inline">\(r\)</span> de <span class="math inline">\(n\)</span>)</td>
+<td>Sí</td>
+<td>No</td>
+<td><span class="math inline">\(n!/(n-r)!\)</span></td>
+</tr>
+<tr class="odd">
+<td>Variación con repetición</td>
+<td>Sí</td>
+<td>Sí</td>
+<td><span class="math inline">\(n^r\)</span></td>
+</tr>
+<tr class="even">
+<td>Combinación (<span class="math inline">\(r\)</span> de <span class="math inline">\(n\)</span>)</td>
+<td>No</td>
+<td>No</td>
+<td><span class="math inline">\(\binom{n}{r}\)</span></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="conceptos-de-probabilidad" class="level2" data-number="5.3">
+<h2 data-number="5.3" class="anchored" data-anchor-id="conceptos-de-probabilidad"><span class="header-section-number">5.3</span> Conceptos de probabilidad</h2>
+<p>Un <strong>experimento aleatorio</strong> es cualquier proceso cuyo resultado no podemos predecir con certeza (por ejemplo, elegir un pingüino al azar). Cada resultado posible es un <strong>suceso</strong>, y la <strong>probabilidad</strong> mide cuán verosímil es ese suceso, en una escala de 0 (imposible) a 1 (seguro).</p>
+<section id="probabilidad-simple" class="level3" data-number="5.3.1">
+<h3 data-number="5.3.1" class="anchored" data-anchor-id="probabilidad-simple"><span class="header-section-number">5.3.1</span> Probabilidad simple</h3>
+<p>Cuando todos los resultados son igualmente posibles, la probabilidad de un suceso <span class="math inline">\(A\)</span> es:</p>
+<p><span class="math display">\[ P(A) = \frac{\text{casos favorables}}{\text{casos posibles}} \]</span></p>
+<p>Por ejemplo, ¿cuál es la probabilidad de que, al elegir un pingüino al azar, sea de la especie <em>Gentoo</em>? Los casos favorables son los pingüinos Gentoo y los posibles, todos los pingüinos:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Número total de pingüinos (casos posibles)</span></span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>n_total <span class="ot">&lt;-</span> <span class="fu">nrow</span>(pinguinos)</span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Número de pingüinos Gentoo (casos favorables).</span></span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a><span class="co"># Una condición lógica (== "Gentoo") produce TRUE/FALSE;</span></span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a><span class="co"># sum() cuenta los TRUE.</span></span>
+<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a>n_gentoo <span class="ot">&lt;-</span> <span class="fu">sum</span>(pinguinos<span class="sc">$</span>species <span class="sc">==</span> <span class="st">"Gentoo"</span>)</span>
+<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-9"><a href="#cb11-9" aria-hidden="true" tabindex="-1"></a><span class="co"># Probabilidad simple = favorables / posibles</span></span>
+<span id="cb11-10"><a href="#cb11-10" aria-hidden="true" tabindex="-1"></a>p_gentoo <span class="ot">&lt;-</span> n_gentoo <span class="sc">/</span> n_total</span>
+<span id="cb11-11"><a href="#cb11-11" aria-hidden="true" tabindex="-1"></a>p_gentoo</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 0.3573574</code></pre>
+</div>
+</div>
+<p><strong>Interpretación.</strong> El valor obtenido (alrededor de un tercio) es la proporción de pingüinos Gentoo en el conjunto: si sacáramos uno al azar muchísimas veces, en esa fracción de ocasiones saldría un Gentoo.</p>
+</section>
+<section id="eventos-independientes-y-dependientes" class="level3" data-number="5.3.2">
+<h3 data-number="5.3.2" class="anchored" data-anchor-id="eventos-independientes-y-dependientes"><span class="header-section-number">5.3.2</span> Eventos independientes y dependientes</h3>
+<p>Antes de seguir, aclaremos dos símbolos que aparecerán a menudo:</p>
+<ul>
+<li><span class="math inline">\(A \cap B\)</span> se lee “<strong>A intersección B</strong>” y significa “<strong>A y B</strong>”: que ocurran <strong>ambos</strong> sucesos a la vez.</li>
+<li><span class="math inline">\(A \cup B\)</span> se lee “<strong>A unión B</strong>” y significa “<strong>A o B</strong>”: que ocurra uno, el otro o los dos.</li>
+</ul>
+<p><strong>Eventos independientes.</strong> Dos sucesos son <strong>independientes</strong> si el resultado de uno <strong>no afecta</strong> la probabilidad del otro. Algunos ejemplos:</p>
+<ul>
+<li>Lanzar una moneda dos veces: que la primera salga cara no cambia la probabilidad de la segunda.</li>
+<li>Elegir un pingüino, anotarlo y <strong>devolverlo</strong> al grupo antes de elegir otro (muestreo <em>con reemplazo</em>): el segundo sorteo no se ve afectado por el primero.</li>
+<li>El sexo de un pingüino y el resultado de lanzar un dado en otra habitación: no guardan ninguna relación.</li>
+</ul>
+<p>Cuando dos sucesos son independientes, la probabilidad de que ocurran <strong>ambos</strong> se obtiene con la <strong>regla de la multiplicación</strong>:</p>
+<p><span class="math display">\[ P(A \cap B) = P(A) \cdot P(B) \quad \text{(si A y B son independientes)} \]</span></p>
+<p>Por ejemplo, si la probabilidad de elegir un Gentoo es <span class="math inline">\(p\)</span>, la de sacar <strong>dos Gentoo seguidos con reemplazo</strong> es <span class="math inline">\(p \times p = p^2\)</span>.</p>
+<p><strong>Eventos dependientes.</strong> Son aquellos en los que un suceso <strong>sí cambia</strong> la probabilidad del otro. Algunos ejemplos:</p>
+<ul>
+<li>La especie y la isla de un pingüino: saber en qué isla está modifica las probabilidades de cada especie (algunas viven solo en ciertas islas).</li>
+<li>Elegir dos pingüinos <strong>sin devolver</strong> el primero (muestreo <em>sin reemplazo</em>): al quitar uno, cambian las proporciones disponibles para el segundo.</li>
+<li>Que un día llueva y que el suelo esté mojado: están claramente relacionados.</li>
+</ul>
+<p>Para sucesos dependientes, la regla de la multiplicación incorpora la probabilidad <strong>condicional</strong> (que definimos enseguida): la probabilidad de <span class="math inline">\(B\)</span> ya no es la misma, sino la de <span class="math inline">\(B\)</span> <strong>sabiendo que</strong> ocurrió <span class="math inline">\(A\)</span>.</p>
+<p><span class="math display">\[ P(A \cap B) = P(A) \cdot P(B \mid A) \]</span></p>
+<p><strong>La regla de la suma.</strong> Si lo que queremos es la probabilidad de que ocurra <strong>A o B</strong> (la unión), usamos la <strong>regla de la suma</strong>:</p>
+<p><span class="math display">\[ P(A \cup B) = P(A) + P(B) - P(A \cap B) \]</span></p>
+<p>Restamos <span class="math inline">\(P(A \cap B)\)</span> para no contar dos veces los casos en que ocurren ambos. Cuando los sucesos son <strong>mutuamente excluyentes</strong> (no pueden ocurrir a la vez, como “ser Gentoo” y “ser Adelie”), esa intersección vale 0 y la regla se simplifica:</p>
+<p><span class="math display">\[ P(A \cup B) = P(A) + P(B) \quad \text{(si son mutuamente excluyentes)} \]</span></p>
+<p>Así, la probabilidad de que un pingüino sea Gentoo <strong>o</strong> Adelie es simplemente la suma de ambas probabilidades, porque ningún pingüino puede ser de dos especies a la vez.</p>
+</section>
+<section id="probabilidad-condicional" class="level3" data-number="5.3.3">
+<h3 data-number="5.3.3" class="anchored" data-anchor-id="probabilidad-condicional"><span class="header-section-number">5.3.3</span> Probabilidad condicional</h3>
+<p>La <strong>probabilidad condicional</strong> es la probabilidad de un suceso <span class="math inline">\(A\)</span> <strong>sabiendo que</strong> ya ocurrió otro suceso <span class="math inline">\(B\)</span>. Se escribe <span class="math inline">\(P(A \mid B)\)</span>, donde la barra vertical <span class="math inline">\(\mid\)</span> se lee “<strong>dado</strong>” o “<strong>condicionado a</strong>”: <span class="math inline">\(P(A \mid B)\)</span> es “la probabilidad de <span class="math inline">\(A\)</span> <strong>dado</strong> <span class="math inline">\(B\)</span>”, es decir, suponiendo que <span class="math inline">\(B\)</span> ya ocurrió. Se calcula:</p>
+<p><span class="math display">\[ P(A \mid B) = \frac{P(A \cap B)}{P(B)} \]</span></p>
+<p>La idea intuitiva es que <strong>reducimos el universo</strong> a los casos en que ocurre <span class="math inline">\(B\)</span>. El siguiente árbol lo ilustra: primero nos preguntamos por la isla y, dentro de una isla concreta, por la especie.</p>
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div>
+<p></p><figure class="figure"><p></p>
+<div>
+<pre class="mermaid mermaid-js">flowchart LR
+  S(["Pingüino&lt;br/&gt;al azar"]) --&gt;|"P(Biscoe)"| B["Isla Biscoe"]
+  S --&gt;|"P(no Biscoe)"| NB["Otra isla"]
+  B --&gt;|"P(Gentoo | Biscoe)"| BG["Gentoo"]
+  B --&gt;|"P(no Gentoo | Biscoe)"| BNG["No Gentoo"]
+</pre>
+</div>
+<p></p></figure><p></p>
+</div>
+</div>
+</div>
+<p>Calculemos <span class="math inline">\(P(\text{Gentoo} \mid \text{Biscoe})\)</span>: entre los pingüinos de la isla Biscoe, ¿qué proporción son Gentoo?</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Nos quedamos solo con los pingüinos de la isla Biscoe (reducimos el universo a B)</span></span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>biscoe <span class="ot">&lt;-</span> pinguinos[pinguinos<span class="sc">$</span>island <span class="sc">==</span> <span class="st">"Biscoe"</span>, ]</span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Proporción de Gentoo dentro de Biscoe.</span></span>
+<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a><span class="co"># mean() sobre una condición lógica devuelve la proporción de TRUE.</span></span>
+<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a><span class="fu">mean</span>(biscoe<span class="sc">$</span>species <span class="sc">==</span> <span class="st">"Gentoo"</span>)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 0.7300613</code></pre>
+</div>
+</div>
+<p><strong>Interpretación.</strong> Esta proporción es mayor que la probabilidad simple de Gentoo calculada antes. Eso confirma que especie e isla son <strong>dependientes</strong>: saber que el pingüino está en Biscoe <strong>aumenta</strong> la probabilidad de que sea Gentoo.</p>
+</section>
+<section id="teorema-de-bayes" class="level3" data-number="5.3.4">
+<h3 data-number="5.3.4" class="anchored" data-anchor-id="teorema-de-bayes"><span class="header-section-number">5.3.4</span> Teorema de Bayes</h3>
+<p>El <strong>teorema de Bayes</strong> nos permite “dar la vuelta” a una probabilidad condicional: pasar de <span class="math inline">\(P(B \mid A)\)</span> a <span class="math inline">\(P(A \mid B)\)</span>. Es la base del razonamiento que <strong>actualiza nuestras creencias</strong> a medida que llega nueva evidencia.</p>
+<p><span class="math display">\[ P(A \mid B) = \frac{P(B \mid A) \cdot P(A)}{P(B)} \]</span></p>
+<p>Cada parte de la fórmula tiene un nombre y un significado, y entenderlos ayuda mucho:</p>
+<ul>
+<li><span class="math inline">\(P(A)\)</span> es la <strong>probabilidad previa</strong> (<em>a priori</em>): lo que creíamos sobre <span class="math inline">\(A\)</span> <strong>antes</strong> de conocer <span class="math inline">\(B\)</span>.</li>
+<li><span class="math inline">\(P(B \mid A)\)</span> es la <strong>verosimilitud</strong>: qué tan probable es observar <span class="math inline">\(B\)</span> si <span class="math inline">\(A\)</span> fuera cierto.</li>
+<li><span class="math inline">\(P(B)\)</span> es la <strong>evidencia</strong>: la probabilidad total de observar <span class="math inline">\(B\)</span>, ocurra o no <span class="math inline">\(A\)</span>.</li>
+<li><span class="math inline">\(P(A \mid B)\)</span> es la <strong>probabilidad posterior</strong> (<em>a posteriori</em>): lo que creemos sobre <span class="math inline">\(A\)</span> <strong>después</strong> de saber que ocurrió <span class="math inline">\(B\)</span>.</li>
+</ul>
+<p>Dicho en una frase: Bayes nos enseña cómo pasar de una creencia inicial a una creencia <strong>actualizada</strong> combinándola con la evidencia.</p>
+<p>Muchas veces la evidencia <span class="math inline">\(P(B)\)</span> del denominador no la conocemos directamente, pero podemos calcularla con la <strong>regla de la probabilidad total</strong>, que suma todas las maneras en que puede ocurrir <span class="math inline">\(B\)</span>:</p>
+<p><span class="math display">\[ P(B) = P(B \mid A)\,P(A) + P(B \mid \neg A)\,P(\neg A) \]</span></p>
+<p>donde <span class="math inline">\(\neg A\)</span> (“no <span class="math inline">\(A\)</span>”) es el suceso complementario, es decir, que <span class="math inline">\(A\)</span> <strong>no</strong> ocurra.</p>
+<p><strong>Ejemplo con los pingüinos.</strong> Si un pingüino es <em>Adelie</em> (una especie que vive en las tres islas), ¿cuál es la probabilidad de que provenga de la isla Biscoe? Aplicamos Bayes con <span class="math inline">\(A = \text{Biscoe}\)</span> y <span class="math inline">\(B = \text{Adelie}\)</span>:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Probabilidades simples</span></span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>p_biscoe <span class="ot">&lt;-</span> <span class="fu">mean</span>(pinguinos<span class="sc">$</span>island <span class="sc">==</span> <span class="st">"Biscoe"</span>)      <span class="co"># P(Biscoe)</span></span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>p_adelie <span class="ot">&lt;-</span> <span class="fu">mean</span>(pinguinos<span class="sc">$</span>species <span class="sc">==</span> <span class="st">"Adelie"</span>)     <span class="co"># P(Adelie)</span></span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a><span class="co"># Probabilidad condicional P(Adelie | Biscoe)</span></span>
+<span id="cb15-6"><a href="#cb15-6" aria-hidden="true" tabindex="-1"></a>p_adelie_dado_biscoe <span class="ot">&lt;-</span> <span class="fu">mean</span>(biscoe<span class="sc">$</span>species <span class="sc">==</span> <span class="st">"Adelie"</span>)</span>
+<span id="cb15-7"><a href="#cb15-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-8"><a href="#cb15-8" aria-hidden="true" tabindex="-1"></a><span class="co"># Teorema de Bayes: P(Biscoe | Adelie)</span></span>
+<span id="cb15-9"><a href="#cb15-9" aria-hidden="true" tabindex="-1"></a>p_biscoe_dado_adelie <span class="ot">&lt;-</span> (p_adelie_dado_biscoe <span class="sc">*</span> p_biscoe) <span class="sc">/</span> p_adelie</span>
+<span id="cb15-10"><a href="#cb15-10" aria-hidden="true" tabindex="-1"></a>p_biscoe_dado_adelie</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 0.3013699</code></pre>
+</div>
+</div>
+<p>Podemos comprobar el resultado calculándolo <strong>directamente</strong> (entre los Adelie, qué proporción está en Biscoe), y veremos que coincide:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb17"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a>adelie <span class="ot">&lt;-</span> pinguinos[pinguinos<span class="sc">$</span>species <span class="sc">==</span> <span class="st">"Adelie"</span>, ]</span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a><span class="fu">mean</span>(adelie<span class="sc">$</span>island <span class="sc">==</span> <span class="st">"Biscoe"</span>)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 0.3013699</code></pre>
+</div>
+</div>
+<p><strong>Interpretación.</strong> Ambos caminos dan el mismo número: Bayes no es más que una forma de reorganizar la información de probabilidad condicional cuando no tenemos el dato directo a la mano.</p>
+<p><strong>¿Por qué es tan importante?</strong> El teorema de Bayes aparece en todas partes: en los <strong>diagnósticos médicos</strong>, en los <strong>filtros de correo no deseado</strong> y en los <strong>sistemas de recomendación</strong>, entre muchos otros. Su lección más famosa es contraintuitiva: aunque una prueba sea muy precisa, si la condición que detecta es <strong>rara</strong>, una buena parte de los positivos pueden ser <strong>falsas alarmas</strong>. Esto ocurre porque la probabilidad posterior no depende solo de qué tan buena es la prueba (la verosimilitud), sino también de qué tan frecuente era la condición de entrada (la probabilidad previa). Bayes obliga a combinar ambas cosas, y por eso es una herramienta tan poderosa para razonar bajo incertidumbre.</p>
+</section>
+</section>
+<section id="variables-aleatorias-y-distribuciones" class="level2" data-number="5.4">
+<h2 data-number="5.4" class="anchored" data-anchor-id="variables-aleatorias-y-distribuciones"><span class="header-section-number">5.4</span> Variables aleatorias y distribuciones</h2>
+<p>Una <strong>variable aleatoria</strong> asigna un número a cada resultado de un experimento (por ejemplo, “cuántos Gentoo salen al elegir 10 pingüinos”). Una <strong>distribución de probabilidad</strong> describe qué valores puede tomar esa variable y con qué probabilidad.</p>
+<p>Hay dos grandes familias, que reflejan los tipos de variables del Capítulo 2:</p>
+<ul>
+<li><strong>Distribuciones discretas</strong>, para variables que toman valores contables. Veremos tres: la <strong>binomial</strong>, la <strong>hipergeométrica</strong> y la de <strong>Poisson</strong>.</li>
+<li><strong>Distribuciones continuas</strong>, para variables que toman cualquier valor de un rango. Veremos la <strong>normal</strong>.</li>
+</ul>
+</section>
+<section id="distribución-binomial" class="level2" data-number="5.5">
+<h2 data-number="5.5" class="anchored" data-anchor-id="distribución-binomial"><span class="header-section-number">5.5</span> Distribución binomial</h2>
+<p>La <strong>distribución binomial</strong> modela el número de “éxitos” en <span class="math inline">\(n\)</span> ensayos repetidos, cuando se cumplen estas condiciones: hay un número fijo de ensayos, cada uno tiene solo dos resultados (éxito/fracaso), la probabilidad de éxito <span class="math inline">\(p\)</span> es constante y los ensayos son independientes.</p>
+<p>La probabilidad de obtener exactamente <span class="math inline">\(k\)</span> éxitos es:</p>
+<p><span class="math display">\[ P(X = k) = \binom{n}{k} \, p^{k} \, (1-p)^{n-k} \]</span></p>
+<p>donde <span class="math inline">\(\binom{n}{k}\)</span> es el número de formas de elegir <span class="math inline">\(k\)</span> éxitos entre <span class="math inline">\(n\)</span> ensayos.</p>
+<p><strong>Ejemplo.</strong> Tomemos como “éxito” que un pingüino sea Gentoo, con la probabilidad <span class="math inline">\(p\)</span> que calculamos antes. Si elegimos al azar 10 pingüinos, ¿cuál es la probabilidad de que <strong>exactamente 4</strong> sean Gentoo? En R se usa <code>dbinom()</code>:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb19"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="co"># dbinom(x, size, prob):</span></span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a><span class="co">#   x    = número de éxitos que nos interesa (4)</span></span>
+<span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a><span class="co">#   size = número de ensayos (10 pingüinos)</span></span>
+<span id="cb19-4"><a href="#cb19-4" aria-hidden="true" tabindex="-1"></a><span class="co">#   prob = probabilidad de éxito en cada ensayo (p_gentoo)</span></span>
+<span id="cb19-5"><a href="#cb19-5" aria-hidden="true" tabindex="-1"></a><span class="fu">dbinom</span>(<span class="at">x =</span> <span class="dv">4</span>, <span class="at">size =</span> <span class="dv">10</span>, <span class="at">prob =</span> p_gentoo)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 0.241239</code></pre>
+</div>
+</div>
+<p><strong>Interpretación.</strong> Ese es el porcentaje de veces que, repitiendo muchas veces el experimento de elegir 10 pingüinos, saldrían exactamente 4 Gentoo.</p>
+<p>Para ver la <strong>distribución completa</strong>, calculamos la probabilidad de cada valor posible de <span class="math inline">\(k\)</span> (de 0 a 10) y la graficamos:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb21"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Todos los valores posibles de éxitos: de 0 a 10</span></span>
+<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a>k <span class="ot">&lt;-</span> <span class="dv">0</span><span class="sc">:</span><span class="dv">10</span></span>
+<span id="cb21-3"><a href="#cb21-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb21-4"><a href="#cb21-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Probabilidad de cada valor según la binomial</span></span>
+<span id="cb21-5"><a href="#cb21-5" aria-hidden="true" tabindex="-1"></a>prob_k <span class="ot">&lt;-</span> <span class="fu">dbinom</span>(k, <span class="at">size =</span> <span class="dv">10</span>, <span class="at">prob =</span> p_gentoo)</span>
+<span id="cb21-6"><a href="#cb21-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb21-7"><a href="#cb21-7" aria-hidden="true" tabindex="-1"></a><span class="co"># Lo organizamos en un data frame para graficar</span></span>
+<span id="cb21-8"><a href="#cb21-8" aria-hidden="true" tabindex="-1"></a>datos_binom <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">k =</span> k, <span class="at">probabilidad =</span> prob_k)</span>
+<span id="cb21-9"><a href="#cb21-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb21-10"><a href="#cb21-10" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(datos_binom, <span class="fu">aes</span>(<span class="at">x =</span> k, <span class="at">y =</span> probabilidad)) <span class="sc">+</span></span>
+<span id="cb21-11"><a href="#cb21-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_col</span>(<span class="at">fill =</span> <span class="st">"steelblue"</span>) <span class="sc">+</span>              <span class="co"># barras de probabilidad</span></span>
+<span id="cb21-12"><a href="#cb21-12" aria-hidden="true" tabindex="-1"></a>  <span class="co"># Etiqueta con el valor de cada barra, justo encima.</span></span>
+<span id="cb21-13"><a href="#cb21-13" aria-hidden="true" tabindex="-1"></a>  <span class="co"># round(..., 3) lo redondea a 3 decimales y vjust = -0.3 lo sube sobre la barra.</span></span>
+<span id="cb21-14"><a href="#cb21-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_text</span>(<span class="fu">aes</span>(<span class="at">label =</span> <span class="fu">round</span>(probabilidad, <span class="dv">3</span>)),</span>
+<span id="cb21-15"><a href="#cb21-15" aria-hidden="true" tabindex="-1"></a>            <span class="at">vjust =</span> <span class="sc">-</span><span class="fl">0.3</span>, <span class="at">size =</span> <span class="dv">3</span>) <span class="sc">+</span></span>
+<span id="cb21-16"><a href="#cb21-16" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_x_continuous</span>(<span class="at">breaks =</span> <span class="dv">0</span><span class="sc">:</span><span class="dv">10</span>) <span class="sc">+</span>          <span class="co"># mostrar todos los enteros en el eje X</span></span>
+<span id="cb21-17"><a href="#cb21-17" aria-hidden="true" tabindex="-1"></a>  <span class="co"># Damos un 10 % extra de espacio arriba para que las etiquetas no se corten</span></span>
+<span id="cb21-18"><a href="#cb21-18" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_y_continuous</span>(<span class="at">expand =</span> <span class="fu">expansion</span>(<span class="at">mult =</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="fl">0.1</span>))) <span class="sc">+</span></span>
+<span id="cb21-19"><a href="#cb21-19" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">"Número de Gentoo entre 10 pingüinos"</span>,</span>
+<span id="cb21-20"><a href="#cb21-20" aria-hidden="true" tabindex="-1"></a>       <span class="at">y =</span> <span class="st">"Probabilidad"</span>,</span>
+<span id="cb21-21"><a href="#cb21-21" aria-hidden="true" tabindex="-1"></a>       <span class="at">title =</span> <span class="st">"Distribución binomial (n = 10)"</span>)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="04-probabilidad-distribuciones_files/figure-html/unnamed-chunk-11-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+<p><strong>Cómo se interpreta.</strong> Cada barra es la probabilidad de un número concreto de Gentoo. La distribución se concentra alrededor del valor más probable (cercano a <span class="math inline">\(n \cdot p\)</span>, es decir, unos 3-4 Gentoo de cada 10) y las probabilidades caen hacia los extremos: es muy improbable obtener 0 o 10 Gentoo.</p>
+</section>
+<section id="distribución-hipergeométrica" class="level2" data-number="5.6">
+<h2 data-number="5.6" class="anchored" data-anchor-id="distribución-hipergeométrica"><span class="header-section-number">5.6</span> Distribución hipergeométrica</h2>
+<p>La <strong>distribución hipergeométrica</strong> se parece a la binomial —también cuenta “éxitos”—, pero con una diferencia clave: los ensayos <strong>no son independientes</strong>, porque el muestreo se hace <strong>sin reemplazo</strong> de una población <strong>finita</strong>. Cada vez que sacamos un individuo y no lo devolvemos, cambian las proporciones para el siguiente.</p>
+<p>Es el modelo correcto cuando extraemos <span class="math inline">\(n\)</span> elementos de una población de tamaño <span class="math inline">\(N\)</span> que contiene <span class="math inline">\(K\)</span> éxitos, y contamos cuántos éxitos (<span class="math inline">\(k\)</span>) salen. Su probabilidad es:</p>
+<p><span class="math display">\[ P(X = k) = \frac{\binom{K}{k}\binom{N-K}{n-k}}{\binom{N}{n}} \]</span></p>
+<p><strong>Ejemplo.</strong> Nuestros 333 pingüinos son una población <strong>finita</strong>. Si tomamos 10 <strong>sin reemplazo</strong> (lo natural al muestrear de verdad), ¿cuál es la probabilidad de que <strong>exactamente 4</strong> sean Gentoo? En R se usa <code>dhyper()</code>:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb22"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Parámetros de la población</span></span>
+<span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a>N <span class="ot">&lt;-</span> <span class="fu">nrow</span>(pinguinos)                     <span class="co"># total de pingüinos</span></span>
+<span id="cb22-3"><a href="#cb22-3" aria-hidden="true" tabindex="-1"></a>K <span class="ot">&lt;-</span> <span class="fu">sum</span>(pinguinos<span class="sc">$</span>species <span class="sc">==</span> <span class="st">"Gentoo"</span>)  <span class="co"># éxitos en la población (Gentoo)</span></span>
+<span id="cb22-4"><a href="#cb22-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-5"><a href="#cb22-5" aria-hidden="true" tabindex="-1"></a><span class="co"># dhyper(x, m, n, k):</span></span>
+<span id="cb22-6"><a href="#cb22-6" aria-hidden="true" tabindex="-1"></a><span class="co">#   x = número de éxitos que nos interesa (4 Gentoo)</span></span>
+<span id="cb22-7"><a href="#cb22-7" aria-hidden="true" tabindex="-1"></a><span class="co">#   m = éxitos en la población (K, los Gentoo)</span></span>
+<span id="cb22-8"><a href="#cb22-8" aria-hidden="true" tabindex="-1"></a><span class="co">#   n = fracasos en la población (N - K, los no Gentoo)</span></span>
+<span id="cb22-9"><a href="#cb22-9" aria-hidden="true" tabindex="-1"></a><span class="co">#   k = tamaño de la extracción (10 pingüinos)</span></span>
+<span id="cb22-10"><a href="#cb22-10" aria-hidden="true" tabindex="-1"></a><span class="fu">dhyper</span>(<span class="at">x =</span> <span class="dv">4</span>, <span class="at">m =</span> K, <span class="at">n =</span> N <span class="sc">-</span> K, <span class="at">k =</span> <span class="dv">10</span>)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 0.2448396</code></pre>
+</div>
+</div>
+<p><strong>Interpretación.</strong> Es la probabilidad de obtener exactamente 4 Gentoo al extraer 10 pingüinos sin reponerlos. La pregunta es idéntica a la del ejemplo binomial; lo que cambia es el <strong>mecanismo</strong>: aquí, al no reponer, cada extracción altera las probabilidades de las siguientes.</p>
+<p>Veamos la distribución completa:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb24"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Todos los valores posibles de éxitos: de 0 a 10</span></span>
+<span id="cb24-2"><a href="#cb24-2" aria-hidden="true" tabindex="-1"></a>k <span class="ot">&lt;-</span> <span class="dv">0</span><span class="sc">:</span><span class="dv">10</span></span>
+<span id="cb24-3"><a href="#cb24-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb24-4"><a href="#cb24-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Probabilidad de cada valor según la hipergeométrica</span></span>
+<span id="cb24-5"><a href="#cb24-5" aria-hidden="true" tabindex="-1"></a>prob_hiper <span class="ot">&lt;-</span> <span class="fu">dhyper</span>(k, <span class="at">m =</span> K, <span class="at">n =</span> N <span class="sc">-</span> K, <span class="at">k =</span> <span class="dv">10</span>)</span>
+<span id="cb24-6"><a href="#cb24-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb24-7"><a href="#cb24-7" aria-hidden="true" tabindex="-1"></a>datos_hiper <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">k =</span> k, <span class="at">probabilidad =</span> prob_hiper)</span>
+<span id="cb24-8"><a href="#cb24-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb24-9"><a href="#cb24-9" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(datos_hiper, <span class="fu">aes</span>(<span class="at">x =</span> k, <span class="at">y =</span> probabilidad)) <span class="sc">+</span></span>
+<span id="cb24-10"><a href="#cb24-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_col</span>(<span class="at">fill =</span> <span class="st">"steelblue"</span>) <span class="sc">+</span></span>
+<span id="cb24-11"><a href="#cb24-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_text</span>(<span class="fu">aes</span>(<span class="at">label =</span> <span class="fu">round</span>(probabilidad, <span class="dv">3</span>)), <span class="at">vjust =</span> <span class="sc">-</span><span class="fl">0.3</span>, <span class="at">size =</span> <span class="dv">3</span>) <span class="sc">+</span></span>
+<span id="cb24-12"><a href="#cb24-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_x_continuous</span>(<span class="at">breaks =</span> <span class="dv">0</span><span class="sc">:</span><span class="dv">10</span>) <span class="sc">+</span></span>
+<span id="cb24-13"><a href="#cb24-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_y_continuous</span>(<span class="at">expand =</span> <span class="fu">expansion</span>(<span class="at">mult =</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="fl">0.1</span>))) <span class="sc">+</span></span>
+<span id="cb24-14"><a href="#cb24-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">"Número de Gentoo entre 10 pingüinos (sin reemplazo)"</span>,</span>
+<span id="cb24-15"><a href="#cb24-15" aria-hidden="true" tabindex="-1"></a>       <span class="at">y =</span> <span class="st">"Probabilidad"</span>,</span>
+<span id="cb24-16"><a href="#cb24-16" aria-hidden="true" tabindex="-1"></a>       <span class="at">title =</span> <span class="st">"Distribución hipergeométrica (N = 333, n = 10)"</span>)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="04-probabilidad-distribuciones_files/figure-html/unnamed-chunk-13-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+<p><strong>Cómo se interpreta.</strong> El gráfico es casi idéntico al de la binomial, y no es casualidad: <strong>cuando la población es grande respecto a la muestra</strong> (aquí, 333 frente a 10), quitar 10 individuos apenas altera las proporciones, así que la hipergeométrica y la binomial <strong>prácticamente coinciden</strong>. La diferencia se vuelve importante solo cuando la muestra es grande en relación con la población.</p>
+</section>
+<section id="distribución-de-poisson" class="level2" data-number="5.7">
+<h2 data-number="5.7" class="anchored" data-anchor-id="distribución-de-poisson"><span class="header-section-number">5.7</span> Distribución de Poisson</h2>
+<p>La <strong>distribución de Poisson</strong> modela el <strong>número de veces que ocurre un evento</strong> en un intervalo fijo de tiempo o espacio, cuando esos eventos suceden a una <strong>tasa media constante</strong> (<span class="math inline">\(\lambda\)</span>) y de forma <strong>independiente</strong>. Es el modelo para <strong>conteos</strong>: número de llamadas por hora, de nidos por parcela, de individuos que llegan a un punto de observación…</p>
+<p>Su probabilidad es:</p>
+<p><span class="math display">\[ P(X = k) = \frac{\lambda^{k}\, e^{-\lambda}}{k!} \]</span></p>
+<p>donde <span class="math inline">\(\lambda\)</span> es el número medio de eventos por intervalo. Una propiedad característica es que <strong>su media y su varianza son ambas iguales a <span class="math inline">\(\lambda\)</span></strong>.</p>
+<p><strong>Ejemplo.</strong> El conjunto <code>palmerpenguins</code> no tiene una variable de conteo, así que planteamos un escenario típico de campo: supongamos que, en un punto de observación, llegan en promedio <span class="math inline">\(\lambda = 4\)</span> pingüinos por hora. ¿Cuál es la probabilidad de observar <strong>exactamente 6</strong> en una hora? En R se usa <code>dpois()</code>:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb25"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a><span class="co"># dpois(x, lambda):</span></span>
+<span id="cb25-2"><a href="#cb25-2" aria-hidden="true" tabindex="-1"></a><span class="co">#   x      = número de eventos que nos interesa (6 pingüinos)</span></span>
+<span id="cb25-3"><a href="#cb25-3" aria-hidden="true" tabindex="-1"></a><span class="co">#   lambda = tasa media por intervalo (4 por hora)</span></span>
+<span id="cb25-4"><a href="#cb25-4" aria-hidden="true" tabindex="-1"></a><span class="fu">dpois</span>(<span class="at">x =</span> <span class="dv">6</span>, <span class="at">lambda =</span> <span class="dv">4</span>)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 0.1041956</code></pre>
+</div>
+</div>
+<p><strong>Interpretación.</strong> Es la probabilidad de contar exactamente 6 pingüinos en una hora si, de media, llegan 4. Veamos la distribución completa (para conteos de 0 a 12):</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb27"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Valores posibles de conteo</span></span>
+<span id="cb27-2"><a href="#cb27-2" aria-hidden="true" tabindex="-1"></a>k <span class="ot">&lt;-</span> <span class="dv">0</span><span class="sc">:</span><span class="dv">12</span></span>
+<span id="cb27-3"><a href="#cb27-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb27-4"><a href="#cb27-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Probabilidad de cada conteo según Poisson con lambda = 4</span></span>
+<span id="cb27-5"><a href="#cb27-5" aria-hidden="true" tabindex="-1"></a>prob_pois <span class="ot">&lt;-</span> <span class="fu">dpois</span>(k, <span class="at">lambda =</span> <span class="dv">4</span>)</span>
+<span id="cb27-6"><a href="#cb27-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb27-7"><a href="#cb27-7" aria-hidden="true" tabindex="-1"></a>datos_pois <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">k =</span> k, <span class="at">probabilidad =</span> prob_pois)</span>
+<span id="cb27-8"><a href="#cb27-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb27-9"><a href="#cb27-9" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(datos_pois, <span class="fu">aes</span>(<span class="at">x =</span> k, <span class="at">y =</span> probabilidad)) <span class="sc">+</span></span>
+<span id="cb27-10"><a href="#cb27-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_col</span>(<span class="at">fill =</span> <span class="st">"steelblue"</span>) <span class="sc">+</span></span>
+<span id="cb27-11"><a href="#cb27-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_text</span>(<span class="fu">aes</span>(<span class="at">label =</span> <span class="fu">round</span>(probabilidad, <span class="dv">3</span>)), <span class="at">vjust =</span> <span class="sc">-</span><span class="fl">0.3</span>, <span class="at">size =</span> <span class="dv">3</span>) <span class="sc">+</span></span>
+<span id="cb27-12"><a href="#cb27-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_x_continuous</span>(<span class="at">breaks =</span> <span class="dv">0</span><span class="sc">:</span><span class="dv">12</span>) <span class="sc">+</span></span>
+<span id="cb27-13"><a href="#cb27-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_y_continuous</span>(<span class="at">expand =</span> <span class="fu">expansion</span>(<span class="at">mult =</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="fl">0.1</span>))) <span class="sc">+</span></span>
+<span id="cb27-14"><a href="#cb27-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">"Número de pingüinos por hora"</span>,</span>
+<span id="cb27-15"><a href="#cb27-15" aria-hidden="true" tabindex="-1"></a>       <span class="at">y =</span> <span class="st">"Probabilidad"</span>,</span>
+<span id="cb27-16"><a href="#cb27-16" aria-hidden="true" tabindex="-1"></a>       <span class="at">title =</span> <span class="st">"Distribución de Poisson (λ = 4)"</span>)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="04-probabilidad-distribuciones_files/figure-html/unnamed-chunk-15-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+<p><strong>Cómo se interpreta.</strong> La distribución se concentra alrededor de <span class="math inline">\(\lambda = 4\)</span> (el valor más probable) y se extiende con una ligera cola hacia la derecha. A diferencia de la binomial, <strong>no tiene un tope superior</strong>: en teoría podría llegar cualquier número de pingüinos, aunque las probabilidades se vuelven diminutas para valores altos.</p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Nota</span>Poisson como límite de la binomial
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>La Poisson aparece como el caso límite de la <strong>binomial</strong> cuando el número de ensayos <span class="math inline">\(n\)</span> es muy grande y la probabilidad <span class="math inline">\(p\)</span> de cada uno es muy pequeña (eventos <strong>raros</strong>), tomando <span class="math inline">\(\lambda = n \cdot p\)</span>. Por eso es el modelo natural para contar sucesos poco frecuentes en un intervalo.</p>
+</div>
+</div>
+</section>
+<section id="distribución-normal" class="level2" data-number="5.8">
+<h2 data-number="5.8" class="anchored" data-anchor-id="distribución-normal"><span class="header-section-number">5.8</span> Distribución normal</h2>
+<p>La <strong>distribución normal</strong> (o campana de Gauss) es la más importante en estadística. Es <strong>continua</strong>, <strong>simétrica</strong> y tiene forma de campana. Queda completamente definida por dos parámetros: su media <span class="math inline">\(\mu\)</span> (dónde está el centro) y su desviación estándar <span class="math inline">\(\sigma\)</span> (cuán ancha es). Su función de densidad es:</p>
+<p><span class="math display">\[ f(x) = \frac{1}{\sigma\sqrt{2\pi}} \, e^{-\frac{(x-\mu)^2}{2\sigma^2}} \]</span></p>
+<p>Una propiedad muy útil es la <strong>regla empírica 68–95–99,7</strong>: en una distribución normal, aproximadamente el 68 % de los datos cae a <span class="math inline">\(\pm 1\sigma\)</span> de la media, el 95 % a <span class="math inline">\(\pm 2\sigma\)</span> y el 99,7 % a <span class="math inline">\(\pm 3\sigma\)</span>.</p>
+<p>Muchas variables biológicas se aproximan a una normal. Tomemos la masa corporal y estimemos sus parámetros a partir de los datos:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb28"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb28-1"><a href="#cb28-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Estimamos media y desviación estándar de la masa corporal</span></span>
+<span id="cb28-2"><a href="#cb28-2" aria-hidden="true" tabindex="-1"></a>mu    <span class="ot">&lt;-</span> <span class="fu">mean</span>(pinguinos<span class="sc">$</span>body_mass_g)</span>
+<span id="cb28-3"><a href="#cb28-3" aria-hidden="true" tabindex="-1"></a>sigma <span class="ot">&lt;-</span> <span class="fu">sd</span>(pinguinos<span class="sc">$</span>body_mass_g)</span>
+<span id="cb28-4"><a href="#cb28-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb28-5"><a href="#cb28-5" aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="at">media =</span> mu, <span class="at">desviacion =</span> sigma)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>     media desviacion 
+ 4207.0571   805.2158 </code></pre>
+</div>
+</div>
+<section id="calcular-probabilidades-con-la-normal-pnorm" class="level3" data-number="5.8.1">
+<h3 data-number="5.8.1" class="anchored" data-anchor-id="calcular-probabilidades-con-la-normal-pnorm"><span class="header-section-number">5.8.1</span> Calcular probabilidades con la normal: <code>pnorm()</code></h3>
+<p><code>pnorm(q, mean, sd)</code> da la probabilidad de que la variable sea <strong>menor o igual</strong> que un valor <code>q</code> (el área bajo la curva a la izquierda de <code>q</code>). Por ejemplo, la probabilidad de que un pingüino pese <strong>menos de 4000 g</strong>:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb30"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb30-1"><a href="#cb30-1" aria-hidden="true" tabindex="-1"></a><span class="co"># P(masa &lt; 4000) bajo el modelo normal</span></span>
+<span id="cb30-2"><a href="#cb30-2" aria-hidden="true" tabindex="-1"></a><span class="fu">pnorm</span>(<span class="dv">4000</span>, <span class="at">mean =</span> mu, <span class="at">sd =</span> sigma)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 0.3985335</code></pre>
+</div>
+</div>
+<p><strong>Interpretación.</strong> Es la proporción esperada de pingüinos con menos de 4000 g si la masa siguiera exactamente una normal con esa media y desviación.</p>
+</section>
+<section id="encontrar-valores-a-partir-de-una-probabilidad-qnorm" class="level3" data-number="5.8.2">
+<h3 data-number="5.8.2" class="anchored" data-anchor-id="encontrar-valores-a-partir-de-una-probabilidad-qnorm"><span class="header-section-number">5.8.2</span> Encontrar valores a partir de una probabilidad: <code>qnorm()</code></h3>
+<p><code>qnorm()</code> hace lo inverso: dada una probabilidad, devuelve el <strong>valor</strong> (cuantil) que la deja por debajo. Por ejemplo, el peso por debajo del cual está el 95 % de los pingüinos:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb32"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb32-1"><a href="#cb32-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Percentil 95 de la masa bajo el modelo normal</span></span>
+<span id="cb32-2"><a href="#cb32-2" aria-hidden="true" tabindex="-1"></a><span class="fu">qnorm</span>(<span class="fl">0.95</span>, <span class="at">mean =</span> mu, <span class="at">sd =</span> sigma)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 5531.519</code></pre>
+</div>
+</div>
+</section>
+<section id="comparar-los-datos-con-la-curva-normal" class="level3" data-number="5.8.3">
+<h3 data-number="5.8.3" class="anchored" data-anchor-id="comparar-los-datos-con-la-curva-normal"><span class="header-section-number">5.8.3</span> Comparar los datos con la curva normal</h3>
+<p>Para ver qué tan bien la normal describe nuestros datos, superponemos su curva sobre el histograma. Usamos el eje de <strong>densidad</strong> (no de frecuencia) para que ambas escalas coincidan:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb34"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb34-1"><a href="#cb34-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(pinguinos, <span class="fu">aes</span>(<span class="at">x =</span> body_mass_g)) <span class="sc">+</span></span>
+<span id="cb34-2"><a href="#cb34-2" aria-hidden="true" tabindex="-1"></a>  <span class="co"># Histograma en escala de densidad (área = 1) para poder superponer la curva</span></span>
+<span id="cb34-3"><a href="#cb34-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_histogram</span>(<span class="fu">aes</span>(<span class="at">y =</span> <span class="fu">after_stat</span>(density)),</span>
+<span id="cb34-4"><a href="#cb34-4" aria-hidden="true" tabindex="-1"></a>                 <span class="at">bins =</span> <span class="dv">10</span>, <span class="at">fill =</span> <span class="st">"steelblue"</span>, <span class="at">color =</span> <span class="st">"white"</span>) <span class="sc">+</span></span>
+<span id="cb34-5"><a href="#cb34-5" aria-hidden="true" tabindex="-1"></a>  <span class="co"># Número de pingüinos (count) sobre cada barra, ubicado a la altura de la densidad.</span></span>
+<span id="cb34-6"><a href="#cb34-6" aria-hidden="true" tabindex="-1"></a>  <span class="co"># Usamos el mismo bins = 10 para que las etiquetas coincidan con las barras;</span></span>
+<span id="cb34-7"><a href="#cb34-7" aria-hidden="true" tabindex="-1"></a>  <span class="co"># ifelse oculta la etiqueta en las barras vacías.</span></span>
+<span id="cb34-8"><a href="#cb34-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_text</span>(<span class="at">stat =</span> <span class="st">"bin"</span>, <span class="at">bins =</span> <span class="dv">10</span>,</span>
+<span id="cb34-9"><a href="#cb34-9" aria-hidden="true" tabindex="-1"></a>            <span class="fu">aes</span>(<span class="at">y =</span> <span class="fu">after_stat</span>(density),</span>
+<span id="cb34-10"><a href="#cb34-10" aria-hidden="true" tabindex="-1"></a>                <span class="at">label =</span> <span class="fu">after_stat</span>(<span class="fu">ifelse</span>(count <span class="sc">&gt;</span> <span class="dv">0</span>, count, <span class="st">""</span>))),</span>
+<span id="cb34-11"><a href="#cb34-11" aria-hidden="true" tabindex="-1"></a>            <span class="at">vjust =</span> <span class="sc">-</span><span class="fl">0.5</span>, <span class="at">size =</span> <span class="dv">3</span>) <span class="sc">+</span></span>
+<span id="cb34-12"><a href="#cb34-12" aria-hidden="true" tabindex="-1"></a>  <span class="co"># Curva normal teórica con la media y la desviación estimadas</span></span>
+<span id="cb34-13"><a href="#cb34-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">stat_function</span>(<span class="at">fun =</span> dnorm,</span>
+<span id="cb34-14"><a href="#cb34-14" aria-hidden="true" tabindex="-1"></a>                <span class="at">args =</span> <span class="fu">list</span>(<span class="at">mean =</span> mu, <span class="at">sd =</span> sigma),</span>
+<span id="cb34-15"><a href="#cb34-15" aria-hidden="true" tabindex="-1"></a>                <span class="at">color =</span> <span class="st">"red"</span>, <span class="at">linewidth =</span> <span class="dv">1</span>) <span class="sc">+</span></span>
+<span id="cb34-16"><a href="#cb34-16" aria-hidden="true" tabindex="-1"></a>  <span class="co"># Espacio extra arriba para que las etiquetas no se corten</span></span>
+<span id="cb34-17"><a href="#cb34-17" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_y_continuous</span>(<span class="at">expand =</span> <span class="fu">expansion</span>(<span class="at">mult =</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="fl">0.1</span>))) <span class="sc">+</span></span>
+<span id="cb34-18"><a href="#cb34-18" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">"Masa corporal (g)"</span>, <span class="at">y =</span> <span class="st">"Densidad"</span>,</span>
+<span id="cb34-19"><a href="#cb34-19" aria-hidden="true" tabindex="-1"></a>       <span class="at">title =</span> <span class="st">"Masa corporal frente a la curva normal"</span>)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="04-probabilidad-distribuciones_files/figure-html/unnamed-chunk-19-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+<p><strong>Cómo se interpreta.</strong> Si los datos fueran perfectamente normales, las barras seguirían de cerca la curva roja. Aquí la siguen <strong>a grandes rasgos</strong>, pero se notan desajustes (la cola derecha sobresale). Esto sugiere que la masa corporal es <strong>aproximadamente</strong> normal, pero no del todo, algo que conviene verificar con herramientas específicas (más abajo).</p>
+</section>
+</section>
+<section id="estimación-de-densidad-por-núcleos-kde" class="level2" data-number="5.9">
+<h2 data-number="5.9" class="anchored" data-anchor-id="estimación-de-densidad-por-núcleos-kde"><span class="header-section-number">5.9</span> Estimación de densidad por núcleos (KDE)</h2>
+<p>Acabamos de superponer una curva normal al histograma, pero eso <strong>supone</strong> que los datos siguen una forma concreta (una normal). ¿Y si no queremos suponer nada y dejar que <strong>los propios datos</strong> dibujen su curva? De eso se encarga la <strong>estimación de densidad por núcleos</strong> (en inglés, <em>Kernel Density Estimation</em> o <strong>KDE</strong>). Es, además, el motor que está <strong>detrás del gráfico de densidad</strong> que usamos en el Capítulo 4.</p>
+<p><strong>Paramétrico frente a no paramétrico.</strong> Superponer una normal es un enfoque <strong>paramétrico</strong>: elegimos una familia de curvas (la normal) y estimamos sus parámetros (<span class="math inline">\(\mu\)</span> y <span class="math inline">\(\sigma\)</span>). La KDE es <strong>no paramétrica</strong>: no impone ninguna forma previa, sino que <strong>construye la curva a partir de los datos</strong>.</p>
+<p><strong>¿Cómo funciona?</strong> La idea es sencilla: sobre <strong>cada dato</strong> se coloca una pequeña “campana” simétrica llamada <strong>núcleo</strong> (<em>kernel</em>); luego se <strong>suman todas</strong> esas campanas y se obtiene la curva suave. Donde hay muchos datos juntos, las campanas se acumulan y la curva sube; donde hay pocos, baja. Es, en esencia, un <strong>histograma suavizado</strong>: en lugar de barras rígidas, cada punto aporta un montículo continuo.</p>
+<p><strong>El parámetro clave: el ancho de banda.</strong> Cada campana tiene una anchura, el <strong>ancho de banda</strong> (<em>bandwidth</em>), que controla cuánto se suaviza la curva. Es un compromiso:</p>
+<ul>
+<li>Un ancho de banda <strong>pequeño</strong> da una curva <strong>muy irregular</strong> (picuda, con ruido): se pega demasiado a los datos.</li>
+<li>Un ancho de banda <strong>grande</strong> da una curva <strong>demasiado suave</strong> (aplanada): oculta detalles reales de la distribución.</li>
+</ul>
+<p>En <code>ggplot2</code>, <code>geom_density()</code> calcula un ancho de banda razonable por defecto, pero podemos modificarlo con el argumento <code>adjust</code> (multiplica el ancho por defecto). Comparémoslo:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb35"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb35-1"><a href="#cb35-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(pinguinos, <span class="fu">aes</span>(<span class="at">x =</span> body_mass_g)) <span class="sc">+</span></span>
+<span id="cb35-2"><a href="#cb35-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_density</span>(<span class="at">color =</span> <span class="st">"steelblue"</span>, <span class="at">linewidth =</span> <span class="dv">1</span>) <span class="sc">+</span>               <span class="co"># por defecto</span></span>
+<span id="cb35-3"><a href="#cb35-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_density</span>(<span class="at">adjust =</span> <span class="fl">0.4</span>, <span class="at">color =</span> <span class="st">"red"</span>, <span class="at">linewidth =</span> <span class="dv">1</span>) <span class="sc">+</span>       <span class="co"># poco suavizado</span></span>
+<span id="cb35-4"><a href="#cb35-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_density</span>(<span class="at">adjust =</span> <span class="dv">2</span>, <span class="at">color =</span> <span class="st">"darkgreen"</span>, <span class="at">linewidth =</span> <span class="dv">1</span>) <span class="sc">+</span>   <span class="co"># muy suavizado</span></span>
+<span id="cb35-5"><a href="#cb35-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">"Masa corporal (g)"</span>, <span class="at">y =</span> <span class="st">"Densidad"</span>,</span>
+<span id="cb35-6"><a href="#cb35-6" aria-hidden="true" tabindex="-1"></a>       <span class="at">title =</span> <span class="st">"Efecto del ancho de banda (adjust)"</span>,</span>
+<span id="cb35-7"><a href="#cb35-7" aria-hidden="true" tabindex="-1"></a>       <span class="at">subtitle =</span> <span class="st">"azul = por defecto | rojo = poco suavizado | verde = muy suavizado"</span>)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="04-probabilidad-distribuciones_files/figure-html/unnamed-chunk-20-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+<p><strong>Cómo se interpreta.</strong> La curva <strong>roja</strong> (poco suavizado) muestra picos y valles que en buena parte son ruido; la <strong>verde</strong> (muy suavizado) borra la estructura y deja una sola loma; la <strong>azul</strong> (por defecto) suele ser un buen equilibrio. Elegir el ancho de banda es tan importante como elegir el número de barras de un histograma.</p>
+<p><strong>Conexión con el histograma.</strong> Podemos ver la KDE como la versión continua del histograma superponiéndolos (ambos en escala de densidad):</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb36"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb36-1"><a href="#cb36-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(pinguinos, <span class="fu">aes</span>(<span class="at">x =</span> body_mass_g)) <span class="sc">+</span></span>
+<span id="cb36-2"><a href="#cb36-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_histogram</span>(<span class="fu">aes</span>(<span class="at">y =</span> <span class="fu">after_stat</span>(density)),</span>
+<span id="cb36-3"><a href="#cb36-3" aria-hidden="true" tabindex="-1"></a>                 <span class="at">bins =</span> <span class="dv">10</span>, <span class="at">fill =</span> <span class="st">"steelblue"</span>, <span class="at">color =</span> <span class="st">"white"</span>, <span class="at">alpha =</span> <span class="fl">0.5</span>) <span class="sc">+</span></span>
+<span id="cb36-4"><a href="#cb36-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_density</span>(<span class="at">color =</span> <span class="st">"red"</span>, <span class="at">linewidth =</span> <span class="dv">1</span>) <span class="sc">+</span>   <span class="co"># la KDE sobre el histograma</span></span>
+<span id="cb36-5"><a href="#cb36-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">"Masa corporal (g)"</span>, <span class="at">y =</span> <span class="st">"Densidad"</span>,</span>
+<span id="cb36-6"><a href="#cb36-6" aria-hidden="true" tabindex="-1"></a>       <span class="at">title =</span> <span class="st">"Histograma y su estimación de densidad (KDE)"</span>)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="04-probabilidad-distribuciones_files/figure-html/unnamed-chunk-21-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+<p><strong>Cómo se interpreta.</strong> La curva roja <strong>suaviza</strong> el perfil escalonado del histograma, mostrando la misma forma de manera continua. Ahora ya sabes qué hay detrás del gráfico de densidad del Capítulo 4: cada vez que usaste <code>geom_density()</code>, R estaba sumando un núcleo por cada pingüino.</p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Nota</span>Y en dos variables
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>La misma idea se extiende a <strong>dos variables</strong> a la vez: la <strong>densidad 2D</strong> estima dónde se concentran los puntos en un plano, como un mapa de relieve. La veremos en el Capítulo 8, al estudiar la relación entre variables.</p>
+</div>
+</div>
+</section>
+<section id="valores-críticos-z-y-t-de-student" class="level2" data-number="5.10">
+<h2 data-number="5.10" class="anchored" data-anchor-id="valores-críticos-z-y-t-de-student"><span class="header-section-number">5.10</span> Valores críticos: Z y t de Student</h2>
+<p>Muchos procedimientos de inferencia (como los intervalos de confianza del próximo capítulo) necesitan un <strong>valor crítico</strong>: un número, tomado de una distribución, que delimita una <strong>probabilidad en las colas</strong>. Por ejemplo, el valor que deja el 95 % central de una distribución y reparte el 5 % restante entre las dos colas. Dos distribuciones nos dan esos valores: la <strong>normal</strong> (valor <span class="math inline">\(Z\)</span>) y la <strong>t de Student</strong> (valor <span class="math inline">\(t\)</span>).</p>
+<section id="el-valor-z-de-la-normal-estándar" class="level3" data-number="5.10.1">
+<h3 data-number="5.10.1" class="anchored" data-anchor-id="el-valor-z-de-la-normal-estándar"><span class="header-section-number">5.10.1</span> El valor Z (de la normal estándar)</h3>
+<p>La <strong>normal estándar</strong> es una normal con media 0 y desviación 1. El <strong>valor <span class="math inline">\(Z\)</span></strong> es el punto que deja un área determinada en las colas. Para un 95 % central, sobra un 5 % repartido en dos colas (2,5 % en cada una), y ese punto es el conocido <strong>1,96</strong>. En R lo obtenemos con <code>qnorm()</code>:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb37"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb37-1"><a href="#cb37-1" aria-hidden="true" tabindex="-1"></a><span class="co"># qnorm(p) devuelve el valor que deja a su izquierda una probabilidad p.</span></span>
+<span id="cb37-2"><a href="#cb37-2" aria-hidden="true" tabindex="-1"></a><span class="co"># Para el 95 % central, buscamos el punto que deja 0,975 a la izquierda</span></span>
+<span id="cb37-3"><a href="#cb37-3" aria-hidden="true" tabindex="-1"></a><span class="co"># (así queda 0,025 en la cola derecha).</span></span>
+<span id="cb37-4"><a href="#cb37-4" aria-hidden="true" tabindex="-1"></a>z_crit <span class="ot">&lt;-</span> <span class="fu">qnorm</span>(<span class="fl">0.975</span>)</span>
+<span id="cb37-5"><a href="#cb37-5" aria-hidden="true" tabindex="-1"></a>z_crit</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 1.959964</code></pre>
+</div>
+</div>
+<p>Visualicémoslo: la curva normal con las <strong>colas sombreadas</strong> más allá de <span class="math inline">\(\pm Z\)</span>. El área roja es el 5 % que queda fuera; la azul, el 95 % central.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb39"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb39-1"><a href="#cb39-1" aria-hidden="true" tabindex="-1"></a>z_crit <span class="ot">&lt;-</span> <span class="fu">qnorm</span>(<span class="fl">0.975</span>)  <span class="co"># 1,96</span></span>
+<span id="cb39-2"><a href="#cb39-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb39-3"><a href="#cb39-3" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(<span class="fu">data.frame</span>(<span class="at">x =</span> <span class="fu">c</span>(<span class="sc">-</span><span class="dv">4</span>, <span class="dv">4</span>)), <span class="fu">aes</span>(x)) <span class="sc">+</span></span>
+<span id="cb39-4"><a href="#cb39-4" aria-hidden="true" tabindex="-1"></a>  <span class="co"># Área total bajo la curva (95 % central, en azul)</span></span>
+<span id="cb39-5"><a href="#cb39-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">stat_function</span>(<span class="at">fun =</span> dnorm, <span class="at">geom =</span> <span class="st">"area"</span>, <span class="at">fill =</span> <span class="st">"steelblue"</span>, <span class="at">alpha =</span> <span class="fl">0.3</span>) <span class="sc">+</span></span>
+<span id="cb39-6"><a href="#cb39-6" aria-hidden="true" tabindex="-1"></a>  <span class="co"># Cola izquierda (más allá de -Z) en rojo</span></span>
+<span id="cb39-7"><a href="#cb39-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">stat_function</span>(<span class="at">fun =</span> dnorm, <span class="at">geom =</span> <span class="st">"area"</span>, <span class="at">fill =</span> <span class="st">"red"</span>, <span class="at">alpha =</span> <span class="fl">0.5</span>,</span>
+<span id="cb39-8"><a href="#cb39-8" aria-hidden="true" tabindex="-1"></a>                <span class="at">xlim =</span> <span class="fu">c</span>(<span class="sc">-</span><span class="dv">4</span>, <span class="sc">-</span>z_crit)) <span class="sc">+</span></span>
+<span id="cb39-9"><a href="#cb39-9" aria-hidden="true" tabindex="-1"></a>  <span class="co"># Cola derecha (más allá de +Z) en rojo</span></span>
+<span id="cb39-10"><a href="#cb39-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">stat_function</span>(<span class="at">fun =</span> dnorm, <span class="at">geom =</span> <span class="st">"area"</span>, <span class="at">fill =</span> <span class="st">"red"</span>, <span class="at">alpha =</span> <span class="fl">0.5</span>,</span>
+<span id="cb39-11"><a href="#cb39-11" aria-hidden="true" tabindex="-1"></a>                <span class="at">xlim =</span> <span class="fu">c</span>(z_crit, <span class="dv">4</span>)) <span class="sc">+</span></span>
+<span id="cb39-12"><a href="#cb39-12" aria-hidden="true" tabindex="-1"></a>  <span class="co"># Líneas verticales en los valores críticos</span></span>
+<span id="cb39-13"><a href="#cb39-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_vline</span>(<span class="at">xintercept =</span> <span class="fu">c</span>(<span class="sc">-</span>z_crit, z_crit), <span class="at">linetype =</span> <span class="st">"dashed"</span>) <span class="sc">+</span></span>
+<span id="cb39-14"><a href="#cb39-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">"Valor Z"</span>, <span class="at">y =</span> <span class="st">"Densidad"</span>,</span>
+<span id="cb39-15"><a href="#cb39-15" aria-hidden="true" tabindex="-1"></a>       <span class="at">title =</span> <span class="st">"Valor crítico Z para el 95 % (±1,96)"</span>)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="04-probabilidad-distribuciones_files/figure-html/unnamed-chunk-23-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+<p><strong>Cómo se interpreta.</strong> Las líneas punteadas marcan <span class="math inline">\(\pm 1{,}96\)</span>. Entre ellas queda el 95 % de la probabilidad (zona azul); fuera, el 5 % (colas rojas). Cuanto mayor sea la confianza que pidamos, más se alejan esas líneas hacia los extremos.</p>
+<p>Antiguamente estos valores se buscaban en <strong>tablas</strong> impresas en los apéndices de los libros. Hoy los generamos directamente. Esta es la “tabla” de valores <span class="math inline">\(Z\)</span> para los niveles de confianza más usados:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb40"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb40-1"><a href="#cb40-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Niveles de confianza habituales</span></span>
+<span id="cb40-2"><a href="#cb40-2" aria-hidden="true" tabindex="-1"></a>confianza <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="fl">0.90</span>, <span class="fl">0.95</span>, <span class="fl">0.99</span>)</span>
+<span id="cb40-3"><a href="#cb40-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb40-4"><a href="#cb40-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Para un intervalo bilateral dejamos (1 - confianza)/2 en cada cola</span></span>
+<span id="cb40-5"><a href="#cb40-5" aria-hidden="true" tabindex="-1"></a>z_valores <span class="ot">&lt;-</span> <span class="fu">qnorm</span>(<span class="dv">1</span> <span class="sc">-</span> (<span class="dv">1</span> <span class="sc">-</span> confianza) <span class="sc">/</span> <span class="dv">2</span>)</span>
+<span id="cb40-6"><a href="#cb40-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb40-7"><a href="#cb40-7" aria-hidden="true" tabindex="-1"></a><span class="fu">data.frame</span>(<span class="at">confianza =</span> confianza, <span class="at">Z =</span> <span class="fu">round</span>(z_valores, <span class="dv">3</span>))</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div data-pagedtable="false">
+  <script data-pagedtable-source="" type="application/json">
+{"columns":[{"label":["confianza"],"name":[1],"type":["dbl"],"align":["right"]},{"label":["Z"],"name":[2],"type":["dbl"],"align":["right"]}],"data":[{"1":"0.90","2":"1.645"},{"1":"0.95","2":"1.960"},{"1":"0.99","2":"2.576"}],"options":{"columns":{"min":{},"max":[10]},"rows":{"min":[10],"max":[10]},"pages":{}}}
+  </script>
+</div>
+</div>
+</div>
+</section>
+<section id="la-distribución-t-de-student" class="level3" data-number="5.10.2">
+<h3 data-number="5.10.2" class="anchored" data-anchor-id="la-distribución-t-de-student"><span class="header-section-number">5.10.2</span> La distribución t de Student</h3>
+<p>Cuando trabajamos con <strong>muestras pequeñas</strong> y no conocemos la desviación de la población, la normal se queda corta: subestima la incertidumbre. En ese caso usamos la <strong>distribución t de Student</strong>. Se parece a la normal —simétrica y centrada en 0— pero tiene las <strong>colas más anchas</strong>, lo que refleja esa mayor incertidumbre.</p>
+<p>Su forma depende de un único parámetro, los <strong>grados de libertad</strong> (gl), que en la estimación de una media valen <span class="math inline">\(n - 1\)</span>. Cuantos más grados de libertad (es decir, más datos), más se parece la t a la normal. Comparémoslas:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb41"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb41-1"><a href="#cb41-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(<span class="fu">data.frame</span>(<span class="at">x =</span> <span class="fu">c</span>(<span class="sc">-</span><span class="dv">4</span>, <span class="dv">4</span>)), <span class="fu">aes</span>(x)) <span class="sc">+</span></span>
+<span id="cb41-2"><a href="#cb41-2" aria-hidden="true" tabindex="-1"></a>  <span class="co"># Distribución normal de referencia</span></span>
+<span id="cb41-3"><a href="#cb41-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">stat_function</span>(<span class="at">fun =</span> dnorm, <span class="fu">aes</span>(<span class="at">color =</span> <span class="st">"Normal"</span>), <span class="at">linewidth =</span> <span class="dv">1</span>) <span class="sc">+</span></span>
+<span id="cb41-4"><a href="#cb41-4" aria-hidden="true" tabindex="-1"></a>  <span class="co"># t de Student con pocos grados de libertad (colas muy anchas)</span></span>
+<span id="cb41-5"><a href="#cb41-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">stat_function</span>(<span class="at">fun =</span> dt, <span class="at">args =</span> <span class="fu">list</span>(<span class="at">df =</span> <span class="dv">3</span>),</span>
+<span id="cb41-6"><a href="#cb41-6" aria-hidden="true" tabindex="-1"></a>                <span class="fu">aes</span>(<span class="at">color =</span> <span class="st">"t (gl = 3)"</span>), <span class="at">linewidth =</span> <span class="dv">1</span>) <span class="sc">+</span></span>
+<span id="cb41-7"><a href="#cb41-7" aria-hidden="true" tabindex="-1"></a>  <span class="co"># t de Student con más grados de libertad (ya casi normal)</span></span>
+<span id="cb41-8"><a href="#cb41-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">stat_function</span>(<span class="at">fun =</span> dt, <span class="at">args =</span> <span class="fu">list</span>(<span class="at">df =</span> <span class="dv">10</span>),</span>
+<span id="cb41-9"><a href="#cb41-9" aria-hidden="true" tabindex="-1"></a>                <span class="fu">aes</span>(<span class="at">color =</span> <span class="st">"t (gl = 10)"</span>), <span class="at">linewidth =</span> <span class="dv">1</span>) <span class="sc">+</span></span>
+<span id="cb41-10"><a href="#cb41-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">"Valor"</span>, <span class="at">y =</span> <span class="st">"Densidad"</span>, <span class="at">color =</span> <span class="st">"Distribución"</span>,</span>
+<span id="cb41-11"><a href="#cb41-11" aria-hidden="true" tabindex="-1"></a>       <span class="at">title =</span> <span class="st">"La t de Student frente a la normal"</span>)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="04-probabilidad-distribuciones_files/figure-html/unnamed-chunk-25-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+<p><strong>Cómo se interpreta.</strong> La t con pocos grados de libertad (gl = 3) es más baja en el centro y más alta en las colas que la normal: asigna más probabilidad a los valores extremos. A medida que aumentan los grados de libertad (gl = 10), la curva se acerca a la normal. Por eso, <strong>con muestras grandes, la t y la normal casi coinciden</strong>.</p>
+<p>El <strong>valor crítico <span class="math inline">\(t\)</span></strong> se obtiene con <code>qt()</code> y, a diferencia de <span class="math inline">\(Z\)</span>, depende de los grados de libertad. Esta es la “tabla” de valores <span class="math inline">\(t\)</span> para el 95 % según el tamaño de la muestra:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb42"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb42-1"><a href="#cb42-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Grados de libertad (recuerda: gl = n - 1)</span></span>
+<span id="cb42-2"><a href="#cb42-2" aria-hidden="true" tabindex="-1"></a>gl <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="dv">5</span>, <span class="dv">10</span>, <span class="dv">20</span>, <span class="dv">30</span>, <span class="dv">100</span>)</span>
+<span id="cb42-3"><a href="#cb42-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb42-4"><a href="#cb42-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Valor t para el 95 % bilateral (0,975 a la izquierda) en cada gl</span></span>
+<span id="cb42-5"><a href="#cb42-5" aria-hidden="true" tabindex="-1"></a>t_valores <span class="ot">&lt;-</span> <span class="fu">qt</span>(<span class="fl">0.975</span>, <span class="at">df =</span> gl)</span>
+<span id="cb42-6"><a href="#cb42-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb42-7"><a href="#cb42-7" aria-hidden="true" tabindex="-1"></a><span class="fu">data.frame</span>(<span class="at">grados_libertad =</span> gl, <span class="at">t =</span> <span class="fu">round</span>(t_valores, <span class="dv">3</span>))</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div data-pagedtable="false">
+  <script data-pagedtable-source="" type="application/json">
+{"columns":[{"label":["grados_libertad"],"name":[1],"type":["dbl"],"align":["right"]},{"label":["t"],"name":[2],"type":["dbl"],"align":["right"]}],"data":[{"1":"5","2":"2.571"},{"1":"10","2":"2.228"},{"1":"20","2":"2.086"},{"1":"30","2":"2.042"},{"1":"100","2":"1.984"}],"options":{"columns":{"min":{},"max":[10]},"rows":{"min":[10],"max":[10]},"pages":{}}}
+  </script>
+</div>
+</div>
+</div>
+<p><strong>Cómo se interpreta.</strong> Con pocos grados de libertad, el valor <span class="math inline">\(t\)</span> es bastante mayor que 1,96 (intervalos más anchos, más cautela). A medida que crecen los grados de libertad, <span class="math inline">\(t\)</span> <strong>se acerca a 1,96</strong>, el valor <span class="math inline">\(Z\)</span> de la normal. Esto confirma la idea anterior: con muestras grandes, da casi igual usar t o normal.</p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Nota</span>Estos valores se usan en el Capítulo 6
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Acabamos de ver de dónde salen <span class="math inline">\(Z\)</span> y <span class="math inline">\(t\)</span>. En el próximo capítulo los pondremos a trabajar: serán el “valor crítico” que multiplica al error estándar para construir los <strong>intervalos de confianza</strong> (Z para muestras grandes, t para muestras pequeñas).</p>
+</div>
+</div>
+</section>
+</section>
+<section id="teorema-del-límite-central" class="level2" data-number="5.11">
+<h2 data-number="5.11" class="anchored" data-anchor-id="teorema-del-límite-central"><span class="header-section-number">5.11</span> Teorema del Límite Central</h2>
+<p>El <strong>Teorema del Límite Central</strong> (TLC) es uno de los resultados más importantes de la estadística. Dice, en términos sencillos:</p>
+<blockquote class="blockquote">
+<p>Si tomamos muestras de tamaño <span class="math inline">\(n\)</span> suficientemente grande y calculamos su <strong>media</strong>, la distribución de esas medias se aproxima a una <strong>normal</strong>, <strong>sin importar</strong> la forma de la distribución original de los datos.</p>
+</blockquote>
+<p>Esto es lo que justifica que tantos métodos de inferencia usen la normal: aunque una variable no sea normal, <strong>el promedio de una muestra tiende a serlo</strong>.</p>
+<p>Comprobémoslo con una <strong>simulación</strong>. Aunque la masa corporal no es perfectamente normal, veremos que las medias de muchas muestras sí forman una campana:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb43"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb43-1"><a href="#cb43-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">123</span>)  <span class="co"># fija la semilla aleatoria para que el resultado sea reproducible</span></span>
+<span id="cb43-2"><a href="#cb43-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb43-3"><a href="#cb43-3" aria-hidden="true" tabindex="-1"></a><span class="co"># Repetimos 1000 veces el siguiente experimento:</span></span>
+<span id="cb43-4"><a href="#cb43-4" aria-hidden="true" tabindex="-1"></a><span class="co">#   - tomar una muestra de 30 pingüinos (con reemplazo)</span></span>
+<span id="cb43-5"><a href="#cb43-5" aria-hidden="true" tabindex="-1"></a><span class="co">#   - calcular la media de su masa corporal</span></span>
+<span id="cb43-6"><a href="#cb43-6" aria-hidden="true" tabindex="-1"></a><span class="co"># replicate() repite la operación y guarda las 1000 medias.</span></span>
+<span id="cb43-7"><a href="#cb43-7" aria-hidden="true" tabindex="-1"></a>medias <span class="ot">&lt;-</span> <span class="fu">replicate</span>(</span>
+<span id="cb43-8"><a href="#cb43-8" aria-hidden="true" tabindex="-1"></a>  <span class="at">n =</span> <span class="dv">1000</span>,</span>
+<span id="cb43-9"><a href="#cb43-9" aria-hidden="true" tabindex="-1"></a>  <span class="at">expr =</span> <span class="fu">mean</span>(<span class="fu">sample</span>(pinguinos<span class="sc">$</span>body_mass_g, <span class="at">size =</span> <span class="dv">30</span>, <span class="at">replace =</span> <span class="cn">TRUE</span>))</span>
+<span id="cb43-10"><a href="#cb43-10" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb43-11"><a href="#cb43-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb43-12"><a href="#cb43-12" aria-hidden="true" tabindex="-1"></a><span class="co"># Las organizamos en un data frame para graficar</span></span>
+<span id="cb43-13"><a href="#cb43-13" aria-hidden="true" tabindex="-1"></a>medias_df <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">media =</span> medias)</span>
+<span id="cb43-14"><a href="#cb43-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb43-15"><a href="#cb43-15" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(medias_df, <span class="fu">aes</span>(<span class="at">x =</span> media)) <span class="sc">+</span></span>
+<span id="cb43-16"><a href="#cb43-16" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_histogram</span>(<span class="at">bins =</span> <span class="dv">30</span>, <span class="at">fill =</span> <span class="st">"steelblue"</span>, <span class="at">color =</span> <span class="st">"white"</span>) <span class="sc">+</span></span>
+<span id="cb43-17"><a href="#cb43-17" aria-hidden="true" tabindex="-1"></a>  <span class="co"># Frecuencia (count) sobre cada barra. Mismo bins = 30 para que coincidan;</span></span>
+<span id="cb43-18"><a href="#cb43-18" aria-hidden="true" tabindex="-1"></a>  <span class="co"># ifelse oculta la etiqueta en las barras vacías para no llenar de ceros.</span></span>
+<span id="cb43-19"><a href="#cb43-19" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_text</span>(<span class="at">stat =</span> <span class="st">"bin"</span>, <span class="at">bins =</span> <span class="dv">30</span>,</span>
+<span id="cb43-20"><a href="#cb43-20" aria-hidden="true" tabindex="-1"></a>            <span class="fu">aes</span>(<span class="at">label =</span> <span class="fu">after_stat</span>(<span class="fu">ifelse</span>(count <span class="sc">&gt;</span> <span class="dv">0</span>, count, <span class="st">""</span>))),</span>
+<span id="cb43-21"><a href="#cb43-21" aria-hidden="true" tabindex="-1"></a>            <span class="at">vjust =</span> <span class="sc">-</span><span class="fl">0.5</span>, <span class="at">size =</span> <span class="fl">2.5</span>) <span class="sc">+</span></span>
+<span id="cb43-22"><a href="#cb43-22" aria-hidden="true" tabindex="-1"></a>  <span class="co"># Espacio extra arriba para que las etiquetas no se corten</span></span>
+<span id="cb43-23"><a href="#cb43-23" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_y_continuous</span>(<span class="at">expand =</span> <span class="fu">expansion</span>(<span class="at">mult =</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="fl">0.1</span>))) <span class="sc">+</span></span>
+<span id="cb43-24"><a href="#cb43-24" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">"Media de la masa corporal (muestras de n = 30)"</span>,</span>
+<span id="cb43-25"><a href="#cb43-25" aria-hidden="true" tabindex="-1"></a>       <span class="at">y =</span> <span class="st">"Frecuencia"</span>,</span>
+<span id="cb43-26"><a href="#cb43-26" aria-hidden="true" tabindex="-1"></a>       <span class="at">title =</span> <span class="st">"Distribución de medias muestrales (TLC)"</span>)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="04-probabilidad-distribuciones_files/figure-html/unnamed-chunk-27-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+<p><strong>Cómo se interpreta.</strong> Cada dato del histograma es la media de una muestra distinta. Aunque la masa corporal individual era asimétrica, la distribución de las <strong>medias</strong> tiene forma de campana y se concentra alrededor de la media poblacional. Eso es exactamente lo que predice el TLC, y será la base de los intervalos de confianza y las pruebas del próximo capítulo.</p>
+</section>
+<section id="evaluar-la-normalidad-el-gráfico-q-q" class="level2" data-number="5.12">
+<h2 data-number="5.12" class="anchored" data-anchor-id="evaluar-la-normalidad-el-gráfico-q-q"><span class="header-section-number">5.12</span> Evaluar la normalidad: el gráfico Q-Q</h2>
+<p>Muchos métodos estadísticos <strong>suponen</strong> que los datos (o los residuos de un modelo) siguen una distribución normal, así que conviene saber <strong>comprobarlo</strong>. Una primera forma, puramente <strong>visual</strong>, es el <strong>gráfico cuantil-cuantil</strong> (<em>Q-Q plot</em>), que compara los cuantiles de nuestros datos con los que tendrían si fueran perfectamente normales. Si los datos son normales, los puntos caen sobre una <strong>línea recta</strong>.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb44"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb44-1"><a href="#cb44-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(pinguinos, <span class="fu">aes</span>(<span class="at">sample =</span> body_mass_g)) <span class="sc">+</span>  <span class="co"># 'sample' indica la variable a evaluar</span></span>
+<span id="cb44-2"><a href="#cb44-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">stat_qq</span>() <span class="sc">+</span>                                    <span class="co"># dibuja los puntos cuantil-cuantil</span></span>
+<span id="cb44-3"><a href="#cb44-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">stat_qq_line</span>(<span class="at">color =</span> <span class="st">"red"</span>) <span class="sc">+</span>                  <span class="co"># línea de referencia (normalidad perfecta)</span></span>
+<span id="cb44-4"><a href="#cb44-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">"Cuantiles teóricos (normal)"</span>,</span>
+<span id="cb44-5"><a href="#cb44-5" aria-hidden="true" tabindex="-1"></a>       <span class="at">y =</span> <span class="st">"Cuantiles de la muestra"</span>,</span>
+<span id="cb44-6"><a href="#cb44-6" aria-hidden="true" tabindex="-1"></a>       <span class="at">title =</span> <span class="st">"Gráfico Q-Q de la masa corporal"</span>)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="04-probabilidad-distribuciones_files/figure-html/unnamed-chunk-28-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+<p><strong>Cómo se interpreta.</strong> Cuanto más se peguen los puntos a la línea roja, más normal es la variable. <strong>Desviaciones sistemáticas</strong> tienen significado: si los extremos se curvan hacia arriba o hacia abajo, hay colas más pesadas o asimetría. En nuestra masa corporal, los puntos siguen la línea en el centro pero se separan en los extremos, señal de la asimetría que ya habíamos detectado.</p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Nota</span>Las pruebas formales de normalidad están en el Capítulo 7
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>El Q-Q plot es una evaluación <strong>visual</strong>. Para comprobar la normalidad de forma <strong>formal</strong>, con una prueba y un valor p (como <strong>Shapiro-Wilk</strong> o <strong>Kolmogorov-Smirnov</strong>), lo haremos en el <strong>Capítulo 7</strong>: allí ya habremos explicado qué es una prueba de hipótesis y el valor p, y la normalidad aparecerá como un <strong>supuesto</strong> para elegir la prueba estadística adecuada.</p>
+</div>
+</div>
+</section>
+<section id="en-resumen" class="level2" data-number="5.13">
+<h2 data-number="5.13" class="anchored" data-anchor-id="en-resumen"><span class="header-section-number">5.13</span> En resumen</h2>
+<p>En este capítulo construimos el puente hacia la inferencia:</p>
+<ul>
+<li>Sentaste las bases con la <strong>teoría de conjuntos</strong> (unión, intersección, complemento) y las <strong>técnicas de conteo</strong> (reglas de la multiplicación y la potencia, factorial, permutaciones, variaciones y combinaciones).</li>
+<li>Definiste la <strong>probabilidad</strong> y trabajaste con la probabilidad <strong>simple</strong>, <strong>condicional</strong> y el <strong>teorema de Bayes</strong>, distinguiendo eventos <strong>independientes</strong> y <strong>dependientes</strong>.</li>
+<li>Conociste varias <strong>distribuciones</strong>: tres <strong>discretas</strong> —la <strong>binomial</strong> (<code>dbinom</code>), la <strong>hipergeométrica</strong> (<code>dhyper</code>, muestreo sin reemplazo) y la de <strong>Poisson</strong> (<code>dpois</code>, conteos)— y la <strong>normal</strong> (continua, con <code>dnorm</code>, <code>pnorm</code> y <code>qnorm</code>), cada una con su fórmula e interpretación gráfica.</li>
+<li>Entendiste la <strong>estimación de densidad por núcleos (KDE)</strong>: cómo se construye el gráfico de densidad (un <strong>núcleo</strong> por dato y un <strong>ancho de banda</strong> que suaviza), como alternativa <strong>no paramétrica</strong> a ajustar una curva.</li>
+<li>Aprendiste qué son los <strong>valores críticos</strong> <span class="math inline">\(Z\)</span> (de la normal) y <span class="math inline">\(t\)</span> (de la <strong>t de Student</strong>), cómo se obtienen con <code>qnorm()</code> y <code>qt()</code>, y cómo la t se acerca a la normal al crecer los grados de libertad.</li>
+<li>Comprobaste con una simulación el <strong>Teorema del Límite Central</strong>: las medias muestrales tienden a la normal.</li>
+<li>Aprendiste a <strong>evaluar visualmente la normalidad</strong> con el <strong>gráfico Q-Q</strong> (las pruebas formales, Shapiro-Wilk y Kolmogorov-Smirnov, las veremos en el Capítulo 7).</li>
+</ul>
+<p>Con la probabilidad y la normal en mano, en el próximo capítulo empezaremos a <strong>inferir</strong>: usar una muestra para estimar características de toda la población.</p>
+</section>
+<section id="para-practicar" class="level2" data-number="5.14">
+<h2 data-number="5.14" class="anchored" data-anchor-id="para-practicar"><span class="header-section-number">5.14</span> Para practicar</h2>
+<p>La probabilidad y las distribuciones se dominan <strong>probando escenarios distintos</strong>. Toma las herramientas del capítulo y aplícalas a nuevos casos:</p>
+<ul>
+<li><strong>Conteo:</strong> ¿de cuántas formas puedes elegir un comité de 3 pingüinos entre 10? Cambia los números y decide en cada caso si importa el orden (variación) o no (combinación).</li>
+<li><strong>Distribución binomial:</strong> si el 45 % de los pingüinos de una isla son <em>Adelie</em>, modela cuántos <em>Adelie</em> esperarías en una muestra de 20 y grafica la distribución.</li>
+<li><strong>Distribución de Poisson:</strong> imagina un número medio de avistamientos por hora distinto al del capítulo y dibuja su distribución.</li>
+<li><strong>Distribución normal:</strong> usa la media y la desviación reales de <code>flipper_length_mm</code> para calcular la probabilidad de que un pingüino supere cierto largo de aleta, y verifícalo con un Q-Q plot.</li>
+</ul>
+
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copiado");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copiado");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+<nav class="page-navigation">
+  <div class="nav-page nav-page-previous">
+      <a href="./03-estadistica-descriptiva.html" class="pagination-link" aria-label="Estadística descriptiva">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">Estadística descriptiva</span></span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="./05-muestreo-estimacion.html" class="pagination-link" aria-label="Inferencia estadística: muestreo y estimación">
+        <span class="nav-page-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Inferencia estadística: muestreo y estimación</span></span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+
+
+
+
+</body></html>

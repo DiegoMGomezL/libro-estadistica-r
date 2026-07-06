@@ -1,0 +1,2019 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="es" xml:lang="es"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.8.25">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>7&nbsp; Pruebas de hipótesis – Análisis de datos con R: de la estadística al aprendizaje automático</title>
+<style>
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="./">
+<link href="./07-correlacion-regresion.html" rel="next">
+<link href="./05-muestreo-estimacion.html" rel="prev">
+<script src="site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/axe/axe-check.js" type="module"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-7b89279ff1a6dce999919e0e67d4d9ec.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-ef4d8e9faa04af36b84e1866e7343808.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No se han encontrado resultados",
+    "search-matching-documents-text": "documentos encontrados",
+    "search-copy-link-title": "Copiar el enlace en la búsqueda",
+    "search-hide-matches-text": "Ocultar resultados adicionales",
+    "search-more-match-text": "resultado adicional en este documento",
+    "search-more-matches-text": "resultados adicionales en este documento",
+    "search-clear-button-title": "Borrar",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancelar",
+    "search-submit-button-title": "Enviar",
+    "search-label": "Buscar"
+  }
+}</script>
+<script src="site_libs/quarto-diagram/mermaid.min.js"></script>
+<script src="site_libs/quarto-diagram/mermaid-init.js"></script>
+<link href="site_libs/quarto-diagram/mermaid.css" rel="stylesheet">
+<link href="site_libs/pagedtable-1.1/css/pagedtable.css" rel="stylesheet">
+
+<script src="site_libs/pagedtable-1.1/js/pagedtable.js"></script>
+
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+</head>
+
+<body class="nav-sidebar floating quarto-light">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Alternar barra lateral" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./01-introduccion-r.html">Estadística con R</a></li><li class="breadcrumb-item"><a href="./06-pruebas-hipotesis.html"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Pruebas de hipótesis</span></a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Alternar barra lateral" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Buscar" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header sidebar-header-stacked">
+      <a href="./index.html" class="sidebar-logo-link">
+      </a>
+    <div class="sidebar-title mb-0 py-0">
+      <a href="./">Análisis de datos con R: de la estadística al aprendizaje automático</a> 
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Buscar"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Prefacio</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true">
+ <span class="menu-text">Estadística con R</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true" aria-label="Alternar sección">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./01-introduccion-r.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">Introducción a R y RStudio</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./02-conceptos-datos.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">Conceptos fundamentales de los datos</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./03-manejo-datos-dplyr.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Manejo de datos con dplyr</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./03-estadistica-descriptiva.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">Estadística descriptiva</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./04-probabilidad-distribuciones.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Probabilidad y distribuciones</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./05-muestreo-estimacion.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Inferencia estadística: muestreo y estimación</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./06-pruebas-hipotesis.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Pruebas de hipótesis</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./07-correlacion-regresion.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Relación entre variables: correlación y regresión</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./08-diseno-experimental.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Diseño experimental</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true">
+ <span class="menu-text">Introducción a la ciencia de datos</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true" aria-label="Alternar sección">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-2" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./09-fundamentos-ml.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">Introducción al aprendizaje automático</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./10-clasificacion.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">11</span>&nbsp; <span class="chapter-title">Modelos de clasificación</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./11-regresion-validacion.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">12</span>&nbsp; <span class="chapter-title">Regresión predictiva y validación</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./12-no-supervisado.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">13</span>&nbsp; <span class="chapter-title">Aprendizaje no supervisado: clustering y PCA</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">En esta página</h2>
+   
+  <ul>
+  <li><a href="#la-lógica-de-una-prueba-de-hipótesis" id="toc-la-lógica-de-una-prueba-de-hipótesis" class="nav-link active" data-scroll-target="#la-lógica-de-una-prueba-de-hipótesis"><span class="header-section-number">7.1</span> La lógica de una prueba de hipótesis</a>
+  <ul class="collapse">
+  <li><a href="#los-dos-tipos-de-error" id="toc-los-dos-tipos-de-error" class="nav-link" data-scroll-target="#los-dos-tipos-de-error"><span class="header-section-number">7.1.1</span> Los dos tipos de error</a></li>
+  </ul></li>
+  <li><a href="#los-supuestos-por-qué-condicionan-la-prueba" id="toc-los-supuestos-por-qué-condicionan-la-prueba" class="nav-link" data-scroll-target="#los-supuestos-por-qué-condicionan-la-prueba"><span class="header-section-number">7.2</span> Los supuestos: por qué condicionan la prueba</a>
+  <ul class="collapse">
+  <li><a href="#normalidad" id="toc-normalidad" class="nav-link" data-scroll-target="#normalidad"><span class="header-section-number">7.2.1</span> 1. Normalidad</a></li>
+  <li><a href="#homogeneidad-de-varianzas-homocedasticidad" id="toc-homogeneidad-de-varianzas-homocedasticidad" class="nav-link" data-scroll-target="#homogeneidad-de-varianzas-homocedasticidad"><span class="header-section-number">7.2.2</span> 2. Homogeneidad de varianzas (homocedasticidad)</a></li>
+  <li><a href="#independencia" id="toc-independencia" class="nav-link" data-scroll-target="#independencia"><span class="header-section-number">7.2.3</span> 3. Independencia</a></li>
+  </ul></li>
+  <li><a href="#el-diagrama-de-decisión" id="toc-el-diagrama-de-decisión" class="nav-link" data-scroll-target="#el-diagrama-de-decisión"><span class="header-section-number">7.3</span> El diagrama de decisión</a></li>
+  <li><a href="#verificación-de-supuestos-en-r" id="toc-verificación-de-supuestos-en-r" class="nav-link" data-scroll-target="#verificación-de-supuestos-en-r"><span class="header-section-number">7.4</span> Verificación de supuestos en R</a>
+  <ul class="collapse">
+  <li><a href="#la-normalidad-shapiro-wilk-y-kolmogorov-smirnov" id="toc-la-normalidad-shapiro-wilk-y-kolmogorov-smirnov" class="nav-link" data-scroll-target="#la-normalidad-shapiro-wilk-y-kolmogorov-smirnov"><span class="header-section-number">7.4.1</span> La normalidad: Shapiro-Wilk y Kolmogorov-Smirnov</a></li>
+  <li><a href="#la-corrección-de-lilliefors" id="toc-la-corrección-de-lilliefors" class="nav-link" data-scroll-target="#la-corrección-de-lilliefors"><span class="header-section-number">7.4.2</span> La corrección de Lilliefors</a></li>
+  <li><a href="#conclusión-para-nuestro-caso-paramétrica-o-no-paramétrica" id="toc-conclusión-para-nuestro-caso-paramétrica-o-no-paramétrica" class="nav-link" data-scroll-target="#conclusión-para-nuestro-caso-paramétrica-o-no-paramétrica"><span class="header-section-number">7.4.3</span> Conclusión para nuestro caso: ¿paramétrica o no paramétrica?</a></li>
+  <li><a href="#la-homogeneidad-de-varianzas-levene" id="toc-la-homogeneidad-de-varianzas-levene" class="nav-link" data-scroll-target="#la-homogeneidad-de-varianzas-levene"><span class="header-section-number">7.4.4</span> La homogeneidad de varianzas: Levene</a></li>
+  </ul></li>
+  <li><a href="#comparación-de-dos-grupos" id="toc-comparación-de-dos-grupos" class="nav-link" data-scroll-target="#comparación-de-dos-grupos"><span class="header-section-number">7.5</span> Comparación de dos grupos</a>
+  <ul class="collapse">
+  <li><a href="#caso-paramétrico-t-test" id="toc-caso-paramétrico-t-test" class="nav-link" data-scroll-target="#caso-paramétrico-t-test"><span class="header-section-number">7.5.1</span> Caso paramétrico: t-test</a></li>
+  <li><a href="#caso-no-paramétrico-mann-whitney" id="toc-caso-no-paramétrico-mann-whitney" class="nav-link" data-scroll-target="#caso-no-paramétrico-mann-whitney"><span class="header-section-number">7.5.2</span> Caso no paramétrico: Mann-Whitney</a></li>
+  </ul></li>
+  <li><a href="#comparación-de-tres-o-más-grupos" id="toc-comparación-de-tres-o-más-grupos" class="nav-link" data-scroll-target="#comparación-de-tres-o-más-grupos"><span class="header-section-number">7.6</span> Comparación de tres o más grupos</a>
+  <ul class="collapse">
+  <li><a href="#paso-1-verificar-los-supuestos-siempre-primero" id="toc-paso-1-verificar-los-supuestos-siempre-primero" class="nav-link" data-scroll-target="#paso-1-verificar-los-supuestos-siempre-primero"><span class="header-section-number">7.6.1</span> Paso 1: verificar los supuestos (siempre primero)</a></li>
+  <li><a href="#paso-2-nuestro-caso-anova-de-welch-games-howell" id="toc-paso-2-nuestro-caso-anova-de-welch-games-howell" class="nav-link" data-scroll-target="#paso-2-nuestro-caso-anova-de-welch-games-howell"><span class="header-section-number">7.6.2</span> Paso 2 (nuestro caso): ANOVA de Welch + Games-Howell</a></li>
+  <li><a href="#el-caso-clásico-anova-tukey-cuando-las-varianzas-sí-son-iguales" id="toc-el-caso-clásico-anova-tukey-cuando-las-varianzas-sí-son-iguales" class="nav-link" data-scroll-target="#el-caso-clásico-anova-tukey-cuando-las-varianzas-sí-son-iguales"><span class="header-section-number">7.6.3</span> El caso clásico: ANOVA + Tukey (cuando las varianzas SÍ son iguales)</a></li>
+  <li><a href="#caso-no-paramétrico-kruskal-wallis-dunn" id="toc-caso-no-paramétrico-kruskal-wallis-dunn" class="nav-link" data-scroll-target="#caso-no-paramétrico-kruskal-wallis-dunn"><span class="header-section-number">7.6.4</span> Caso no paramétrico: Kruskal-Wallis + Dunn</a></li>
+  </ul></li>
+  <li><a href="#variables-cualitativas-chi-cuadrado-y-fisher" id="toc-variables-cualitativas-chi-cuadrado-y-fisher" class="nav-link" data-scroll-target="#variables-cualitativas-chi-cuadrado-y-fisher"><span class="header-section-number">7.7</span> Variables cualitativas: Chi-cuadrado y Fisher</a>
+  <ul class="collapse">
+  <li><a href="#frecuencias-observadas-y-esperadas" id="toc-frecuencias-observadas-y-esperadas" class="nav-link" data-scroll-target="#frecuencias-observadas-y-esperadas"><span class="header-section-number">7.7.1</span> Frecuencias observadas y esperadas</a></li>
+  <li><a href="#la-prueba-con-gtsummary" id="toc-la-prueba-con-gtsummary" class="nav-link" data-scroll-target="#la-prueba-con-gtsummary"><span class="header-section-number">7.7.2</span> La prueba con gtsummary</a></li>
+  </ul></li>
+  <li><a href="#comparaciones-con-ggstatsplot" id="toc-comparaciones-con-ggstatsplot" class="nav-link" data-scroll-target="#comparaciones-con-ggstatsplot"><span class="header-section-number">7.8</span> Comparaciones con ggstatsplot</a>
+  <ul class="collapse">
+  <li><a href="#qué-decide-ggstatsplot-automáticamente" id="toc-qué-decide-ggstatsplot-automáticamente" class="nav-link" data-scroll-target="#qué-decide-ggstatsplot-automáticamente"><span class="header-section-number">7.8.1</span> ¿Qué decide ggstatsplot automáticamente?</a></li>
+  </ul></li>
+  <li><a href="#en-resumen" id="toc-en-resumen" class="nav-link" data-scroll-target="#en-resumen"><span class="header-section-number">7.9</span> En resumen</a></li>
+  <li><a href="#para-practicar" id="toc-para-practicar" class="nav-link" data-scroll-target="#para-practicar"><span class="header-section-number">7.10</span> Para practicar</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+<div style="text-align:center; margin: 0 0 1.25rem 0; font-size: 0.9rem;">
+  <a href="https://www.linkedin.com/in/diegomauriciogomezlondono/" target="_blank" rel="noopener">
+    <i class="bi bi-linkedin"></i> LinkedIn
+  </a>
+  &nbsp;&nbsp;·&nbsp;&nbsp;
+  <a href="https://scienti.minciencias.gov.co/cvlac/visualizador/generarCurriculoCv.do?cod_rh=0001663750" target="_blank" rel="noopener">
+    <i class="bi bi-person-vcard"></i> CvLAC
+  </a>
+</div>
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./01-introduccion-r.html">Estadística con R</a></li><li class="breadcrumb-item"><a href="./06-pruebas-hipotesis.html"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Pruebas de hipótesis</span></a></li></ol></nav>
+<div class="quarto-title">
+<h1 class="title"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Pruebas de hipótesis</span></h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<p>En el capítulo anterior <strong>estimamos</strong> características de la población (medias, diferencias) con intervalos de confianza. Ahora damos el paso complementario: <strong>decidir</strong>. Una <strong>prueba de hipótesis</strong> es un procedimiento para responder preguntas del tipo “¿de verdad hay una diferencia, o lo que veo es solo azar?”. Es el corazón de la estadística inferencial, y en este capítulo lo recorreremos completo: la lógica, los supuestos que condicionan qué prueba usar, y las pruebas concretas para comparar grupos y variables.</p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Nota</span>Paquetes nuevos en este capítulo
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Usaremos <code>car</code> (prueba de Levene), <code>FSA</code> (prueba de Dunn), <code>rstatix</code> (prueba de Games-Howell), <code>nortest</code> (corrección de Lilliefors), <code>gtsummary</code> (tablas con valor p) y <code>ggstatsplot</code> (gráficos con estadística integrada). Instálalos una sola vez:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">install.packages</span>(<span class="fu">c</span>(<span class="st">"car"</span>, <span class="st">"FSA"</span>, <span class="st">"rstatix"</span>, <span class="st">"nortest"</span>, <span class="st">"gtsummary"</span>, <span class="st">"ggstatsplot"</span>))</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div>
+<section id="la-lógica-de-una-prueba-de-hipótesis" class="level2" data-number="7.1">
+<h2 data-number="7.1" class="anchored" data-anchor-id="la-lógica-de-una-prueba-de-hipótesis"><span class="header-section-number">7.1</span> La lógica de una prueba de hipótesis</h2>
+<p>Toda prueba enfrenta dos afirmaciones opuestas sobre la población:</p>
+<ul>
+<li><strong>Hipótesis nula (<span class="math inline">\(H_0\)</span>)</strong>: la afirmación “por defecto”, la de <strong>no efecto</strong> o <strong>no diferencia</strong>. Por ejemplo, “la masa media es igual en machos y hembras”.</li>
+<li><strong>Hipótesis alternativa (<span class="math inline">\(H_1\)</span>)</strong>: lo que queremos detectar, la de que <strong>sí hay</strong> efecto o diferencia.</li>
+</ul>
+<p>La estrategia es <strong>suponer que <span class="math inline">\(H_0\)</span> es cierta</strong> y preguntarnos: si así fuera, ¿qué tan probable sería observar unos datos como los nuestros (o más extremos)? Esa probabilidad es el <strong>valor p</strong>.</p>
+<p><span class="math display">\[ \text{valor } p = P(\text{datos tan extremos como los observados} \mid H_0 \text{ cierta}) \]</span></p>
+<p>Comparamos el valor p con un umbral fijado de antemano, el <strong>nivel de significancia <span class="math inline">\(\alpha\)</span></strong> (normalmente 0,05):</p>
+<p><span class="math display">\[ p &lt; \alpha \;\Rightarrow\; \text{se rechaza } H_0 \quad\quad p \ge \alpha \;\Rightarrow\; \text{no se rechaza } H_0 \]</span></p>
+<p>Un valor p pequeño significa que los datos serían <strong>muy raros</strong> bajo <span class="math inline">\(H_0\)</span>, así que dudamos de ella y la rechazamos en favor de <span class="math inline">\(H_1\)</span>.</p>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Importante</span>“No rechazar” no es “demostrar”
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Si <span class="math inline">\(p \ge \alpha\)</span>, no “probamos” que <span class="math inline">\(H_0\)</span> sea cierta: simplemente <strong>no hay evidencia suficiente</strong> para descartarla. La ausencia de prueba no es prueba de ausencia.</p>
+</div>
+</div>
+<section id="los-dos-tipos-de-error" class="level3" data-number="7.1.1">
+<h3 data-number="7.1.1" class="anchored" data-anchor-id="los-dos-tipos-de-error"><span class="header-section-number">7.1.1</span> Los dos tipos de error</h3>
+<p>Como decidimos con datos limitados, podemos equivocarnos de dos maneras:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th></th>
+<th><span class="math inline">\(H_0\)</span> es verdadera</th>
+<th><span class="math inline">\(H_0\)</span> es falsa</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>Rechazamos <span class="math inline">\(H_0\)</span></strong></td>
+<td>Error <strong>Tipo I</strong> (<span class="math inline">\(\alpha\)</span>): falso positivo</td>
+<td>Decisión correcta</td>
+</tr>
+<tr class="even">
+<td><strong>No rechazamos <span class="math inline">\(H_0\)</span></strong></td>
+<td>Decisión correcta</td>
+<td>Error <strong>Tipo II</strong> (<span class="math inline">\(\beta\)</span>): falso negativo</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>El <strong>error Tipo I</strong> es afirmar que hay un efecto cuando no lo hay (falso positivo). Su probabilidad es justamente <span class="math inline">\(\alpha\)</span>.</li>
+<li>El <strong>error Tipo II</strong> es no detectar un efecto que sí existe (falso negativo). Su probabilidad es <span class="math inline">\(\beta\)</span>.</li>
+</ul>
+<p>Fijar <span class="math inline">\(\alpha = 0{,}05\)</span> significa que aceptamos un 5 % de riesgo de falso positivo. Reducir un error tiende a aumentar el otro; el equilibrio depende del contexto.</p>
+</section>
+</section>
+<section id="los-supuestos-por-qué-condicionan-la-prueba" class="level2" data-number="7.2">
+<h2 data-number="7.2" class="anchored" data-anchor-id="los-supuestos-por-qué-condicionan-la-prueba"><span class="header-section-number">7.2</span> Los supuestos: por qué condicionan la prueba</h2>
+<p>Aquí está la idea más importante para usar bien la estadística: <strong>no hay una sola prueba para comparar grupos</strong>. La prueba correcta depende de si los datos cumplen ciertos <strong>supuestos</strong>. Si se cumplen, podemos usar pruebas <strong>paramétricas</strong> (como la t o el ANOVA), que son más potentes; si no, recurrimos a alternativas <strong>no paramétricas</strong>, que exigen menos. Los tres supuestos clave son:</p>
+<section id="normalidad" class="level3" data-number="7.2.1">
+<h3 data-number="7.2.1" class="anchored" data-anchor-id="normalidad"><span class="header-section-number">7.2.1</span> 1. Normalidad</h3>
+<p>La variable (o, más exactamente, los <strong>residuos</strong> del modelo) debe seguir una distribución aproximadamente <strong>normal</strong>.</p>
+<p>¿Y qué son los <strong>residuos</strong>? Cuando comparamos grupos estamos, en el fondo, ajustando un modelo que describe cada dato como “la media de su grupo más una desviación”. El <strong>residuo</strong> de una observación es la <strong>diferencia entre el valor real y el valor que el modelo predice</strong> para ella; en una comparación de grupos, el valor predicho es la media del grupo, de modo que el residuo es cuánto se aleja cada individuo de la media de su grupo:</p>
+<p><span class="math display">\[ \text{residuo} = \text{valor observado} - \text{valor predicho por el modelo} \]</span></p>
+<p>Lo que pedimos es que esos residuos —la parte de los datos que el modelo <strong>no</strong> explica— se repartan de forma normal. Lo evaluamos con el <strong>gráfico Q-Q</strong> (visto en el Capítulo 5) y con <strong>pruebas formales</strong> como <strong>Shapiro-Wilk</strong> o <strong>Kolmogorov-Smirnov</strong>, que aplicamos más abajo. Si se cumple, la vía paramétrica está disponible; si no, vamos a la no paramétrica.</p>
+</section>
+<section id="homogeneidad-de-varianzas-homocedasticidad" class="level3" data-number="7.2.2">
+<h3 data-number="7.2.2" class="anchored" data-anchor-id="homogeneidad-de-varianzas-homocedasticidad"><span class="header-section-number">7.2.2</span> 2. Homogeneidad de varianzas (homocedasticidad)</h3>
+<p>Este supuesto suele generar confusión por su nombre, así que vale la pena detenerse. <strong>“Homocedasticidad” y “homogeneidad de varianzas” significan lo mismo</strong>: que los grupos que comparamos tengan una <strong>dispersión (varianza) parecida</strong>. Su opuesto es la <strong>heterocedasticidad</strong> (varianzas distintas).</p>
+<p><strong>¿Por qué es tan importante?</strong> Porque las pruebas paramétricas clásicas (la t de Student, el ANOVA) <strong>combinan</strong> la variabilidad de los grupos en una sola estimación, dando por hecho que todos varían igual. Si un grupo está mucho más disperso que otro, esa mezcla queda distorsionada y el valor p deja de ser fiable. Por eso, antes de elegir la prueba, comprobamos la igualdad de varianzas:</p>
+<ul>
+<li>La <strong>prueba de Levene</strong> es la más usada (robusta, no exige normalidad estricta).</li>
+<li>La <strong>prueba de Bartlett</strong> es una alternativa, pero muy sensible a la falta de normalidad.</li>
+</ul>
+<p>En ambas, la hipótesis nula es “las varianzas son iguales”, así que un <strong>valor p &lt; 0,05 indica que NO se cumple</strong> la homocedasticidad. Cuando esto ocurre, no estamos perdidos: existen versiones corregidas, como el <strong>t-test de Welch</strong> (para 2 grupos) o el <strong>ANOVA de Welch</strong> (para 3 o más), que no asumen varianzas iguales.</p>
+</section>
+<section id="independencia" class="level3" data-number="7.2.3">
+<h3 data-number="7.2.3" class="anchored" data-anchor-id="independencia"><span class="header-section-number">7.2.3</span> 3. Independencia</h3>
+<p>Las observaciones deben ser <strong>independientes</strong> entre sí: el valor de una no debe condicionar ni aportar información sobre el valor de otra. Algunos ejemplos ayudan a verlo:</p>
+<ul>
+<li><strong>Se cumple</strong>: medimos la masa de pingüinos <strong>distintos</strong>, elegidos al azar. La masa de uno no dice nada sobre la del siguiente.</li>
+<li><strong>No se cumple (medidas repetidas)</strong>: pesamos al <strong>mismo</strong> pingüino tres veces y tratamos esos tres valores como si fueran de tres individuos distintos. Están ligados entre sí.</li>
+<li><strong>No se cumple (agrupamiento)</strong>: medimos varios pingüinos del <strong>mismo nido</strong> o colonia; al compartir entorno y genética, tienden a parecerse más entre sí que con el resto.</li>
+<li><strong>No se cumple (series temporales)</strong>: registramos una variable del mismo individuo a lo largo del tiempo; cada medida depende de la anterior.</li>
+</ul>
+<p>La independencia no se “arregla” con una prueba después de recoger los datos: se garantiza <strong>antes</strong>, con un buen <strong>diseño</strong> (muestreo aleatorio, no medir repetidamente al mismo individuo como si fueran datos nuevos, y registrar la estructura de agrupamiento si existe). Por eso es el supuesto más ligado a cómo se <strong>planifica</strong> el estudio, justamente el tema del Capítulo 8.</p>
+</section>
+</section>
+<section id="el-diagrama-de-decisión" class="level2" data-number="7.3">
+<h2 data-number="7.3" class="anchored" data-anchor-id="el-diagrama-de-decisión"><span class="header-section-number">7.3</span> El diagrama de decisión</h2>
+<p>Reuniendo todo lo anterior, esta es la “hoja de ruta” para elegir la prueba al comparar una variable numérica entre grupos. Sigue las ramas según se cumplan o no los supuestos y según cuántos grupos compares:</p>
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div>
+<p></p><figure class="figure"><p></p>
+<div>
+<pre class="mermaid mermaid-js">flowchart TD
+  A["Comparar una variable&lt;br/&gt;numérica entre grupos"] --&gt; B{"¿Los datos&lt;br/&gt;son normales?&lt;br/&gt;(Shapiro-Wilk&lt;br/&gt;Kolmogorov-Smirnov)"}
+  B --&gt;|"Sí · paramétrico"| C{"¿Cuántos&lt;br/&gt;grupos?"}
+  B --&gt;|"No · no paramétrico"| D{"¿Cuántos&lt;br/&gt;grupos?"}
+  C --&gt;|"2 grupos"| E{"¿Varianzas iguales?&lt;br/&gt;(Levene)"}
+  C --&gt;|"3 o más"| F{"¿Varianzas iguales?&lt;br/&gt;(Levene)"}
+  E --&gt;|"Sí"| E1["t-test de Student"]
+  E --&gt;|"No"| E2["t-test de Welch"]
+  F --&gt;|"Sí"| F1["ANOVA + Tukey"]
+  F --&gt;|"No"| F2["ANOVA de Welch +&lt;br/&gt;Games-Howell"]
+  D --&gt;|"2 grupos"| G1["U de Mann-Whitney"]
+  D --&gt;|"3 o más"| G2["Kruskal-Wallis + Dunn"]
+</pre>
+</div>
+<p></p></figure><p></p>
+</div>
+</div>
+</div>
+<p>Las pruebas de la rama derecha (Mann-Whitney, Kruskal-Wallis) son <strong>no paramétricas</strong>: comparan rangos en lugar de medias y no exigen normalidad. Las pruebas <strong>post-hoc</strong> (Tukey, Dunn) sirven para saber, cuando hay 3 o más grupos y se detecta una diferencia, <strong>cuáles</strong> grupos difieren entre sí.</p>
+</section>
+<section id="verificación-de-supuestos-en-r" class="level2" data-number="7.4">
+<h2 data-number="7.4" class="anchored" data-anchor-id="verificación-de-supuestos-en-r"><span class="header-section-number">7.4</span> Verificación de supuestos en R</h2>
+<p>Pongamos en práctica los dos primeros supuestos —normalidad y homocedasticidad— con la masa corporal por especie.</p>
+<section id="la-normalidad-shapiro-wilk-y-kolmogorov-smirnov" class="level3" data-number="7.4.1">
+<h3 data-number="7.4.1" class="anchored" data-anchor-id="la-normalidad-shapiro-wilk-y-kolmogorov-smirnov"><span class="header-section-number">7.4.1</span> La normalidad: Shapiro-Wilk y Kolmogorov-Smirnov</h3>
+<p>Además del gráfico Q-Q (visual) del Capítulo 5, la normalidad se evalúa con <strong>pruebas formales</strong>. Son, ellas mismas, pruebas de hipótesis con este planteamiento:</p>
+<ul>
+<li><span class="math inline">\(H_0\)</span>: los datos <strong>provienen</strong> de una distribución normal.</li>
+<li><span class="math inline">\(H_1\)</span>: los datos <strong>no</strong> provienen de una normal.</li>
+</ul>
+<p>Ahora que ya entendemos el valor p, la regla de decisión es:</p>
+<p><span class="math display">\[ p &lt; 0{,}05 \;\Rightarrow\; \text{se rechaza } H_0 \;\Rightarrow\; \textbf{los datos NO son normales} \]</span> <span class="math display">\[ p \ge 0{,}05 \;\Rightarrow\; \text{no se rechaza } H_0 \;\Rightarrow\; \text{no hay evidencia contra la normalidad} \]</span></p>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Importante</span>El valor p de estas pruebas se interpreta “al revés”
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Un valor p <strong>pequeño</strong> (&lt; 0,05) significa que <strong>se rechaza la normalidad</strong> (los datos NO son normales). Un valor p <strong>grande</strong> (≥ 0,05) significa que no hay evidencia para descartarla. Aquí, “salir significativo” es una <strong>mala</strong> noticia para el supuesto de normalidad.</p>
+</div>
+</div>
+<p><strong>¿Cuál usar? Depende del tamaño de la muestra.</strong></p>
+<ul>
+<li>La prueba de <strong>Shapiro-Wilk</strong> es la más recomendada para muestras <strong>pequeñas a moderadas</strong> (regla habitual: <span class="math inline">\(n \le 50\)</span>, aunque R la admite hasta 5000). Suele ser la <strong>más potente</strong> para detectar desviaciones de la normalidad.</li>
+<li>La prueba de <strong>Kolmogorov-Smirnov</strong> (K-S) se prefiere para muestras <strong>grandes</strong> (<span class="math inline">\(n &gt; 50\)</span>). Es una prueba de bondad de ajuste más general.</li>
+</ul>
+<p>Empecemos con <strong>Shapiro-Wilk</strong>, aplicada a cada especie. En lugar de leer una lista desordenada, aprovechamos <code>dplyr</code> para una <strong>tabla limpia</strong> con el estadístico W y el valor p de cada grupo:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="co"># group_by + summarise ejecuta shapiro.test dentro de cada especie</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="co"># y extrae solo los dos números que nos interesan: W y el valor p.</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>pinguinos <span class="sc">|&gt;</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(species) <span class="sc">|&gt;</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">W       =</span> <span class="fu">as.numeric</span>(<span class="fu">shapiro.test</span>(body_mass_g)<span class="sc">$</span>statistic),  <span class="co"># estadístico W</span></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>    <span class="at">valor_p =</span> <span class="fu">shapiro.test</span>(body_mass_g)<span class="sc">$</span>p.value                 <span class="co"># valor p</span></span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>  )</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div data-pagedtable="false">
+  <script data-pagedtable-source="" type="application/json">
+{"columns":[{"label":["species"],"name":[1],"type":["fct"],"align":["left"]},{"label":["W"],"name":[2],"type":["dbl"],"align":["right"]},{"label":["valor_p"],"name":[3],"type":["dbl"],"align":["right"]}],"data":[{"1":"Adelie","2":"0.9811608","3":"0.0423224"},{"1":"Chinstrap","2":"0.9844938","3":"0.5605082"},{"1":"Gentoo","2":"0.9860612","3":"0.2605247"}],"options":{"columns":{"min":{},"max":[10]},"rows":{"min":[10],"max":[10]},"pages":{}}}
+  </script>
+</div>
+</div>
+</div>
+<p><strong>Interpretación.</strong> La columna <code>W</code> es el <strong>estadístico de Shapiro-Wilk</strong>: mide cuánto se parecen los datos a una normal perfecta, en una escala de 0 a 1. Un <code>W</code> <strong>cercano a 1</strong> indica gran parecido con la normal; valores más bajos señalan que la distribución se aleja de ella. Ese estadístico se traduce en el <strong>valor p</strong>: si es ≥ 0,05, no hay evidencia para rechazar la normalidad (la especie es compatible con ella). Según la regla “al revés”, un <code>W</code> alto y un valor p grande son lo <em>deseable</em> para poder usar pruebas paramétricas.</p>
+<p>Ahora la de <strong>Kolmogorov-Smirnov</strong>, aplicada <strong>también a cada especie</strong>: evaluar la normalidad global de la variable no es informativo, porque lo que importa es la normalidad <strong>dentro de cada grupo</strong> que vamos a comparar. En R base se calcula con <code>ks.test()</code>, comparando cada grupo con una normal cuya media y desviación estimamos de ese mismo grupo. Con <code>dplyr</code> obtenemos de nuevo una tabla limpia:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="co"># ks.test dentro de cada especie, comparando con una normal</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="co"># de igual media y desviación que el grupo. Extraemos D y el valor p.</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>pinguinos <span class="sc">|&gt;</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(species) <span class="sc">|&gt;</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(</span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">D       =</span> <span class="fu">as.numeric</span>(<span class="fu">ks.test</span>(body_mass_g, <span class="st">"pnorm"</span>,</span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>                                 <span class="at">mean =</span> <span class="fu">mean</span>(body_mass_g),</span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>                                 <span class="at">sd   =</span> <span class="fu">sd</span>(body_mass_g))<span class="sc">$</span>statistic),  <span class="co"># estadístico D</span></span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>    <span class="at">valor_p =</span> <span class="fu">ks.test</span>(body_mass_g, <span class="st">"pnorm"</span>,</span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>                      <span class="at">mean =</span> <span class="fu">mean</span>(body_mass_g),</span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>                      <span class="at">sd   =</span> <span class="fu">sd</span>(body_mass_g))<span class="sc">$</span>p.value                 <span class="co"># valor p</span></span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a>  )</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div data-pagedtable="false">
+  <script data-pagedtable-source="" type="application/json">
+{"columns":[{"label":["species"],"name":[1],"type":["fct"],"align":["left"]},{"label":["D"],"name":[2],"type":["dbl"],"align":["right"]},{"label":["valor_p"],"name":[3],"type":["dbl"],"align":["right"]}],"data":[{"1":"Adelie","2":"0.07161962","3":"0.4422559"},{"1":"Chinstrap","2":"0.09265914","3":"0.6035116"},{"1":"Gentoo","2":"0.06912352","3":"0.6203555"}],"options":{"columns":{"min":{},"max":[10]},"rows":{"min":[10],"max":[10]},"pages":{}}}
+  </script>
+</div>
+</div>
+</div>
+<p><strong>Interpretación.</strong> La columna <code>D</code> es el estadístico de Kolmogorov-Smirnov: mide la <strong>máxima distancia</strong> entre la distribución acumulada de los datos y la de una normal; cuanto <strong>menor</strong> sea <code>D</code>, más se parecen. Como siempre, decidimos con el <strong>valor p</strong>: por especie, un valor p ≥ 0,05 indica que ese grupo es compatible con la normalidad. Al evaluarlo <strong>por especie</strong> —y no sobre el conjunto mezclado— la conclusión sí es útil para elegir la prueba de cada comparación.</p>
+<p><strong>¿Cuántos individuos hay por especie?</strong> Como la elección de la prueba depende del tamaño de cada grupo, conviene mirarlo:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>pinguinos <span class="sc">|&gt;</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">count</span>(species)   <span class="co"># número de individuos (n) de cada especie</span></span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div data-pagedtable="false">
+  <script data-pagedtable-source="" type="application/json">
+{"columns":[{"label":["species"],"name":[1],"type":["fct"],"align":["left"]},{"label":["n"],"name":[2],"type":["int"],"align":["right"]}],"data":[{"1":"Adelie","2":"146"},{"1":"Chinstrap","2":"68"},{"1":"Gentoo","2":"119"}],"options":{"columns":{"min":{},"max":[10]},"rows":{"min":[10],"max":[10]},"pages":{}}}
+  </script>
+</div>
+</div>
+</div>
+<p>En nuestro caso, <strong>las tres especies superan los 50 individuos</strong>, así que estamos en el terreno de las muestras grandes: tanto Shapiro-Wilk como Kolmogorov-Smirnov son aplicables, y K-S (con la corrección que veremos enseguida) resulta especialmente adecuada.</p>
+<p><strong>¿Y si un grupo tuviera menos de 50 y otro más de 50?</strong> La recomendación es <strong>no mezclar</strong> pruebas distintas entre los grupos que vas a comparar (Shapiro en uno y K-S en otro), porque sus resultados dejarían de ser comparables entre sí. Lo correcto es aplicar <strong>la misma prueba a todos los grupos</strong>. Como <strong>Shapiro-Wilk funciona bien tanto en muestras pequeñas como grandes</strong> (R la admite hasta <span class="math inline">\(n = 5000\)</span>), suele ser la elección uniforme más segura; K-S/Lilliefors se reserva para cuando <strong>todos</strong> los grupos son grandes.</p>
+</section>
+<section id="la-corrección-de-lilliefors" class="level3" data-number="7.4.2">
+<h3 data-number="7.4.2" class="anchored" data-anchor-id="la-corrección-de-lilliefors"><span class="header-section-number">7.4.2</span> La corrección de Lilliefors</h3>
+<p>Hay un detalle técnico importante en el K-S que acabamos de hacer: al comparar con la normal, <strong>estimamos la media y la desviación a partir de los propios datos</strong>. El <code>ks.test()</code> clásico supone que esos parámetros son <strong>conocidos de antemano</strong>; cuando en realidad los estimamos de la muestra, su valor p resulta <strong>demasiado conservador</strong> (tiende a no rechazar la normalidad aunque debiera hacerlo). La <strong>corrección de Lilliefors</strong> resuelve justamente ese problema: es la versión del K-S pensada para cuando la media y la desviación se estiman de los datos. (De paso, evita el aviso de valores repetidos, <em>ties</em>, que muestra el <code>ks.test()</code> base.)</p>
+<p><strong>¿Aplica a nuestro caso? Sí, plenamente.</strong> Como estimamos <code>mean</code> y <code>sd</code> de cada grupo, la prueba estrictamente correcta no es el <code>ks.test()</code> base, sino la de Lilliefors. La tenemos en <code>nortest::lillie.test()</code> y, además, es más cómoda: no hay que pasarle los parámetros, los estima ella misma. La aplicamos por especie:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(nortest)</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="co"># Lilliefors (K-S corregido) dentro de cada especie</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>pinguinos <span class="sc">|&gt;</span></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(species) <span class="sc">|&gt;</span></span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(</span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>    <span class="at">D       =</span> <span class="fu">as.numeric</span>(<span class="fu">lillie.test</span>(body_mass_g)<span class="sc">$</span>statistic),  <span class="co"># estadístico D</span></span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>    <span class="at">valor_p =</span> <span class="fu">lillie.test</span>(body_mass_g)<span class="sc">$</span>p.value                 <span class="co"># valor p corregido</span></span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>  )</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div data-pagedtable="false">
+  <script data-pagedtable-source="" type="application/json">
+{"columns":[{"label":["species"],"name":[1],"type":["fct"],"align":["left"]},{"label":["D"],"name":[2],"type":["dbl"],"align":["right"]},{"label":["valor_p"],"name":[3],"type":["dbl"],"align":["right"]}],"data":[{"1":"Adelie","2":"0.07161962","3":"0.06416173"},{"1":"Chinstrap","2":"0.09265914","3":"0.15734835"},{"1":"Gentoo","2":"0.06912352","3":"0.17616460"}],"options":{"columns":{"min":{},"max":[10]},"rows":{"min":[10],"max":[10]},"pages":{}}}
+  </script>
+</div>
+</div>
+</div>
+<p><strong>Interpretación.</strong> Se lee igual que antes: por especie, un valor p ≥ 0,05 indica compatibilidad con la normalidad. La diferencia clave es que este valor p está <strong>correctamente calibrado</strong> para el hecho de que estimamos los parámetros. Por eso, cuando usamos K-S sobre muestras grandes como las nuestras, el resultado de <strong>Lilliefors es en el que más debemos confiar</strong>, por encima del <code>ks.test()</code> base.</p>
+</section>
+<section id="conclusión-para-nuestro-caso-paramétrica-o-no-paramétrica" class="level3" data-number="7.4.3">
+<h3 data-number="7.4.3" class="anchored" data-anchor-id="conclusión-para-nuestro-caso-paramétrica-o-no-paramétrica"><span class="header-section-number">7.4.3</span> Conclusión para nuestro caso: ¿paramétrica o no paramétrica?</h3>
+<p>Aquí aparece un <strong>conflicto</strong> típico y muy instructivo. Para la especie <em>Adelie</em>, los resultados no coinciden:</p>
+<ul>
+<li><strong>Shapiro-Wilk</strong>: <span class="math inline">\(p \approx 0{,}04\)</span> → rechaza la normalidad (por muy poco).</li>
+<li><strong>Kolmogorov-Smirnov</strong> y su versión de <strong>Lilliefors</strong>: <span class="math inline">\(p \approx 0{,}06\)</span> → <strong>no</strong> rechaza la normalidad (también por muy poco).</li>
+</ul>
+<p>¿Cuál seguimos? La clave está en <strong>el tamaño de muestra</strong>, que ya calculamos: las tres especies tienen <strong>n &gt; 50</strong> (muestras grandes). Y aquí hay un fenómeno importante que conviene conocer:</p>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Importante</span>Con muestras grandes, Shapiro-Wilk se vuelve “demasiado exigente”
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Cuanto mayor es la muestra, <strong>más sensible</strong> es Shapiro-Wilk: detecta desviaciones <strong>mínimas y sin relevancia práctica</strong> respecto a la normal y las declara significativas. Por eso, con n &gt; 50 tiende a rechazar la normalidad con facilidad, aunque los datos sean “normales para todos los efectos prácticos”. Para ese tamaño, la prueba <strong>más apropiada es Kolmogorov-Smirnov / Lilliefors</strong>, que es justamente la que elegimos según el criterio del tamaño de muestra.</p>
+</div>
+</div>
+<p><strong>Nuestra decisión.</strong> Como todos los grupos son grandes, nos guiamos por <strong>Lilliefors</strong> (la prueba adecuada para este n), que indica <strong>normalidad en las tres especies</strong> (incluida Adelie, con <span class="math inline">\(p \approx 0{,}06 \ge 0{,}05\)</span>). Además, los valores están <strong>al filo de 0,05</strong> por ambos lados: no es un incumplimiento claro, sino un caso límite, y el <strong>gráfico Q-Q</strong> del Capítulo 5 tampoco mostraba una desviación grave. Por tanto:</p>
+<blockquote class="blockquote">
+<p><strong>Concluimos que se cumple la normalidad y seguiremos la vía de la estadística PARAMÉTRICA</strong> (prueba t / ANOVA y sus versiones de Welch) en las comparaciones de este capítulo.</p>
+</blockquote>
+<p>Como refuerzo, recuerda que con muestras grandes las pruebas paramétricas son <strong>bastante robustas</strong> a desviaciones leves de la normalidad, gracias al Teorema del Límite Central. Si, por el contrario, la mayoría de las pruebas hubieran rechazado la normalidad con claridad (valores p muy por debajo de 0,05 y un Q-Q claramente curvado), la decisión correcta habría sido pasar a la vía <strong>no paramétrica</strong> (Mann-Whitney, Kruskal-Wallis).</p>
+</section>
+<section id="la-homogeneidad-de-varianzas-levene" class="level3" data-number="7.4.4">
+<h3 data-number="7.4.4" class="anchored" data-anchor-id="la-homogeneidad-de-varianzas-levene"><span class="header-section-number">7.4.4</span> La homogeneidad de varianzas: Levene</h3>
+<p>Ahora la <strong>homogeneidad de varianzas</strong> con la prueba de Levene del paquete <code>car</code>:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(car)</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a><span class="co"># leveneTest compara la dispersión de la masa entre las especies.</span></span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a><span class="co"># H0: las varianzas son iguales (homocedasticidad).</span></span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a><span class="fu">leveneTest</span>(body_mass_g <span class="sc">~</span> species, <span class="at">data =</span> pinguinos)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div data-pagedtable="false">
+  <script data-pagedtable-source="" type="application/json">
+{"columns":[{"label":[""],"name":["_rn_"],"type":[""],"align":["left"]},{"label":["Df"],"name":[1],"type":["int"],"align":["right"]},{"label":["F value"],"name":[2],"type":["dbl"],"align":["right"]},{"label":["Pr(>F)"],"name":[3],"type":["dbl"],"align":["right"]}],"data":[{"1":"2","2":"5.134899","3":"0.006367054","_rn_":"group"},{"1":"330","2":"NA","3":"NA","_rn_":""}],"options":{"columns":{"min":{},"max":[10]},"rows":{"min":[10],"max":[10]},"pages":{}}}
+  </script>
+</div>
+</div>
+</div>
+<p><strong>Interpretación.</strong> El estadístico <strong><code>F value</code></strong> compara, a grandes rasgos, la variabilidad <em>entre</em> grupos frente a la variabilidad <em>dentro</em> de los grupos en cuanto a su dispersión: un <code>F</code> <strong>cercano a 1</strong> sugiere que los grupos tienen varianzas parecidas, mientras que un <code>F</code> <strong>grande</strong> indica que difieren. Ese <code>F</code> se resuelve en el valor p (<code>Pr(&gt;F)</code>): si es ≥ 0,05, no hay evidencia de varianzas distintas (se cumple la homocedasticidad y podemos usar ANOVA clásico); si fuera &lt; 0,05, optaríamos por la versión de Welch.</p>
+</section>
+</section>
+<section id="comparación-de-dos-grupos" class="level2" data-number="7.5">
+<h2 data-number="7.5" class="anchored" data-anchor-id="comparación-de-dos-grupos"><span class="header-section-number">7.5</span> Comparación de dos grupos</h2>
+<p>Queremos comparar la masa corporal <strong>entre sexos</strong>. Pero aquí hay un detalle crucial: aunque “sexo” define dos grupos (hembra y macho), nuestro conjunto <strong>mezcla tres especies</strong> de tamaños muy distintos. Si comparáramos los sexos usando <strong>todos</strong> los pingüinos, el efecto de la <strong>especie</strong> se mezclaría con el del <strong>sexo</strong> y podría distorsionar el resultado. Es exactamente la idea de <strong>variable de confusión</strong> del Capítulo 6: la especie influye en la masa y no está repartida por igual entre los grupos.</p>
+<p>Para una comparación de dos grupos <strong>limpia</strong>, aislamos una sola especie y comparamos los sexos dentro de ella. Trabajemos con los pingüinos <em>Adelie</em>:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Nos quedamos con una sola especie para que la especie no confunda el resultado</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>adelie <span class="ot">&lt;-</span> pinguinos <span class="sc">|&gt;</span></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(species <span class="sc">==</span> <span class="st">"Adelie"</span>)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>Ahora seguimos el flujo del diagrama: primero los <strong>supuestos</strong>, después la <strong>prueba</strong>.</p>
+<p><strong>Normalidad</strong> de la masa dentro de cada sexo (solo Adelie):</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>adelie <span class="sc">|&gt;</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(sex) <span class="sc">|&gt;</span></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(</span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">W       =</span> <span class="fu">as.numeric</span>(<span class="fu">shapiro.test</span>(body_mass_g)<span class="sc">$</span>statistic),</span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">valor_p =</span> <span class="fu">shapiro.test</span>(body_mass_g)<span class="sc">$</span>p.value</span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>  )</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div data-pagedtable="false">
+  <script data-pagedtable-source="" type="application/json">
+{"columns":[{"label":["sex"],"name":[1],"type":["fct"],"align":["left"]},{"label":["W"],"name":[2],"type":["dbl"],"align":["right"]},{"label":["valor_p"],"name":[3],"type":["dbl"],"align":["right"]}],"data":[{"1":"female","2":"0.9768438","3":"0.1985303"},{"1":"male","2":"0.9826934","3":"0.4159824"}],"options":{"columns":{"min":{},"max":[10]},"rows":{"min":[10],"max":[10]},"pages":{}}}
+  </script>
+</div>
+</div>
+</div>
+<p><strong>Homogeneidad de varianzas</strong> entre sexos (solo Adelie):</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="fu">leveneTest</span>(body_mass_g <span class="sc">~</span> sex, <span class="at">data =</span> adelie)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div data-pagedtable="false">
+  <script data-pagedtable-source="" type="application/json">
+{"columns":[{"label":[""],"name":["_rn_"],"type":[""],"align":["left"]},{"label":["Df"],"name":[1],"type":["int"],"align":["right"]},{"label":["F value"],"name":[2],"type":["dbl"],"align":["right"]},{"label":["Pr(>F)"],"name":[3],"type":["dbl"],"align":["right"]}],"data":[{"1":"1","2":"3.866431","3":"0.05118409","_rn_":"group"},{"1":"144","2":"NA","3":"NA","_rn_":""}],"options":{"columns":{"min":{},"max":[10]},"rows":{"min":[10],"max":[10]},"pages":{}}}
+  </script>
+</div>
+</div>
+</div>
+<p>Si ambos supuestos se cumplen (valores p ≥ 0,05), el diagrama nos conduce a la prueba t.</p>
+<section id="caso-paramétrico-t-test" class="level3" data-number="7.5.1">
+<h3 data-number="7.5.1" class="anchored" data-anchor-id="caso-paramétrico-t-test"><span class="header-section-number">7.5.1</span> Caso paramétrico: t-test</h3>
+<p>Si se cumplen los supuestos, usamos la <strong>prueba t</strong>. Su hipótesis nula es que las dos medias son iguales. En R, <code>t.test()</code> aplica por defecto la <strong>corrección de Welch</strong> (válida tengan o no las varianzas iguales), lo que la hace una opción segura:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="co"># t.test(variable ~ grupo) sobre los Adelie.</span></span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a><span class="co"># var.equal = FALSE (por defecto) usa la corrección de Welch.</span></span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a><span class="fu">t.test</span>(body_mass_g <span class="sc">~</span> sex, <span class="at">data =</span> adelie)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+    Welch Two Sample t-test
+
+data:  body_mass_g by sex
+t = -13.126, df = 135.69, p-value &lt; 2.2e-16
+alternative hypothesis: true difference in means between group female and group male is not equal to 0
+95 percent confidence interval:
+ -776.3012 -573.0139
+sample estimates:
+mean in group female   mean in group male 
+            3368.836             4043.493 </code></pre>
+</div>
+</div>
+<p><strong>Cómo se interpreta.</strong> Buscamos el <strong>valor p</strong>: si es &lt; 0,05, rechazamos <span class="math inline">\(H_0\)</span> y concluimos que la masa media <strong>difiere entre machos y hembras Adelie</strong>. El intervalo de confianza de la diferencia (que vimos en el Capítulo 6) complementa esa conclusión. Al haber fijado la especie, esta diferencia ya no está contaminada por el tamaño de las otras especies.</p>
+</section>
+<section id="caso-no-paramétrico-mann-whitney" class="level3" data-number="7.5.2">
+<h3 data-number="7.5.2" class="anchored" data-anchor-id="caso-no-paramétrico-mann-whitney"><span class="header-section-number">7.5.2</span> Caso no paramétrico: Mann-Whitney</h3>
+<p>Si la normalidad <strong>no</strong> se cumpliera, usaríamos la prueba <strong>U de Mann-Whitney</strong> (equivalente no paramétrico), que compara las distribuciones por rangos. En R es <code>wilcox.test()</code>:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Alternativa no paramétrica para dos grupos (sobre los Adelie)</span></span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a><span class="fu">wilcox.test</span>(body_mass_g <span class="sc">~</span> sex, <span class="at">data =</span> adelie)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+    Wilcoxon rank sum test with continuity correction
+
+data:  body_mass_g by sex
+W = 310.5, p-value &lt; 2.2e-16
+alternative hypothesis: true location shift is not equal to 0</code></pre>
+</div>
+</div>
+<p><strong>Interpretación.</strong> Se lee igual: un valor p &lt; 0,05 indica diferencia entre los dos grupos. La elegiríamos en lugar de la t cuando los datos se alejan de la normalidad.</p>
+</section>
+</section>
+<section id="comparación-de-tres-o-más-grupos" class="level2" data-number="7.6">
+<h2 data-number="7.6" class="anchored" data-anchor-id="comparación-de-tres-o-más-grupos"><span class="header-section-number">7.6</span> Comparación de tres o más grupos</h2>
+<p>Ahora comparemos la masa entre las <strong>tres especies</strong>. Con 3 grupos no podemos usar la t: necesitamos la familia del <strong>ANOVA</strong>. Pero —y esto es lo más importante— <strong>no hay un único ANOVA</strong>: cuál usar depende de los supuestos. Por eso, lo correcto es <strong>verificar primero la normalidad y la homocedasticidad</strong> y, solo después, elegir la prueba.</p>
+<section id="paso-1-verificar-los-supuestos-siempre-primero" class="level3" data-number="7.6.1">
+<h3 data-number="7.6.1" class="anchored" data-anchor-id="paso-1-verificar-los-supuestos-siempre-primero"><span class="header-section-number">7.6.1</span> Paso 1: verificar los supuestos (siempre primero)</h3>
+<p><strong>Normalidad</strong> de la masa dentro de cada especie:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb14"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a>pinguinos <span class="sc">|&gt;</span></span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(species) <span class="sc">|&gt;</span></span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(</span>
+<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">W       =</span> <span class="fu">as.numeric</span>(<span class="fu">shapiro.test</span>(body_mass_g)<span class="sc">$</span>statistic),</span>
+<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">valor_p =</span> <span class="fu">shapiro.test</span>(body_mass_g)<span class="sc">$</span>p.value</span>
+<span id="cb14-6"><a href="#cb14-6" aria-hidden="true" tabindex="-1"></a>  )</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div data-pagedtable="false">
+  <script data-pagedtable-source="" type="application/json">
+{"columns":[{"label":["species"],"name":[1],"type":["fct"],"align":["left"]},{"label":["W"],"name":[2],"type":["dbl"],"align":["right"]},{"label":["valor_p"],"name":[3],"type":["dbl"],"align":["right"]}],"data":[{"1":"Adelie","2":"0.9811608","3":"0.0423224"},{"1":"Chinstrap","2":"0.9844938","3":"0.5605082"},{"1":"Gentoo","2":"0.9860612","3":"0.2605247"}],"options":{"columns":{"min":{},"max":[10]},"rows":{"min":[10],"max":[10]},"pages":{}}}
+  </script>
+</div>
+</div>
+</div>
+<p>Los valores p son ≥ 0,05 en cada especie: la <strong>normalidad se cumple</strong>, así que seguimos por la rama <strong>paramétrica</strong> del diagrama.</p>
+<p><strong>Homogeneidad de varianzas</strong> con la prueba de Levene:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="fu">leveneTest</span>(body_mass_g <span class="sc">~</span> species, <span class="at">data =</span> pinguinos)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div data-pagedtable="false">
+  <script data-pagedtable-source="" type="application/json">
+{"columns":[{"label":[""],"name":["_rn_"],"type":[""],"align":["left"]},{"label":["Df"],"name":[1],"type":["int"],"align":["right"]},{"label":["F value"],"name":[2],"type":["dbl"],"align":["right"]},{"label":["Pr(>F)"],"name":[3],"type":["dbl"],"align":["right"]}],"data":[{"1":"2","2":"5.134899","3":"0.006367054","_rn_":"group"},{"1":"330","2":"NA","3":"NA","_rn_":""}],"options":{"columns":{"min":{},"max":[10]},"rows":{"min":[10],"max":[10]},"pages":{}}}
+  </script>
+</div>
+</div>
+</div>
+<p>Aquí el valor p es ≈ <strong>0,006</strong>, <strong>menor que 0,05</strong>: las varianzas <strong>NO son iguales</strong> (hay heterocedasticidad).</p>
+<p>Combinando ambos resultados —datos <strong>normales</strong> pero varianzas <strong>distintas</strong>—, el diagrama de decisión NO nos lleva al ANOVA clásico con Tukey, sino a su versión robusta: el <strong>ANOVA de Welch</strong> con el post-hoc de <strong>Games-Howell</strong>.</p>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Importante</span>Por qué hay que comprobar los supuestos ANTES
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Es tentador ir directo al ANOVA clásico + Tukey, que es lo más conocido. Pero ese método <strong>asume varianzas iguales</strong>, y aquí Levene nos dice que no lo son. Si lo ignoráramos y aplicáramos igualmente el ANOVA clásico, estaríamos usando una prueba con un supuesto <strong>violado</strong>: los valores p y los intervalos podrían quedar distorsionados y llevarnos a <strong>conclusiones equivocadas</strong> (por ejemplo, declarar diferencias que no son fiables). Verificar primero y elegir después es la forma correcta de proceder.</p>
+</div>
+</div>
+</section>
+<section id="paso-2-nuestro-caso-anova-de-welch-games-howell" class="level3" data-number="7.6.2">
+<h3 data-number="7.6.2" class="anchored" data-anchor-id="paso-2-nuestro-caso-anova-de-welch-games-howell"><span class="header-section-number">7.6.2</span> Paso 2 (nuestro caso): ANOVA de Welch + Games-Howell</h3>
+<p>Como los datos son normales pero <strong>heterocedásticos</strong>, usamos el <strong>ANOVA de Welch</strong>, que no asume varianzas iguales. En R base se obtiene con <code>oneway.test()</code>:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb16"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="co"># ANOVA de Welch: var.equal = FALSE NO asume varianzas iguales</span></span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a><span class="fu">oneway.test</span>(body_mass_g <span class="sc">~</span> species, <span class="at">data =</span> pinguinos, <span class="at">var.equal =</span> <span class="cn">FALSE</span>)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+    One-way analysis of means (not assuming equal variances)
+
+data:  body_mass_g and species
+F = 316.5, num df = 2.00, denom df = 187.68, p-value &lt; 2.2e-16</code></pre>
+</div>
+</div>
+<p><strong>Cómo se interpreta.</strong> El valor p indica si <strong>al menos una</strong> especie difiere en masa. Si es &lt; 0,05, hay diferencias, pero —como todo ANOVA— no dice <strong>cuáles</strong>. Para eso usamos el post-hoc de <strong>Games-Howell</strong> (la versión que no exige varianzas iguales), del paquete <code>rstatix</code>:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb18"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(rstatix)</span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a><span class="co"># Comparaciones por pares de Games-Howell</span></span>
+<span id="cb18-4"><a href="#cb18-4" aria-hidden="true" tabindex="-1"></a><span class="fu">games_howell_test</span>(pinguinos, body_mass_g <span class="sc">~</span> species)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div data-pagedtable="false">
+  <script data-pagedtable-source="" type="application/json">
+{"columns":[{"label":[""],"name":["_rn_"],"type":[""],"align":["left"]},{"label":[".y."],"name":[1],"type":["chr"],"align":["left"]},{"label":["group1"],"name":[2],"type":["chr"],"align":["left"]},{"label":["group2"],"name":[3],"type":["chr"],"align":["left"]},{"label":["estimate"],"name":[4],"type":["dbl"],"align":["right"]},{"label":["conf.low"],"name":[5],"type":["dbl"],"align":["right"]},{"label":["conf.high"],"name":[6],"type":["dbl"],"align":["right"]},{"label":["p.adj"],"name":[7],"type":["dbl"],"align":["right"]},{"label":["p.adj.signif"],"name":[8],"type":["chr"],"align":["left"]}],"data":[{"1":"body_mass_g","2":"Adelie","3":"Chinstrap","4":"26.92385","5":"-115.3255","6":"169.1732","7":"0.895","8":"ns","_rn_":"1"},{"1":"body_mass_g","2":"Adelie","3":"Gentoo","4":"1386.27259","5":"1245.6885","6":"1526.8567","7":"0.000","8":"****","_rn_":"2"},{"1":"body_mass_g","2":"Chinstrap","3":"Gentoo","4":"1359.34874","5":"1204.5614","6":"1514.1361","7":"0.000","8":"****","_rn_":"3"}],"options":{"columns":{"min":{},"max":[10]},"rows":{"min":[10],"max":[10]},"pages":{}}}
+  </script>
+</div>
+</div>
+</div>
+<p><strong>Cómo se interpreta.</strong> Cada fila compara dos especies; la columna del valor p ajustado (<code>p.adj</code>) indica si ese par difiere: &lt; 0,05 significa diferencia significativa entre esas dos especies.</p>
+</section>
+<section id="el-caso-clásico-anova-tukey-cuando-las-varianzas-sí-son-iguales" class="level3" data-number="7.6.3">
+<h3 data-number="7.6.3" class="anchored" data-anchor-id="el-caso-clásico-anova-tukey-cuando-las-varianzas-sí-son-iguales"><span class="header-section-number">7.6.3</span> El caso clásico: ANOVA + Tukey (cuando las varianzas SÍ son iguales)</h3>
+<p>Para completar, así sería el camino <strong>si Levene no hubiera sido significativo</strong> (varianzas iguales). El <strong>ANOVA clásico</strong> se ajusta con <code>aov()</code> y su post-hoc es <strong>Tukey</strong>:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb19"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="co"># ANOVA clásico (asume varianzas iguales) — método de referencia</span></span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a>modelo <span class="ot">&lt;-</span> <span class="fu">aov</span>(body_mass_g <span class="sc">~</span> species, <span class="at">data =</span> pinguinos)</span>
+<span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(modelo)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>             Df    Sum Sq  Mean Sq F value Pr(&gt;F)    
+species       2 145190219 72595110   341.9 &lt;2e-16 ***
+Residuals   330  70069447   212332                   
+---
+Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb21"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Post-hoc de Tukey</span></span>
+<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a><span class="fu">TukeyHSD</span>(modelo)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>  Tukey multiple comparisons of means
+    95% family-wise confidence level
+
+Fit: aov(formula = body_mass_g ~ species, data = pinguinos)
+
+$species
+                       diff       lwr       upr    p adj
+Chinstrap-Adelie   26.92385 -132.3528  186.2005 0.916431
+Gentoo-Adelie    1386.27259 1252.2897 1520.2554 0.000000
+Gentoo-Chinstrap 1359.34874 1194.4304 1524.2671 0.000000</code></pre>
+</div>
+</div>
+<p>Mostramos este método porque es el más habitual y el que usarías cuando se cumplen <strong>ambos</strong> supuestos. En nuestros datos, sin embargo, la conclusión válida es la de <strong>Welch + Games-Howell</strong> del paso anterior, porque las varianzas no son iguales.</p>
+</section>
+<section id="caso-no-paramétrico-kruskal-wallis-dunn" class="level3" data-number="7.6.4">
+<h3 data-number="7.6.4" class="anchored" data-anchor-id="caso-no-paramétrico-kruskal-wallis-dunn"><span class="header-section-number">7.6.4</span> Caso no paramétrico: Kruskal-Wallis + Dunn</h3>
+<p>Y si la <strong>normalidad</strong> no se cumpliera (sin importar las varianzas), iríamos a la rama no paramétrica: la prueba de <strong>Kruskal-Wallis</strong>, con post-hoc de <strong>Dunn</strong>:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb23"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Alternativa no paramétrica para 3+ grupos</span></span>
+<span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a><span class="fu">kruskal.test</span>(body_mass_g <span class="sc">~</span> species, <span class="at">data =</span> pinguinos)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+    Kruskal-Wallis rank sum test
+
+data:  body_mass_g by species
+Kruskal-Wallis chi-squared = 212.09, df = 2, p-value &lt; 2.2e-16</code></pre>
+</div>
+</div>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb25"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(FSA)</span>
+<span id="cb25-2"><a href="#cb25-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb25-3"><a href="#cb25-3" aria-hidden="true" tabindex="-1"></a><span class="co"># Post-hoc de Dunn, con ajuste de Bonferroni</span></span>
+<span id="cb25-4"><a href="#cb25-4" aria-hidden="true" tabindex="-1"></a><span class="fu">dunnTest</span>(body_mass_g <span class="sc">~</span> species, <span class="at">data =</span> pinguinos, <span class="at">method =</span> <span class="st">"bonferroni"</span>)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>          Comparison           Z      P.unadj        P.adj
+1 Adelie - Chinstrap  -0.3374941 7.357444e-01 1.000000e+00
+2    Adelie - Gentoo -13.6080232 3.588186e-42 1.076456e-41
+3 Chinstrap - Gentoo -10.7294701 7.401942e-27 2.220583e-26</code></pre>
+</div>
+</div>
+<p><strong>Interpretación.</strong> Igual que con Tukey o Games-Howell, revisamos cada par: un valor p ajustado &lt; 0,05 señala que esas dos especies difieren.</p>
+</section>
+</section>
+<section id="variables-cualitativas-chi-cuadrado-y-fisher" class="level2" data-number="7.7">
+<h2 data-number="7.7" class="anchored" data-anchor-id="variables-cualitativas-chi-cuadrado-y-fisher"><span class="header-section-number">7.7</span> Variables cualitativas: Chi-cuadrado y Fisher</h2>
+<p>Las pruebas anteriores comparan una variable <strong>numérica</strong> entre grupos. Cuando queremos analizar la relación entre <strong>dos variables categóricas</strong>, usamos otras pruebas. La pregunta típica es: ¿están <strong>asociadas</strong> la especie y la isla?</p>
+<p>La base de este análisis es la <strong>tabla de contingencia</strong>, que cruza las frecuencias de ambas variables. Sobre ella se aplican dos pruebas, ambas con la misma pregunta de fondo (¿hay asociación?):</p>
+<ul>
+<li>La <strong>prueba de Chi-cuadrado (<span class="math inline">\(\chi^2\)</span>)</strong> contrasta si las dos variables son <strong>independientes</strong> (<span class="math inline">\(H_0\)</span>) o están <strong>asociadas</strong> (<span class="math inline">\(H_1\)</span>). Funciona comparando las frecuencias <strong>observadas</strong> con las que <strong>esperaríamos</strong> si no existiera ninguna relación: cuanto más se alejen, mayor evidencia de asociación. Requiere que las frecuencias <strong>esperadas</strong> no sean muy pequeñas (como regla, ≥ 5 en cada celda).</li>
+<li>La <strong>prueba exacta de Fisher</strong> responde la misma pregunta, pero es válida precisamente cuando la tabla tiene <strong>frecuencias esperadas pequeñas</strong> (celdas con pocos casos), situación en la que el Chi-cuadrado pierde fiabilidad.</li>
+</ul>
+<p>En ambas, un <strong>valor p &lt; 0,05</strong> indica que las dos variables <strong>están asociadas</strong>.</p>
+<section id="frecuencias-observadas-y-esperadas" class="level3" data-number="7.7.1">
+<h3 data-number="7.7.1" class="anchored" data-anchor-id="frecuencias-observadas-y-esperadas"><span class="header-section-number">7.7.1</span> Frecuencias observadas y esperadas</h3>
+<p>La idea central del Chi-cuadrado es <strong>comparar dos tablas</strong>. Las <strong>frecuencias observadas</strong> (<span class="math inline">\(O\)</span>) son las que realmente aparecen en los datos. Las <strong>frecuencias esperadas</strong> (<span class="math inline">\(E\)</span>) son las que habría en cada celda <strong>si las dos variables fueran independientes</strong>, y se calculan así:</p>
+<p><span class="math display">\[ E_{ij} = \frac{(\text{total de la fila } i) \times (\text{total de la columna } j)}{\text{total general}} \]</span></p>
+<p>El estadístico Chi-cuadrado resume cuánto se alejan ambas:</p>
+<p><span class="math display">\[ \chi^2 = \sum \frac{(O - E)^2}{E} \]</span></p>
+<p>Cuanto mayor sea la diferencia entre lo observado y lo esperado, mayor es <span class="math inline">\(\chi^2\)</span> y más evidencia de asociación. Veámoslas en R. Primero las <strong>observadas</strong> (lo que hay en los datos):</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb27"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Frecuencias observadas: el conteo real cruzando especie e isla</span></span>
+<span id="cb27-2"><a href="#cb27-2" aria-hidden="true" tabindex="-1"></a>tabla_obs <span class="ot">&lt;-</span> <span class="fu">table</span>(pinguinos<span class="sc">$</span>species, pinguinos<span class="sc">$</span>island)</span>
+<span id="cb27-3"><a href="#cb27-3" aria-hidden="true" tabindex="-1"></a>tabla_obs</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>           
+            Biscoe Dream Torgersen
+  Adelie        44    55        47
+  Chinstrap      0    68         0
+  Gentoo       119     0         0</code></pre>
+</div>
+</div>
+<p>Y ahora las <strong>esperadas</strong> bajo independencia, que <code>chisq.test()</code> calcula con la fórmula anterior:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb29"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Frecuencias esperadas si especie e isla fueran independientes</span></span>
+<span id="cb29-2"><a href="#cb29-2" aria-hidden="true" tabindex="-1"></a><span class="fu">chisq.test</span>(tabla_obs)<span class="sc">$</span>expected</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>           
+              Biscoe    Dream Torgersen
+  Adelie    71.46547 53.92793 20.606607
+  Chinstrap 33.28529 25.11712  9.597598
+  Gentoo    58.24925 43.95495 16.795796</code></pre>
+</div>
+</div>
+<p><strong>Compara ambas tablas.</strong> Donde lo observado y lo esperado se parecen, no hay asociación; donde difieren mucho (especies que aparecen en una isla mucho más —o mucho menos— de lo esperado), hay señal de asociación. Esa diferencia es la que la prueba condensa en un único valor p.</p>
+</section>
+<section id="la-prueba-con-gtsummary" class="level3" data-number="7.7.2">
+<h3 data-number="7.7.2" class="anchored" data-anchor-id="la-prueba-con-gtsummary"><span class="header-section-number">7.7.2</span> La prueba con gtsummary</h3>
+<p>Ahora, en lugar de calcular el estadístico a mano, dejamos que <code>gtsummary</code> construya la tabla de contingencia y le añada el valor p en un solo paso: <code>tbl_cross()</code> arma la tabla (con sus totales) y <code>add_p()</code> ejecuta la prueba.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb31"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb31-1"><a href="#cb31-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(gtsummary)</span>
+<span id="cb31-2"><a href="#cb31-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb31-3"><a href="#cb31-3" aria-hidden="true" tabindex="-1"></a>pinguinos <span class="sc">|&gt;</span></span>
+<span id="cb31-4"><a href="#cb31-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">tbl_cross</span>(</span>
+<span id="cb31-5"><a href="#cb31-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">row =</span> species,    <span class="co"># filas: especie</span></span>
+<span id="cb31-6"><a href="#cb31-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">col =</span> island,     <span class="co"># columnas: isla</span></span>
+<span id="cb31-7"><a href="#cb31-7" aria-hidden="true" tabindex="-1"></a>    <span class="at">percent =</span> <span class="st">"row"</span>   <span class="co"># mostrar porcentajes por fila</span></span>
+<span id="cb31-8"><a href="#cb31-8" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb31-9"><a href="#cb31-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">add_p</span>(<span class="at">test =</span> <span class="st">"chisq.test"</span>)   <span class="co"># añade el valor p de la prueba de Chi-cuadrado</span></span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div id="hdcpgwnfnp" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
+<style>#hdcpgwnfnp table {
+  font-family: system-ui, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+#hdcpgwnfnp thead, #hdcpgwnfnp tbody, #hdcpgwnfnp tfoot, #hdcpgwnfnp tr, #hdcpgwnfnp td, #hdcpgwnfnp th {
+  border-style: none;
+}
+
+#hdcpgwnfnp p {
+  margin: 0;
+  padding: 0;
+}
+
+#hdcpgwnfnp .gt_table {
+  display: table;
+  border-collapse: collapse;
+  line-height: normal;
+  margin-left: auto;
+  margin-right: auto;
+  color: #333333;
+  font-size: 16px;
+  font-weight: normal;
+  font-style: normal;
+  background-color: #FFFFFF;
+  width: auto;
+  border-top-style: solid;
+  border-top-width: 2px;
+  border-top-color: #A8A8A8;
+  border-right-style: none;
+  border-right-width: 2px;
+  border-right-color: #D3D3D3;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #A8A8A8;
+  border-left-style: none;
+  border-left-width: 2px;
+  border-left-color: #D3D3D3;
+}
+
+#hdcpgwnfnp .gt_caption {
+  padding-top: 4px;
+  padding-bottom: 4px;
+}
+
+#hdcpgwnfnp .gt_title {
+  color: #333333;
+  font-size: 125%;
+  font-weight: initial;
+  padding-top: 4px;
+  padding-bottom: 4px;
+  padding-left: 5px;
+  padding-right: 5px;
+  border-bottom-color: #FFFFFF;
+  border-bottom-width: 0;
+}
+
+#hdcpgwnfnp .gt_subtitle {
+  color: #333333;
+  font-size: 85%;
+  font-weight: initial;
+  padding-top: 3px;
+  padding-bottom: 5px;
+  padding-left: 5px;
+  padding-right: 5px;
+  border-top-color: #FFFFFF;
+  border-top-width: 0;
+}
+
+#hdcpgwnfnp .gt_heading {
+  background-color: #FFFFFF;
+  text-align: center;
+  border-bottom-color: #FFFFFF;
+  border-left-style: none;
+  border-left-width: 1px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 1px;
+  border-right-color: #D3D3D3;
+}
+
+#hdcpgwnfnp .gt_bottom_border {
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+}
+
+#hdcpgwnfnp .gt_col_headings {
+  border-top-style: solid;
+  border-top-width: 2px;
+  border-top-color: #D3D3D3;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  border-left-style: none;
+  border-left-width: 1px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 1px;
+  border-right-color: #D3D3D3;
+}
+
+#hdcpgwnfnp .gt_col_heading {
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: normal;
+  text-transform: inherit;
+  border-left-style: none;
+  border-left-width: 1px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 1px;
+  border-right-color: #D3D3D3;
+  vertical-align: bottom;
+  padding-top: 5px;
+  padding-bottom: 6px;
+  padding-left: 5px;
+  padding-right: 5px;
+  overflow-x: hidden;
+}
+
+#hdcpgwnfnp .gt_column_spanner_outer {
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: normal;
+  text-transform: inherit;
+  padding-top: 0;
+  padding-bottom: 0;
+  padding-left: 4px;
+  padding-right: 4px;
+}
+
+#hdcpgwnfnp .gt_column_spanner_outer:first-child {
+  padding-left: 0;
+}
+
+#hdcpgwnfnp .gt_column_spanner_outer:last-child {
+  padding-right: 0;
+}
+
+#hdcpgwnfnp .gt_column_spanner {
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  vertical-align: bottom;
+  padding-top: 5px;
+  padding-bottom: 5px;
+  overflow-x: hidden;
+  display: inline-block;
+  width: 100%;
+}
+
+#hdcpgwnfnp .gt_spanner_row {
+  border-bottom-style: hidden;
+}
+
+#hdcpgwnfnp .gt_group_heading {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: initial;
+  text-transform: inherit;
+  border-top-style: solid;
+  border-top-width: 2px;
+  border-top-color: #D3D3D3;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  border-left-style: none;
+  border-left-width: 1px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 1px;
+  border-right-color: #D3D3D3;
+  vertical-align: middle;
+  text-align: left;
+}
+
+#hdcpgwnfnp .gt_empty_group_heading {
+  padding: 0.5px;
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: initial;
+  border-top-style: solid;
+  border-top-width: 2px;
+  border-top-color: #D3D3D3;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  vertical-align: middle;
+}
+
+#hdcpgwnfnp .gt_from_md > :first-child {
+  margin-top: 0;
+}
+
+#hdcpgwnfnp .gt_from_md > :last-child {
+  margin-bottom: 0;
+}
+
+#hdcpgwnfnp .gt_row {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+  margin: 10px;
+  border-top-style: solid;
+  border-top-width: 1px;
+  border-top-color: #D3D3D3;
+  border-left-style: none;
+  border-left-width: 1px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 1px;
+  border-right-color: #D3D3D3;
+  vertical-align: middle;
+  overflow-x: hidden;
+}
+
+#hdcpgwnfnp .gt_stub {
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: initial;
+  text-transform: inherit;
+  border-right-style: solid;
+  border-right-width: 2px;
+  border-right-color: #D3D3D3;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+#hdcpgwnfnp .gt_stub_row_group {
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: initial;
+  text-transform: inherit;
+  border-right-style: solid;
+  border-right-width: 2px;
+  border-right-color: #D3D3D3;
+  padding-left: 5px;
+  padding-right: 5px;
+  vertical-align: top;
+}
+
+#hdcpgwnfnp .gt_row_group_first td {
+  border-top-width: 2px;
+}
+
+#hdcpgwnfnp .gt_row_group_first th {
+  border-top-width: 2px;
+}
+
+#hdcpgwnfnp .gt_summary_row {
+  color: #333333;
+  background-color: #FFFFFF;
+  text-transform: inherit;
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+#hdcpgwnfnp .gt_first_summary_row {
+  border-top-style: solid;
+  border-top-color: #D3D3D3;
+}
+
+#hdcpgwnfnp .gt_first_summary_row.thick {
+  border-top-width: 2px;
+}
+
+#hdcpgwnfnp .gt_last_summary_row {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+}
+
+#hdcpgwnfnp .gt_grand_summary_row {
+  color: #333333;
+  background-color: #FFFFFF;
+  text-transform: inherit;
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+#hdcpgwnfnp .gt_first_grand_summary_row {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+  border-top-style: double;
+  border-top-width: 6px;
+  border-top-color: #D3D3D3;
+}
+
+#hdcpgwnfnp .gt_last_grand_summary_row_top {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+  border-bottom-style: double;
+  border-bottom-width: 6px;
+  border-bottom-color: #D3D3D3;
+}
+
+#hdcpgwnfnp .gt_striped {
+  background-color: rgba(128, 128, 128, 0.05);
+}
+
+#hdcpgwnfnp .gt_table_body {
+  border-top-style: solid;
+  border-top-width: 2px;
+  border-top-color: #D3D3D3;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+}
+
+#hdcpgwnfnp .gt_footnotes {
+  color: #333333;
+  background-color: #FFFFFF;
+  border-bottom-style: none;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  border-left-style: none;
+  border-left-width: 2px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 2px;
+  border-right-color: #D3D3D3;
+}
+
+#hdcpgwnfnp .gt_footnote {
+  margin: 0px;
+  font-size: 90%;
+  padding-top: 4px;
+  padding-bottom: 4px;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+#hdcpgwnfnp .gt_sourcenotes {
+  color: #333333;
+  background-color: #FFFFFF;
+  border-bottom-style: none;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  border-left-style: none;
+  border-left-width: 2px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 2px;
+  border-right-color: #D3D3D3;
+}
+
+#hdcpgwnfnp .gt_sourcenote {
+  font-size: 90%;
+  padding-top: 4px;
+  padding-bottom: 4px;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+#hdcpgwnfnp .gt_left {
+  text-align: left;
+}
+
+#hdcpgwnfnp .gt_center {
+  text-align: center;
+}
+
+#hdcpgwnfnp .gt_right {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+#hdcpgwnfnp .gt_font_normal {
+  font-weight: normal;
+}
+
+#hdcpgwnfnp .gt_font_bold {
+  font-weight: bold;
+}
+
+#hdcpgwnfnp .gt_font_italic {
+  font-style: italic;
+}
+
+#hdcpgwnfnp .gt_super {
+  font-size: 65%;
+}
+
+#hdcpgwnfnp .gt_footnote_marks {
+  font-size: 75%;
+  vertical-align: 0.4em;
+  position: initial;
+}
+
+#hdcpgwnfnp .gt_asterisk {
+  font-size: 100%;
+  vertical-align: 0;
+}
+
+#hdcpgwnfnp .gt_indent_1 {
+  text-indent: 5px;
+}
+
+#hdcpgwnfnp .gt_indent_2 {
+  text-indent: 10px;
+}
+
+#hdcpgwnfnp .gt_indent_3 {
+  text-indent: 15px;
+}
+
+#hdcpgwnfnp .gt_indent_4 {
+  text-indent: 20px;
+}
+
+#hdcpgwnfnp .gt_indent_5 {
+  text-indent: 25px;
+}
+
+#hdcpgwnfnp .katex-display {
+  display: inline-flex !important;
+  margin-bottom: 0.75em !important;
+}
+
+#hdcpgwnfnp div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
+  height: 0px !important;
+}
+</style>
+
+<table class="gt_table caption-top table table-sm table-striped small" data-quarto-bootstrap="false">
+<colgroup>
+<col style="width: 16%">
+<col style="width: 16%">
+<col style="width: 16%">
+<col style="width: 16%">
+<col style="width: 16%">
+<col style="width: 16%">
+</colgroup>
+<thead>
+<tr class="gt_col_headings gt_spanner_row header">
+<th rowspan="2" id="label" class="gt_col_heading gt_columns_bottom_border gt_left" data-quarto-table-cell-role="th" scope="col"></th>
+<th colspan="3" id="level 1; stat_1" class="gt_center gt_columns_top_border gt_column_spanner_outer" data-quarto-table-cell-role="th" scope="colgroup"><div class="gt_column_spanner">
+island
+</div></th>
+<th rowspan="2" id="stat_0" class="gt_col_heading gt_columns_bottom_border gt_center" data-quarto-table-cell-role="th" scope="col">Total</th>
+<th rowspan="2" id="p.value" class="gt_col_heading gt_columns_bottom_border gt_center" data-quarto-table-cell-role="th" scope="col">p-value<span class="gt_footnote_marks" style="white-space:nowrap;font-style:italic;font-weight:normal;line-height:0;"><sup>1</sup></span></th>
+</tr>
+<tr class="gt_col_headings even">
+<th id="stat_1" class="gt_col_heading gt_columns_bottom_border gt_center" data-quarto-table-cell-role="th" scope="col">Biscoe</th>
+<th id="stat_2" class="gt_col_heading gt_columns_bottom_border gt_center" data-quarto-table-cell-role="th" scope="col">Dream</th>
+<th id="stat_3" class="gt_col_heading gt_columns_bottom_border gt_center" data-quarto-table-cell-role="th" scope="col">Torgersen</th>
+</tr>
+</thead>
+<tbody class="gt_table_body">
+<tr class="odd">
+<td class="gt_row gt_left" headers="label">species</td>
+<td class="gt_row gt_center" headers="stat_1"><br>
+</td>
+<td class="gt_row gt_center" headers="stat_2"><br>
+</td>
+<td class="gt_row gt_center" headers="stat_3"><br>
+</td>
+<td class="gt_row gt_center" headers="stat_0"><br>
+</td>
+<td class="gt_row gt_center" headers="p.value">&lt;0.001</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_left" headers="label">&nbsp;&nbsp;&nbsp;&nbsp;Adelie</td>
+<td class="gt_row gt_center" headers="stat_1">44 (30%)</td>
+<td class="gt_row gt_center" headers="stat_2">55 (38%)</td>
+<td class="gt_row gt_center" headers="stat_3">47 (32%)</td>
+<td class="gt_row gt_center" headers="stat_0">146 (100%)</td>
+<td class="gt_row gt_center" headers="p.value"><br>
+</td>
+</tr>
+<tr class="odd">
+<td class="gt_row gt_left" headers="label">&nbsp;&nbsp;&nbsp;&nbsp;Chinstrap</td>
+<td class="gt_row gt_center" headers="stat_1">0 (0%)</td>
+<td class="gt_row gt_center" headers="stat_2">68 (100%)</td>
+<td class="gt_row gt_center" headers="stat_3">0 (0%)</td>
+<td class="gt_row gt_center" headers="stat_0">68 (100%)</td>
+<td class="gt_row gt_center" headers="p.value"><br>
+</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_left" headers="label">&nbsp;&nbsp;&nbsp;&nbsp;Gentoo</td>
+<td class="gt_row gt_center" headers="stat_1">119 (100%)</td>
+<td class="gt_row gt_center" headers="stat_2">0 (0%)</td>
+<td class="gt_row gt_center" headers="stat_3">0 (0%)</td>
+<td class="gt_row gt_center" headers="stat_0">119 (100%)</td>
+<td class="gt_row gt_center" headers="p.value"><br>
+</td>
+</tr>
+<tr class="odd">
+<td class="gt_row gt_left" headers="label">Total</td>
+<td class="gt_row gt_center" headers="stat_1">163 (49%)</td>
+<td class="gt_row gt_center" headers="stat_2">123 (37%)</td>
+<td class="gt_row gt_center" headers="stat_3">47 (14%)</td>
+<td class="gt_row gt_center" headers="stat_0">333 (100%)</td>
+<td class="gt_row gt_center" headers="p.value"><br>
+</td>
+</tr>
+</tbody><tfoot>
+<tr class="gt_footnotes odd">
+<td colspan="6" class="gt_footnote"><span class="gt_footnote_marks" style="white-space:nowrap;font-style:italic;font-weight:normal;line-height:0;"><sup>1</sup></span> Pearson’s Chi-squared test</td>
+</tr>
+</tfoot>
+
+</table>
+
+</div>
+</div>
+</div>
+<p><strong>Cómo se interpreta.</strong> La tabla muestra cuántos pingüinos de cada especie hay en cada isla (con porcentajes y totales), y al pie aparece el <strong>valor p</strong> de la prueba. Si es &lt; 0,05, concluimos que especie e isla <strong>están asociadas</strong>: la distribución de especies no es la misma en todas las islas.</p>
+<p>Una ventaja importante: si no le indicamos la prueba, <code>gtsummary</code> <strong>evalúa automáticamente los supuestos</strong> (como el tamaño de las frecuencias esperadas) y <strong>elige por sí mismo la prueba más apropiada</strong>: Chi-cuadrado cuando los esperados son suficientes, o la exacta de Fisher cuando son pequeños. Aquí fijamos <code>test = "chisq.test"</code> únicamente porque, en esta tabla en concreto, la prueba exacta de Fisher resultaría demasiado costosa de calcular.</p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Nota</span>Sobre la prueba exacta de Fisher
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>La prueba de Fisher es exacta pero <strong>computacionalmente costosa</strong> en tablas grandes o con muchas categorías (puede agotar el espacio de trabajo). Por eso se reserva para tablas pequeñas con frecuencias esperadas bajas; para el resto, el Chi-cuadrado es la opción estándar.</p>
+</div>
+</div>
+</section>
+</section>
+<section id="comparaciones-con-ggstatsplot" class="level2" data-number="7.8">
+<h2 data-number="7.8" class="anchored" data-anchor-id="comparaciones-con-ggstatsplot"><span class="header-section-number">7.8</span> Comparaciones con ggstatsplot</h2>
+<p>Hasta aquí hemos calculado cada prueba y leído su salida de texto. El paquete <code>ggstatsplot</code> reúne en <strong>un solo gráfico</strong> la representación visual de los datos <strong>y</strong> los resultados estadísticos (prueba, valor p, tamaño del efecto, comparaciones por pares).</p>
+<p><strong>¿Por qué son tan valiosos estos gráficos?</strong> Porque combinan en una sola imagen lo que normalmente está disperso en varias salidas: la <strong>distribución de los datos</strong>, sus <strong>estadísticos</strong>, el <strong>resultado de la prueba</strong> y las <strong>comparaciones por pares</strong>. Esto los hace mucho más <strong>intuitivos e informativos</strong> que una tabla de números sueltos: quien los lee ve a la vez la evidencia visual y la conclusión estadística, sin tener que cruzar resultados ni interpretar una prueba de forma aislada. Por eso <code>ggstatsplot</code> se ha vuelto muy popular para <strong>presentar resultados</strong> en informes, artículos y exposiciones: comunican rápido, son reproducibles y reducen el riesgo de malinterpretar los datos. Veámoslo.</p>
+<p>La función estrella para comparar grupos es <strong><code>ggbetweenstats()</code></strong>. Comparemos la masa entre especies:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb32"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb32-1"><a href="#cb32-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(ggstatsplot)</span>
+<span id="cb32-2"><a href="#cb32-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb32-3"><a href="#cb32-3" aria-hidden="true" tabindex="-1"></a><span class="fu">ggbetweenstats</span>(</span>
+<span id="cb32-4"><a href="#cb32-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">data =</span> pinguinos,</span>
+<span id="cb32-5"><a href="#cb32-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">x         =</span> species,       <span class="co"># variable de grupo (eje X)</span></span>
+<span id="cb32-6"><a href="#cb32-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">y         =</span> body_mass_g,   <span class="co"># variable numérica (eje Y)</span></span>
+<span id="cb32-7"><a href="#cb32-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">type      =</span> <span class="st">"parametric"</span>,  <span class="co"># "parametric" (paramétrico) / "nonparametric" (Kruskal-Wallis)</span></span>
+<span id="cb32-8"><a href="#cb32-8" aria-hidden="true" tabindex="-1"></a>  <span class="at">var.equal =</span> <span class="cn">FALSE</span>,         <span class="co"># FALSE (valor por defecto): NO asume varianzas iguales</span></span>
+<span id="cb32-9"><a href="#cb32-9" aria-hidden="true" tabindex="-1"></a>                             <span class="co">#   -&gt; ANOVA de Welch + Games-Howell</span></span>
+<span id="cb32-10"><a href="#cb32-10" aria-hidden="true" tabindex="-1"></a>                             <span class="co"># TRUE: asume homocedasticidad -&gt; ANOVA clásico + Tukey</span></span>
+<span id="cb32-11"><a href="#cb32-11" aria-hidden="true" tabindex="-1"></a>  <span class="at">bf.message =</span> <span class="cn">FALSE</span>         <span class="co"># oculta el texto bayesiano del pie (tema avanzado)</span></span>
+<span id="cb32-12"><a href="#cb32-12" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="06-pruebas-hipotesis_files/figure-html/unnamed-chunk-23-1.png" class="img-fluid figure-img" width="768"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>Aunque <code>var.equal = FALSE</code> ya es el <strong>valor por defecto</strong>, lo escribimos de forma explícita a propósito: así, al construir el gráfico, dejamos a la vista las dos decisiones de supuestos que tomamos antes. El argumento <code>type</code> refleja la <strong>normalidad</strong> (paramétrico porque los datos son normales) y <code>var.equal</code> refleja la <strong>homocedasticidad</strong> (<code>FALSE</code> porque las varianzas difieren, como vimos con Levene). De este modo el código del gráfico documenta por sí solo el flujo de supuestos.</p>
+<p><strong>Cómo se interpreta.</strong> Este único gráfico muestra muchísimo:</p>
+<ul>
+<li>Un <strong>diagrama de violín con boxplot</strong> por especie: la forma de la distribución y sus estadísticos de posición a la vez.</li>
+<li>Los puntos individuales, para ver los datos crudos.</li>
+<li>En la <strong>parte superior</strong>, el resultado de la prueba (aquí, ANOVA de Welch): el estadístico, los grados de libertad, el <strong>valor p</strong> y el <strong>tamaño del efecto</strong>.</li>
+<li>Las <strong>comparaciones por pares</strong> (líneas con su valor p) entre especies, mediante el post-hoc por defecto (<strong>Games-Howell</strong>).</li>
+</ul>
+<p>Cambiando <code>type = "nonparametric"</code> obtendríamos la versión de Kruskal-Wallis, coherente con nuestro diagrama de decisión.</p>
+<p><strong>Los valores del encabezado, uno a uno.</strong> El subtítulo que aparece sobre el gráfico es una fórmula estadística; conviene saber leer cada símbolo, de izquierda a derecha:</p>
+<ul>
+<li><span class="math inline">\(F_{\text{Welch}}(2,\ \text{df}_2)\)</span> — el <strong>estadístico F</strong> del ANOVA (en su versión de Welch). Los dos números entre paréntesis son los <strong>grados de libertad</strong>: el primero (2) es el de <em>entre grupos</em> (número de grupos − 1 = 3 − 1) y el segundo es el de <em>error</em>, ajustado por Welch (por eso suele ser un decimal). Cuanto mayor es F, más se separan las medias frente a la variación interna de cada grupo.</li>
+<li><span class="math inline">\(p\)</span> — el <strong>valor p</strong> del contraste global: la probabilidad de observar diferencias como estas (o mayores) si todas las especies tuvieran la misma masa media. Si es menor que 0.05, las diferencias son significativas.</li>
+<li><span class="math inline">\(\widehat{\omega}^2\)</span> (<strong>omega cuadrado</strong>) — el <strong>tamaño del efecto</strong>: qué <strong>proporción</strong> de la variación de la masa explica la especie (0 = nada, 1 = todo). Responde a “¿son <em>grandes</em> las diferencias?”, más allá de si son significativas. Entre paréntesis aparece su <strong>intervalo de confianza al 95 %</strong> (<span class="math inline">\(CI_{95\%}\)</span>).</li>
+<li><span class="math inline">\(n_{\text{obs}}\)</span> — el <strong>número de observaciones</strong> usadas (333, los pingüinos sin <code>NA</code>).</li>
+</ul>
+<p><strong>Las llaves entre grupos.</strong> Cada línea que une dos especies lleva su propio valor p: es la comparación <strong>por pares</strong> (post-hoc de Games-Howell), ya <strong>ajustada</strong> por comparaciones múltiples (método de Holm, que se anota como <span class="math inline">\(p_{\text{Holm}}\)</span>). Sirven para saber <em>qué pares concretos</em> difieren, no solo que “existe alguna diferencia”.</p>
+<p><strong>Sobre el pie del gráfico.</strong> Por defecto <code>ggstatsplot</code> añade abajo un texto <strong>bayesiano</strong> (el <em>factor de Bayes</em>, <span class="math inline">\(\log_e(BF_{01})\)</span>), un enfoque distinto que queda fuera del alcance de este libro. Para mantener el gráfico limpio lo desactivamos con <code>bf.message = FALSE</code>.</p>
+<section id="qué-decide-ggstatsplot-automáticamente" class="level3" data-number="7.8.1">
+<h3 data-number="7.8.1" class="anchored" data-anchor-id="qué-decide-ggstatsplot-automáticamente"><span class="header-section-number">7.8.1</span> ¿Qué decide ggstatsplot automáticamente?</h3>
+<p>A diferencia de <code>gtsummary</code> —que sí evalúa los supuestos y elige sola entre Chi-cuadrado y Fisher—, <strong><code>ggstatsplot</code> no decide por ti si usar la vía paramétrica o la no paramétrica</strong>: ejecuta el tipo de análisis que le indiques en el argumento <code>type</code>. Lo que sí asume es una serie de <strong>valores por defecto sensatos</strong>:</p>
+<ul>
+<li><code>type = "parametric"</code>: realiza el análisis paramétrico.</li>
+<li>Dentro de lo paramétrico, usa la <strong>versión de Welch</strong> (no asume varianzas iguales) y, para las comparaciones por pares, el post-hoc de <strong>Games-Howell</strong>.</li>
+<li>Aplica un <strong>ajuste de los valores p</strong> por comparaciones múltiples (método de Holm por defecto).</li>
+</ul>
+<p>Fíjate en un detalle bonito: como <code>ggbetweenstats</code> usa <strong>Welch + Games-Howell</strong> por defecto, <strong>coincide con la ruta correcta</strong> que determinamos en la sección de tres o más grupos para nuestros datos (normales pero heterocedásticos). Por eso su salida por defecto ya es válida aquí.</p>
+<p><strong>Entonces, ¿conviene modificar los parámetros o verificar primero los supuestos?</strong> Ambas cosas, en este orden: <strong>primero los supuestos</strong>. <code>ggstatsplot</code> no comprueba la normalidad por ti, así que eres tú quien debe decidir, a partir de Shapiro-Wilk, si corresponde <code>type = "parametric"</code> o <code>type = "nonparametric"</code>. La <strong>homocedasticidad</strong>, en cambio, ya está cubierta por el Welch que usa por defecto, de modo que no necesitas varianzas iguales para el caso paramétrico. Y si quisieras forzar el ANOVA clásico + Tukey (solo válido cuando las varianzas son iguales), lo indicarías con <code>var.equal = TRUE</code>.</p>
+<p><code>ggstatsplot</code> tiene más funciones útiles. Para la <strong>asociación entre dos variables categóricas</strong> (lo que vimos con Chi-cuadrado) está <code>ggbarstats()</code>:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb33"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb33-1"><a href="#cb33-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggbarstats</span>(</span>
+<span id="cb33-2"><a href="#cb33-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">data =</span> pinguinos,</span>
+<span id="cb33-3"><a href="#cb33-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">x    =</span> species,   <span class="co"># se reparte dentro de cada categoría de y</span></span>
+<span id="cb33-4"><a href="#cb33-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">y    =</span> island,</span>
+<span id="cb33-5"><a href="#cb33-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">bf.message =</span> <span class="cn">FALSE</span>   <span class="co"># oculta el texto bayesiano del pie</span></span>
+<span id="cb33-6"><a href="#cb33-6" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="06-pruebas-hipotesis_files/figure-html/unnamed-chunk-24-1.png" class="img-fluid figure-img" width="768"></p>
+</figure>
+</div>
+</div>
+</div>
+<p><strong>Cómo se interpreta.</strong> Muestra barras apiladas con la composición de especies en cada isla y, en el encabezado, el resultado de la prueba de Chi-cuadrado.</p>
+<p><strong>Los valores del gráfico, uno a uno:</strong></p>
+<ul>
+<li><strong>Dentro de cada barra</strong>, los porcentajes indican <strong>qué proporción</strong> de cada especie hay en esa isla; <strong>encima de cada barra</strong>, el <code>n</code> es el <strong>número total</strong> de pingüinos de esa isla.</li>
+<li><span class="math inline">\(\chi^2_{\text{Pearson}}(\text{df})\)</span> — el <strong>estadístico Chi-cuadrado</strong> de asociación. Los grados de libertad son (número de filas − 1) × (número de columnas − 1). Mide cuánto se alejan las frecuencias observadas de las que habría si especie e isla fueran independientes.</li>
+<li><span class="math inline">\(p\)</span> — el <strong>valor p</strong> de esa prueba: si es menor que 0.05, hay <strong>asociación</strong> entre especie e isla (no son independientes).</li>
+<li><span class="math inline">\(V_{\text{Cramer}}\)</span> (<strong>V de Cramér</strong>) — el <strong>tamaño del efecto</strong> de la asociación, entre 0 (ninguna) y 1 (total), con su <strong>intervalo de confianza al 95 %</strong>. Responde a “¿es <em>fuerte</em> la asociación?”.</li>
+<li><span class="math inline">\(n_{\text{obs}}\)</span> — el <strong>número de observaciones</strong> analizadas.</li>
+</ul>
+<p>(Igual que en el gráfico anterior, desactivamos el texto bayesiano del pie con <code>bf.message = FALSE</code>.)</p>
+</section>
+</section>
+<section id="en-resumen" class="level2" data-number="7.9">
+<h2 data-number="7.9" class="anchored" data-anchor-id="en-resumen"><span class="header-section-number">7.9</span> En resumen</h2>
+<p>Este capítulo te dio las herramientas para <strong>decidir</strong> con datos:</p>
+<ul>
+<li>La <strong>lógica</strong> de las pruebas: <span class="math inline">\(H_0\)</span> y <span class="math inline">\(H_1\)</span>, el <strong>valor p</strong>, el nivel <span class="math inline">\(\alpha\)</span> y los errores <strong>Tipo I y II</strong>.</li>
+<li>Los <strong>supuestos</strong> que condicionan la elección de la prueba —<strong>normalidad</strong>, <strong>homocedasticidad</strong> (homogeneidad de varianzas) e <strong>independencia</strong>—, por qué importan y cómo verificarlos: normalidad con <strong>Shapiro-Wilk</strong> (muestras pequeñas) y <strong>Kolmogorov-Smirnov</strong> (muestras grandes), y varianzas con <strong>Levene/Bartlett</strong>.</li>
+<li>Un <strong>diagrama de decisión</strong> para elegir entre pruebas paramétricas y no paramétricas según los supuestos y el número de grupos.</li>
+<li>Las pruebas para <strong>2 grupos</strong> (t de Student/Welch, Mann-Whitney), <strong>3+ grupos</strong> (ANOVA + Tukey o, si las varianzas difieren, ANOVA de Welch + Games-Howell; y Kruskal-Wallis + Dunn) y <strong>variables categóricas</strong> (Chi-cuadrado, Fisher), eligiendo siempre la prueba <strong>según los supuestos</strong>.</li>
+<li>El paquete <strong><code>ggstatsplot</code></strong> para presentar datos y estadística en un solo gráfico con <code>ggbetweenstats()</code> y <code>ggbarstats()</code>.</li>
+</ul>
+<p>En el próximo capítulo cambiamos de pregunta: estudiaremos la <strong>relación entre variables</strong> con la <strong>correlación</strong> y la <strong>regresión</strong>.</p>
+</section>
+<section id="para-practicar" class="level2" data-number="7.10">
+<h2 data-number="7.10" class="anchored" data-anchor-id="para-practicar"><span class="header-section-number">7.10</span> Para practicar</h2>
+<p>Las pruebas de hipótesis se afianzan <strong>planteando tus propias preguntas</strong> y siguiendo el mismo protocolo (verificar supuestos → elegir la prueba → interpretar el valor p):</p>
+<ul>
+<li><strong>Dos grupos:</strong> ¿difiere el largo del pico (<code>bill_length_mm</code>) entre machos y hembras de una misma especie? Verifica normalidad y homocedasticidad y elige entre t de Student, Welch o Mann-Whitney.</li>
+<li><strong>Tres o más grupos:</strong> compara <code>flipper_length_mm</code> entre las tres especies. Según los supuestos, decide entre ANOVA + Tukey o Kruskal-Wallis + Dunn.</li>
+<li><strong>Variables categóricas:</strong> con una tabla de contingencia entre <code>species</code> e <code>island</code>, aplica una prueba de chi-cuadrado y comenta la asociación.</li>
+<li><strong>Visualización con estadística:</strong> reproduce alguno de los contrastes anteriores con <code>ggbetweenstats()</code> o <code>ggbarstats()</code> y compara las conclusiones.</li>
+</ul>
+
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copiado");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copiado");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+<nav class="page-navigation">
+  <div class="nav-page nav-page-previous">
+      <a href="./05-muestreo-estimacion.html" class="pagination-link" aria-label="Inferencia estadística: muestreo y estimación">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Inferencia estadística: muestreo y estimación</span></span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="./07-correlacion-regresion.html" class="pagination-link" aria-label="Relación entre variables: correlación y regresión">
+        <span class="nav-page-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Relación entre variables: correlación y regresión</span></span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+
+
+
+
+</body></html>

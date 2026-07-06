@@ -1,0 +1,184 @@
+# Conceptos fundamentales de los datos
+
+```{r}
+#| include: false
+source("_common.R")
+```
+
+Antes de calcular nada, conviene entender **con qué estamos trabajando**. ¿Qué es un dato? ¿Qué es una variable y de qué tipos puede ser? ¿Qué diferencia hay entre lo que medimos y la realidad que queremos describir? Este capítulo responde esas preguntas en términos generales y, después, las pone en práctica explorando nuestro conjunto de pingüinos. Es un capítulo corto pero importante: el tipo de cada variable decide qué análisis tiene sentido más adelante.
+
+## De la realidad a los datos: individuos y variables
+
+Imagina que sales al campo y observas un grupo de pingüinos. De cada uno anotas su especie, en qué isla está, cuánto mide su aleta y cuánto pesa. Sin darte cuenta, acabas de construir un **conjunto de datos**, y en él aparecen tres ideas básicas:
+
+- **Individuo** (u **observación**): cada elemento del que tomamos información. En nuestro caso, **cada pingüino** es un individuo.
+- **Variable**: cada característica que medimos o registramos sobre los individuos. La especie, la isla, el largo de la aleta y la masa son variables.
+- **Valor**: el dato concreto que toma una variable en un individuo. Por ejemplo, para un pingüino, la variable "masa" puede tomar el valor 4200 gramos.
+
+La idea clave es intuitiva: una **variable** se llama así porque **varía** de un individuo a otro. Si todos los pingüinos pesaran exactamente lo mismo, la masa no aportaría información. La estadística vive, precisamente, de estudiar esa variación.
+
+![Individuos y variables: cada pingüino es un individuo y cada característica medida, una variable.](imagenes/individuo-variable.png){#fig-individuo-variable width="100%"}
+
+## La matriz de datos
+
+Cuando organizamos esa información en una tabla, obtenemos la **matriz de datos**, que sigue una regla simple y universal:
+
+- Cada **fila** es un **individuo**.
+- Cada **columna** es una **variable**.
+- Cada **celda** es el **valor** de una variable para un individuo.
+
+Así está organizado nuestro conjunto `pinguinos`. Veámoslo:
+
+```{r}
+head(pinguinos)
+```
+
+Cada fila es un pingüino y cada columna una de sus características. Podemos confirmar cuántos individuos y cuántas variables tenemos:
+
+```{r}
+dim(pinguinos)   # primero las filas (individuos), luego las columnas (variables)
+```
+
+Son 333 individuos y 8 variables. Esta estructura —filas que son observaciones y columnas que son variables— es la forma estándar en que se guardan los datos para análisis, y la encontrarás una y otra vez.
+
+## Población y muestra
+
+Aquí aparece una distinción fundamental. Casi nunca podemos observar **todo** lo que nos interesa. Por eso conviene separar dos conceptos:
+
+- La **población** es el conjunto completo de individuos sobre los que queremos sacar conclusiones. Por ejemplo, *todos* los pingüinos de las especies estudiadas en el archipiélago Palmer.
+- La **muestra** es la parte de la población que realmente observamos y medimos. Nuestros 333 pingüinos son una muestra.
+
+![De la población a la muestra y de vuelta: tomamos una muestra de la población y, a partir de ella, inferimos sobre el total.](imagenes/poblacion-muestra.png){#fig-poblacion-muestra width="100%"}
+
+La gracia de la estadística es usar la **muestra** (lo que sí tenemos) para decir algo razonable sobre la **población** (lo que nos gustaría conocer). A ese salto se le llama **inferencia**, y será el tema central de los capítulos 6 y 7. Por ahora basta con tener clara la distinción.
+
+## Tipos de variables
+
+No todas las variables son del mismo tipo, y esto es lo más importante del capítulo: **el tipo de una variable determina qué se puede hacer con ella**. No tiene sentido calcular el "promedio de las islas", pero sí el promedio de las masas. La siguiente clasificación organiza esa idea:
+
+```{mermaid}
+%%| echo: false
+flowchart TD
+  A[Variable] --> B["Cualitativa<br/>(categórica)<br/>describe cualidades"]
+  A --> C["Cuantitativa<br/>(numérica)<br/>se expresa con números"]
+  B --> D["Nominal<br/>categorías sin orden<br/>ej.: especie, isla, sexo"]
+  B --> E["Ordinal<br/>categorías con orden<br/>ej.: talla S/M/L"]
+  C --> F["Discreta<br/>valores contables<br/>ej.: número de huevos"]
+  C --> G["Continua<br/>cualquier valor de un rango<br/>ej.: masa, largo de aleta"]
+```
+
+Veamos cada rama con calma.
+
+### Variables cualitativas (categóricas)
+
+Describen una **cualidad** o categoría, no una cantidad. Sus valores son etiquetas. Se dividen en:
+
+- **Nominales**: las categorías **no tienen un orden** natural. La *especie* de un pingüino (Adelie, Chinstrap, Gentoo) es nominal: ninguna es "mayor" que otra, simplemente son distintas. Lo mismo ocurre con la *isla* o el *sexo*.
+- **Ordinales**: las categorías **sí tienen un orden**, aunque no podamos medir la distancia exacta entre ellas. Un ejemplo clásico es una talla de ropa (S < M < L) o un nivel de satisfacción (bajo < medio < alto). Sabemos que una categoría va antes que otra, pero no cuánto.
+
+### Variables cuantitativas (numéricas)
+
+Se expresan con **números** y representan cantidades. Con ellas sí tiene sentido sumar, promediar, etc. Se dividen en:
+
+- **Discretas**: solo pueden tomar **valores aislados y contables**, normalmente enteros. Por ejemplo, el número de huevos de un nido: puede ser 1 o 2, pero nunca 1,5.
+- **Continuas**: pueden tomar **cualquier valor dentro de un rango**, con todos los decimales que permita la precisión del instrumento. La masa corporal o el largo de la aleta son continuas: entre 4000 y 4001 gramos existen infinitos valores posibles.
+
+::: {.callout-tip}
+## Una pista para distinguir discreta de continua
+Pregúntate: *¿tiene sentido un valor con decimales?* "2,5 huevos" no tiene sentido (discreta); "4200,3 gramos" sí lo tiene (continua).
+:::
+
+## Práctica en R: explorar los tipos en `pinguinos`
+
+Ahora conectemos la teoría con los datos. En R, el **tipo de dato** de cada columna nos da una pista directa sobre el **tipo de variable** estadística. Recordemos la mirada general con `glimpse()`:
+
+```{r}
+glimpse(pinguinos)
+```
+
+Las columnas marcadas como `<fct>` (factor) corresponden a variables **cualitativas**, y las `<dbl>` o `<int>` (numéricas) a variables **cuantitativas**. Confirmémoslo variable por variable con `class()`.
+
+Una variable cualitativa nominal, la especie:
+
+```{r}
+class(pinguinos$species)
+levels(pinguinos$species)   # sus categorías (niveles)
+```
+
+R la guarda como **factor** y nos muestra sus tres niveles. Como vimos en el Capítulo 1, el factor es justamente la forma en que R representa las variables categóricas. Lo mismo ocurre con `island` y `sex`.
+
+Una variable cuantitativa continua, la masa corporal:
+
+```{r}
+class(pinguinos$body_mass_g)
+```
+
+Es numérica (`numeric`), y al ser una medida física con decimales posibles, es **continua**. Igual sucede con `bill_length_mm`, `bill_depth_mm` y `flipper_length_mm`.
+
+Podemos resumir cómo se clasifica cada variable de nuestro conjunto:
+
+| Variable | Tipo en R | Tipo estadístico |
+|---|---|---|
+| `species` | factor | Cualitativa nominal |
+| `island` | factor | Cualitativa nominal |
+| `sex` | factor | Cualitativa nominal |
+| `bill_length_mm` | numérica | Cuantitativa continua |
+| `bill_depth_mm` | numérica | Cuantitativa continua |
+| `flipper_length_mm` | numérica | Cuantitativa continua |
+| `body_mass_g` | numérica | Cuantitativa continua |
+| `year` | entero | Cuantitativa discreta |
+
+::: {.callout-note}
+## Sobre las variables ausentes en este conjunto
+`palmerpenguins` no incluye una variable **ordinal** ni un conteo claramente **discreto** (más allá del año). No pasa nada: lo importante es reconocer a qué tipo pertenecería cada variable. Si tuviéramos, por ejemplo, el "número de crías por nido", sería cuantitativa discreta; y una "categoría de tamaño (pequeño/mediano/grande)" sería cualitativa ordinal.
+:::
+
+## Relaciones entre variables
+
+Hasta aquí hemos mirado las variables de una en una. Pero buena parte del análisis estadístico consiste en estudiar **cómo se relacionan dos variables entre sí**. La idea, en términos generales, es esta:
+
+> Dos variables están **asociadas** (o relacionadas) si conocer el valor de una nos da información sobre la otra. Si no aporta ninguna información, decimos que son **independientes**.
+
+Cuando ambas variables son numéricas, una relación puede tener además una **dirección**:
+
+- **Positiva**: cuando una variable aumenta, la otra tiende a aumentar también.
+- **Negativa**: cuando una variable aumenta, la otra tiende a disminuir.
+
+Veámoslo de forma intuitiva con un gráfico. ¿Se relacionan el largo de la aleta y la masa corporal de los pingüinos?
+
+```{r}
+#| label: fig-relacion
+#| fig-cap: "Relación entre el largo de la aleta y la masa corporal."
+#| echo: false
+ggplot(pinguinos, aes(x = flipper_length_mm, y = body_mass_g)) +
+  geom_point(color = "steelblue", alpha = 0.7) +
+  labs(x = "Largo de la aleta (mm)",
+       y = "Masa corporal (g)")
+```
+
+La nube de puntos sube de izquierda a derecha: los pingüinos con aletas más largas tienden a pesar más. Es una **asociación positiva**, y bastante clara. Conocer el largo de la aleta nos permite anticipar, aproximadamente, la masa.
+
+::: {.callout-important}
+## Asociación no es causalidad
+Que dos variables estén relacionadas **no significa que una cause la otra**. Esta distinción es tan importante que le dedicaremos una sección entera en el Capítulo 6. Por ahora quédate con la idea de *asociación*: van juntas, sin afirmar todavía por qué.
+:::
+
+## En resumen
+
+En este capítulo aprendiste el vocabulario esencial para hablar de datos:
+
+- **Individuo, variable y valor**, y cómo se ordenan en una **matriz de datos** (filas = individuos, columnas = variables).
+- La diferencia entre **población** (lo que queremos conocer) y **muestra** (lo que observamos).
+- Los **tipos de variables**: cualitativas (nominal, ordinal) y cuantitativas (discreta, continua), y por qué el tipo decide qué análisis corresponde.
+- Cómo identificar esos tipos en R con `class()`, `levels()` y `glimpse()`.
+- La noción de **relación entre variables** (asociación, independencia y dirección), con la advertencia de que asociación no implica causalidad.
+
+Con estas bases, en el próximo capítulo empezaremos a **describir y resumir** nuestras variables: tablas de frecuencias, gráficos y las primeras medidas estadísticas.
+
+## Para practicar
+
+Los conceptos de este capítulo se entienden mejor **aplicándolos a datos que ya conoces**. Te proponemos:
+
+- **Clasifica todas las variables** de `pinguinos`: para cada una, decide si es cualitativa (nominal u ordinal) o cuantitativa (discreta o continua). ¿En qué categoría cae `year`? Es un caso interesante para discutir.
+- **Piensa en población y muestra:** si estos 333 pingüinos son tu muestra, ¿cuál sería la población de interés? Formula una pregunta que quisieras responder sobre esa población.
+- **Busca relaciones:** elige dos variables que creas que están relacionadas (por ejemplo, largo de aleta y masa) y otra pareja que creas independiente. Más adelante podrás comprobar tus intuiciones con datos.

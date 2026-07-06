@@ -1,0 +1,95 @@
+# Prefacio {.unnumbered}
+
+Este libro es una introducción práctica al **análisis de datos** con el lenguaje **R** a través de **RStudio**. Recorre un camino completo: empieza por la **estadística** (describir, inferir, contrastar hipótesis y diseñar experimentos) y continúa hacia la **ciencia de datos** y el **aprendizaje automático** (clasificación, regresión predictiva y aprendizaje no supervisado). La idea es sencilla: aprender los conceptos fundamentales al mismo tiempo que nos familiarizamos con las herramientas que se usan hoy para analizar datos reales.
+
+A diferencia de un curso tradicional, aquí cada idea va acompañada de su código y de su resultado. Verás el texto que explica el concepto, el bloque de código que lo pone en práctica y la salida que R produce, todo junto y en orden. Así puedes leer, copiar, ejecutar y experimentar por tu cuenta.
+
+## Cómo funciona este libro
+
+Este es un libro pensado para **leerse con R abierto al lado**: combina la teoría con la práctica. En cada capítulo encontrarás tres elementos:
+
+- **Temas y explicaciones.** Los conceptos estadísticos se presentan de forma clara y progresiva, con sus fórmulas, sus interpretaciones y, cuando ayuda, diagramas e imágenes.
+- **Bloques de código.** Las instrucciones de R aparecen en recuadros que puedes **copiar y pegar directamente en tu propio entorno de R/RStudio** para ejecutarlas (en la esquina superior derecha de cada recuadro hay un botón para copiar el código).
+- **Salidas (outputs).** Justo **debajo de cada bloque de código** se muestra el resultado que produce: una tabla, un número o un gráfico. Esto te permite **comparar** la salida que aparece en el libro con la que obtienes tú al ejecutar el mismo código en tu computadora. Si coinciden, vas por buen camino; si no, es una buena pista para revisar.
+
+La mejor forma de aprovechar el libro es **reproducir los ejemplos** a medida que lees: ejecutar el código, mirar la salida y experimentar cambiándolo. Se aprende mucho más ejecutando y probando que solo leyendo.
+
+## El hilo conductor: los pingüinos de Palmer
+
+Todos los ejemplos del libro usan un único conjunto de datos: **`palmerpenguins`**. Contiene medidas de 344 pingüinos de tres especies (*Adelie*, *Chinstrap* y *Gentoo*) registradas en tres islas del archipiélago Palmer (Antártida). Usar siempre los mismos datos tiene una ventaja: a medida que avanzamos, ya conoces las variables y puedes concentrarte en el concepto estadístico nuevo, no en entender datos distintos cada vez.
+
+Las variables principales son:
+
+- `species`: especie del pingüino (categórica)
+- `island`: isla donde se registró (categórica)
+- `bill_length_mm`, `bill_depth_mm`: largo y profundidad del pico (mm)
+- `flipper_length_mm`: largo de la aleta (mm)
+- `body_mass_g`: masa corporal (g)
+- `sex`: sexo (categórica)
+- `year`: año de registro
+
+## Una convención importante: datos limpios
+
+El conjunto original tiene algunos valores faltantes (`NA`). **A lo largo de todo el libro trabajamos con los datos ya limpios**, eliminando esos faltantes con la función `na.omit()`. El objeto resultante se llama `pinguinos` y es el que usaremos siempre:
+
+```r
+library(palmerpenguins)
+pinguinos <- na.omit(penguins)
+```
+
+De esta forma evitamos errores y resultados ambiguos por datos incompletos, y todos los análisis del libro parten de la misma base depurada.
+
+## Paquetes que necesitarás
+
+A lo largo del libro usamos varios **paquetes** de R. Para no instalarlos capítulo a capítulo, puedes instalarlos **todos de una vez** al empezar (la instalación se hace una sola vez):
+
+```r
+install.packages(c(
+  "palmerpenguins",  # el conjunto de datos
+  "dplyr",           # manipulación de datos
+  "ggplot2",         # gráficos
+  "gtsummary",       # tablas resumen con estadística
+  "moments",         # sesgo y curtosis
+  "car",             # prueba de Levene
+  "FSA",             # prueba de Dunn (post-hoc de Kruskal-Wallis)
+  "rstatix",         # prueba de Games-Howell
+  "nortest",         # corrección de Lilliefors
+  "ggstatsplot",     # gráficos con estadística integrada
+  "tidymodels",      # marco de modelado (parte de ciencia de datos)
+  "rpart", "rpart.plot", "ranger", "kknn",  # motores de modelos y dibujo de árboles
+  "factoextra",      # visualización de clustering y PCA (aprendizaje no supervisado)
+  "plotly"           # gráfico 3D interactivo
+))
+```
+
+El paquete `MASS` (que usamos para las transformaciones Box-Cox) **viene incluido con R**, así que no hace falta instalarlo. Y recuerda: instalar es de una sola vez, pero **cargar** cada paquete con `library()` se hace en cada sesión; el propio libro muestra esas llamadas cuando corresponde.
+
+::: {.callout-important}
+## Instala los paquetes antes de renderizar
+Nunca pongas `install.packages()` **dentro** de un documento Quarto: la instalación debe hacerse una vez en la **consola** de RStudio. Si intentas instalar durante el render, este fallará con un error de "CRAN mirror".
+:::
+
+## Cómo está organizado
+
+El libro avanza de forma progresiva y está dividido en **dos partes**.
+
+**Parte I — Estadística con R:**
+
+1. **Introducción a R y RStudio** — el software, los paquetes y los primeros pasos.
+2. **Conceptos fundamentales de los datos** — qué es una variable, sus tipos y relaciones.
+3. **Manejo de datos con dplyr** — seleccionar, filtrar, transformar y combinar tablas.
+4. **Estadística descriptiva** — describir y resumir lo que tenemos.
+5. **Probabilidad y distribuciones** — la base teórica para inferir.
+6. **Muestreo y estimación** — de la muestra a la población.
+7. **Pruebas de hipótesis** — tomar decisiones con datos.
+8. **Correlación y regresión** — la relación entre variables.
+9. **Diseño experimental** — planear experimentos y analizar varios factores.
+
+**Parte II — Introducción a la ciencia de datos:**
+
+10. **Aprendizaje automático** — sus fundamentos y el flujo de trabajo del modelado.
+11. **Modelos de clasificación** — predecir categorías y evaluar clasificadores.
+12. **Regresión predictiva y validación** — predecir números y validación cruzada.
+13. **Aprendizaje no supervisado: clustering y PCA** — agrupar y reducir dimensiones.
+
+No necesitas saber programar para empezar. Cada herramienta se introduce cuando se necesita.

@@ -1,0 +1,13 @@
+Carpeta de imágenes del libro.
+
+Guarda aquí tus capturas de pantalla con estos nombres exactos para que
+aparezcan en el Capítulo 1:
+
+  - rstudio-interfaz.png   -> vista general de la interfaz de RStudio (4 paneles)
+  - crear-script.png       -> menú File > New File > R Script
+
+Formatos admitidos: .png o .jpg (si usas .jpg, cambia también la extensión
+en el archivo 01-introduccion-r.qmd).
+
+Mientras no agregues las imágenes, el libro se renderiza igual; solo se verá
+un icono de imagen faltante en esos dos lugares.

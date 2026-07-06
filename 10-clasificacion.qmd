@@ -1,0 +1,292 @@
+# Modelos de clasificación
+
+```{r}
+#| include: false
+source("_common.R")
+```
+
+En el Capítulo 10 entrenamos **un** clasificador (un árbol) y lo evaluamos con la exactitud. Aquí damos dos pasos más: probaremos **varios modelos** de clasificación y, sobre todo, aprenderemos a **evaluarlos bien**, porque la exactitud, por sí sola, cuenta solo una parte de la historia.
+
+Cambiaremos de objetivo para que las métricas luzcan: en vez de la especie (fácil de separar), predeciremos el **sexo** del pingüino (`female`/`male`) a partir de sus medidas. Es un problema **binario** y más difícil —machos y hembras se solapan bastante en tamaño—, lo que hace las métricas mucho más interesantes.
+
+::: {.callout-note}
+## Paquetes
+Seguimos con `tidymodels` y los motores `kknn`, `rpart` y `ranger` de la nota de instalación del Capítulo 10. No hace falta nada nuevo.
+:::
+
+## Preparar los datos
+
+Como cada capítulo se ejecuta por separado, volvemos a partir los datos en **entrenamiento** y **prueba**, ahora estratificando por `sex`:
+
+```{r}
+library(tidymodels)
+
+set.seed(123)  # reproducibilidad
+
+division      <- initial_split(pinguinos, prop = 0.75, strata = sex)
+entrenamiento <- training(division)
+prueba        <- testing(division)
+
+c(entrenamiento = nrow(entrenamiento), prueba = nrow(prueba))
+```
+
+## El preprocesamiento: recetas
+
+Uno de los modelos que usaremos, **k vecinos más cercanos**, clasifica según la **distancia** entre individuos. Y ahí hay un problema: nuestras variables están en escalas muy distintas (la masa vale miles de gramos; el pico, decenas de milímetros). Si no hacemos nada, la masa **dominaría** la distancia y las demás medidas apenas contarían.
+
+La solución es **estandarizar**: dejar todas las variables en la misma escala (media 0, desviación 1). En `tidymodels` esto se hace con una **receta** (`recipe`), un "plan de preprocesamiento" que se aprende con el entrenamiento y luego se aplica a cualquier dato:
+
+```{r}
+receta <- recipe(sex ~ bill_length_mm + bill_depth_mm +
+                       flipper_length_mm + body_mass_g,
+                 data = entrenamiento) |>
+  step_normalize(all_numeric_predictors())  # estandariza los predictores numéricos
+
+receta
+```
+
+**Interpretación.** La receta declara la **fórmula** (predecir `sex` con las cuatro medidas) y un **paso** de preprocesamiento (`step_normalize`). Al imprimirla, R resume las operaciones que aplicará; todavía no transforma nada, es un plan. La ventaja: la estandarización se calcula con las medias y desviaciones del **entrenamiento** y se reutiliza igual en la prueba, evitando "hacer trampa" con datos futuros.
+
+## Tres modelos con workflows
+
+Para combinar una receta con un modelo, `tidymodels` usa un **`workflow`**: un objeto que junta el **preprocesamiento** y el **modelo** en una sola pieza, de modo que al predecir se aplican ambos automáticamente.
+
+Antes de ajustarlos, conviene entender **cómo funciona cada uno**.
+
+**k vecinos más cercanos (k-NN).** Su lema es "dime a quién te pareces y te diré quién eres". Para clasificar un pingüino nuevo:
+
+1. Lo situamos como un **punto** en el espacio de las medidas (cada una de las cuatro variables es una dimensión).
+2. Calculamos su **distancia** a todos los pingüinos del entrenamiento (normalmente la distancia euclidiana, la "línea recta").
+3. Nos quedamos con los **`k` más cercanos** —sus "vecinos"— y le asignamos la clase **mayoritaria** entre ellos. Con `k = 5`, votan los 5 pingüinos más parecidos.
+
+El número **`k` lo elegimos nosotros** y marca un equilibrio: un `k` **muy pequeño** (p. ej. 1) hace al modelo muy **local** y sensible al ruido (puede **sobreajustar**); un `k` **grande** lo hace más **suave** y general (puede **subajustar**). Dos rasgos más: k-NN es **sensible a la escala** de las variables —por eso lo normalizamos con la receta— y es un método **"perezoso"**, porque no aprende una fórmula al entrenar, sino que **guarda** los datos y hace todo el cálculo en el momento de predecir.
+
+**Árbol de decisión.** La serie de preguntas sí/no que estudiamos en detalle en el Capítulo 10. Es intuitivo y transparente, pero un solo árbol tiende a ser **inestable** (cambia mucho ante pequeñas variaciones de los datos) y a **sobreajustar**. Ese defecto es, justamente, lo que corrige el siguiente modelo.
+
+**Random forest (bosque aleatorio).** Parte de una idea sencilla: si un árbol solo es inestable, **combinemos muchos**. Un random forest es un **bosque de cientos de árboles** (aquí, 500) que votan. La clave es que cada árbol sea **distinto**, y para lograrlo se introducen **dos fuentes de azar**:
+
+1. **Bagging** (muestreo con reemplazo): cada árbol se entrena con una **muestra aleatoria** de los datos, así que ninguno ve exactamente lo mismo.
+2. **Selección aleatoria de variables**: en cada división, cada árbol considera solo un **subconjunto al azar** de las variables, lo que evita que todos los árboles se parezcan.
+
+Para clasificar, cada árbol emite su voto y gana la **mayoría** (en regresión se promedian sus predicciones). Es la "sabiduría de la multitud": al promediar muchos árboles diversos e imperfectos, sus errores individuales **se cancelan**, y el resultado es un modelo mucho más **estable, robusto y preciso**, que **reduce el sobreajuste** de un árbol solo. Su contrapartida: ya **no es tan interpretable** —no hay un único diagrama que dibujar—, sino más bien una "caja negra" (aunque existen medidas de **importancia de variables** para asomarse a su interior).
+
+Ahora los **especificamos** con `parsnip` (solo la descripción, sin ajustar):
+
+```{r}
+# k vecinos más cercanos (con 5 vecinos)
+knn_spec <- nearest_neighbor(neighbors = 5) |>
+  set_engine("kknn") |>
+  set_mode("classification")
+
+# Árbol de decisión (como en el Capítulo 10)
+arbol_spec <- decision_tree() |>
+  set_engine("rpart") |>
+  set_mode("classification")
+
+# Random forest (un bosque de 500 árboles)
+rf_spec <- rand_forest(trees = 500) |>
+  set_engine("ranger") |>
+  set_mode("classification")
+```
+
+Y los unimos con la receta en un workflow, ajustando cada uno con el entrenamiento:
+
+```{r}
+knn_fit <- workflow() |>
+  add_recipe(receta) |>
+  add_model(knn_spec) |>
+  fit(entrenamiento)
+
+arbol_fit <- workflow() |>
+  add_recipe(receta) |>
+  add_model(arbol_spec) |>
+  fit(entrenamiento)
+
+rf_fit <- workflow() |>
+  add_recipe(receta) |>
+  add_model(rf_spec) |>
+  fit(entrenamiento)
+```
+
+**Comparemos su exactitud** sobre la prueba. Para cada modelo predecimos, pegamos las predicciones a los datos reales y calculamos la exactitud; `bind_rows()` reúne los tres resultados:
+
+```{r}
+resultados <- bind_rows(
+  "k-NN"          = knn_fit   |> predict(prueba) |> bind_cols(prueba) |>
+                                 accuracy(truth = sex, estimate = .pred_class),
+  "Árbol"         = arbol_fit |> predict(prueba) |> bind_cols(prueba) |>
+                                 accuracy(truth = sex, estimate = .pred_class),
+  "Random forest" = rf_fit    |> predict(prueba) |> bind_cols(prueba) |>
+                                 accuracy(truth = sex, estimate = .pred_class),
+  .id = "modelo"
+)
+resultados
+```
+
+**Interpretación.** La tabla muestra la exactitud (`.estimate`) de cada modelo en la prueba. Predecir el sexo es más difícil que la especie, así que las cifras serán más modestas (típicamente por encima del 80 %, no cerca del 100 %). Normalmente el **random forest** encabeza o empata la comparación, gracias a su capacidad de combinar muchos árboles. Elijámoslo para el análisis detallado que sigue.
+
+## Más allá de la exactitud
+
+La exactitud (proporción total de aciertos) puede **engañar**, sobre todo si las clases están desbalanceadas o si equivocarse en un sentido cuesta más que en el otro. Necesitamos métricas que distingan **qué tipo** de acierto o error comete cada modelo. Todas parten de la **matriz de confusión**. Compararemos aquí los dos modelos más interesantes: **k-NN** y **random forest**.
+
+Primero, sus predicciones sobre la prueba (la **clase** y las **probabilidades**, que necesitaremos para la curva ROC):
+
+```{r}
+# Predicciones del k-NN
+knn_pred <- prueba |>
+  bind_cols(predict(knn_fit, prueba)) |>
+  bind_cols(predict(knn_fit, prueba, type = "prob"))
+
+# Predicciones del random forest
+rf_pred <- prueba |>
+  bind_cols(predict(rf_fit, prueba)) |>
+  bind_cols(predict(rf_fit, prueba, type = "prob"))
+```
+
+La **matriz de confusión** en un problema binario es una tabla 2×2. Veámosla para cada modelo:
+
+```{r}
+# Matriz de confusión del k-NN
+knn_pred |> conf_mat(truth = sex, estimate = .pred_class)
+
+# Matriz de confusión del random forest
+rf_pred |> conf_mat(truth = sex, estimate = .pred_class)
+```
+
+Y, como ejemplo, la versión visual (mapa de calor) del random forest:
+
+```{r}
+rf_pred |>
+  conf_mat(truth = sex, estimate = .pred_class) |>
+  autoplot(type = "heatmap")
+```
+
+**Cómo se interpreta.** Tomando `female` como la clase "positiva" (el primer nivel del factor, que es lo que `yardstick` usa por defecto), cada matriz tiene cuatro celdas:
+
+- **Verdaderos positivos (VP)**: hembras predichas como hembras.
+- **Verdaderos negativos (VN)**: machos predichos como machos.
+- **Falsos positivos (FP)**: machos predichos como hembras.
+- **Falsos negativos (FN)**: hembras predichas como machos.
+
+La **diagonal** son los aciertos; fuera de ella, los dos tipos de error. A partir de estas cuatro cantidades se definen las métricas más finas:
+
+- **Precisión** (*precision*): de los que el modelo predijo positivos, ¿cuántos lo eran de verdad?
+$$ \text{Precisión} = \frac{VP}{VP + FP} $$
+- **Exhaustividad** (*recall* o sensibilidad): de todos los positivos reales, ¿cuántos detectó el modelo?
+$$ \text{Exhaustividad} = \frac{VP}{VP + FN} $$
+
+Para calcularlas de golpe en **ambos modelos**, definimos un conjunto de métricas con `metric_set()` y lo aplicamos a cada uno, reuniendo todo en una tabla:
+
+```{r}
+# Conjunto de métricas: exactitud, precisión, exhaustividad y F1
+metricas <- metric_set(accuracy, precision, recall, f_meas)
+
+bind_rows(
+  "k-NN"          = knn_pred |> metricas(truth = sex, estimate = .pred_class),
+  "Random forest" = rf_pred  |> metricas(truth = sex, estimate = .pred_class),
+  .id = "modelo"
+)
+```
+
+**Interpretación.** La tabla trae, por modelo, cuatro métricas: la **exactitud** (aciertos totales), la **precisión** (cuando dice "hembra", ¿acierta?), la **exhaustividad** (¿encuentra a las hembras reales?) y la **F1** (`f_meas`, la media armónica de precisión y exhaustividad, útil para equilibrarlas). Comparando las filas se ve **qué modelo** es mejor y **en qué**: puede que uno tenga más precisión y otro más exhaustividad, porque existe un **compromiso** entre ambas (subir una suele bajar la otra).
+
+::: {.callout-note}
+## ¿Positivo = hembra?
+`yardstick` toma por defecto el **primer nivel** del factor como la clase positiva; en `sex`, ese nivel es `female`. Si quisieras centrar la precisión y la exhaustividad en los **machos**, añade `event_level = "second"` a esas funciones. La elección de qué clase es "positiva" depende de tu pregunta.
+:::
+
+## La curva ROC y el AUC
+
+Vamos a introducir con calma dos herramientas muy usadas para evaluar clasificadores.
+
+**El problema del umbral.** Nuestros modelos no dicen directamente "hembra" o "macho": calculan una **probabilidad** (por ejemplo, "72 % de ser hembra") y luego aplican un **umbral** (por defecto, 0,5) para decidir. Ese umbral se puede **mover**, y ahí aparece un dilema:
+
+- Si **bajamos** el umbral, el modelo dice "hembra" más a menudo: **detecta más hembras reales** (bien), pero también **etiqueta como hembra a más machos** (mal).
+- Si lo **subimos**, ocurre lo contrario: menos falsas alarmas, pero se le escapan hembras reales.
+
+No existe un único umbral "correcto": depende de qué error nos importe más. La **curva ROC** nace justamente para ver el rendimiento del modelo **en todos los umbrales a la vez**.
+
+**Qué significan sus siglas.** ROC viene del inglés *Receiver Operating Characteristic* ("característica operativa del receptor"). El nombre procede de la Segunda Guerra Mundial, cuando servía para medir la capacidad de los operadores de radar de distinguir aviones reales del ruido de la señal. Hoy mide lo mismo en espíritu: cuán bien un clasificador **distingue** una clase de la otra.
+
+**Sus dos ejes.** La curva enfrenta dos cantidades que conviene definir bien:
+
+- En el eje **vertical**, la **sensibilidad** (o *tasa de verdaderos positivos*): de todas las hembras **reales**, ¿qué fracción detecta el modelo? Es la misma **exhaustividad** de la sección anterior.
+- En el eje **horizontal**, **1 − especificidad** (la *tasa de falsos positivos*). La **especificidad** es "de todos los machos reales, ¿qué fracción identifica bien?"; su complemento, $1 -$ especificidad, es la fracción de machos que el modelo **confunde** con hembras.
+
+Cada **punto** de la curva corresponde a un umbral distinto: al recorrer los umbrales de 0 a 1, la sensibilidad y la especificidad van cambiando, y esos pares de valores dibujan la curva.
+
+Dibujémosla para **ambos modelos** en el mismo gráfico. Reunimos sus predicciones (con probabilidades) en una sola tabla con una columna `modelo` y agrupamos por ella:
+
+```{r}
+predicciones_prob <- bind_rows(
+  "k-NN"          = knn_pred,
+  "Random forest" = rf_pred,
+  .id = "modelo"
+)
+
+predicciones_prob |>
+  group_by(modelo) |>
+  roc_curve(truth = sex, .pred_female) |>
+  autoplot()
+```
+
+**Cómo se lee y se usa.** Un modelo **perfecto** subiría de golpe hasta la **esquina superior izquierda**: detectaría a todas las hembras (sensibilidad 1) sin ninguna falsa alarma (0 falsos positivos). Un modelo que acierta **al azar** cae sobre la **diagonal**. Por tanto, la regla de lectura es: **cuanto más se acerque la curva a la esquina superior izquierda, mejor**; y al superponer varios modelos, el que quede **más arriba y a la izquierda** distingue mejor las clases. La curva sirve además para **elegir un umbral**: si te importa no perder hembras, eliges un punto de alta sensibilidad; si te importa evitar falsas alarmas, uno de alta especificidad.
+
+**Resumir la curva en un número: el AUC.** Comparar curvas a ojo está bien, pero conviene un número. El **AUC** (del inglés *Area Under the Curve*, "área bajo la curva") es, literalmente, el **área que queda por debajo** de la curva ROC:
+
+```{r}
+bind_rows(
+  "k-NN"          = knn_pred |> roc_auc(truth = sex, .pred_female),
+  "Random forest" = rf_pred  |> roc_auc(truth = sex, .pred_female),
+  .id = "modelo"
+)
+```
+
+**Interpretación.** El AUC va de **0,5** (modelo inútil, como lanzar una moneda: la curva es la diagonal) a **1** (clasificador perfecto: la curva toca la esquina). Tiene una lectura muy intuitiva: es la **probabilidad de que el modelo dé una puntuación mayor a una hembra tomada al azar que a un macho tomado al azar**. Como guía, un AUC por encima de 0,8 ya indica un buen poder de discriminación. Su gran ventaja: **no depende de un umbral concreto**, así que comparar el AUC de los dos modelos nos da un criterio limpio para decidir cuál clasifica mejor.
+
+## Ejemplo práctico: clasificar un pingüino
+
+Cerremos aplicando **los dos modelos** a un mismo pingüino concreto, del que conocemos su sexo real:
+
+```{r}
+un_pinguino <- prueba |> slice(1)
+
+# Medidas y sexo real
+un_pinguino |>
+  select(sex, bill_length_mm, bill_depth_mm,
+         flipper_length_mm, body_mass_g)
+```
+
+Pedimos a cada modelo su predicción (clase y probabilidades) y las reunimos:
+
+```{r}
+bind_rows(
+  "k-NN" = predict(knn_fit, un_pinguino) |>
+             bind_cols(predict(knn_fit, un_pinguino, type = "prob")),
+  "Random forest" = predict(rf_fit, un_pinguino) |>
+             bind_cols(predict(rf_fit, un_pinguino, type = "prob")),
+  .id = "modelo"
+)
+```
+
+**Interpretación.** Cada fila es un modelo, con el sexo que predice (`.pred_class`) y la **confianza** que da a cada opción (`.pred_female`, `.pred_male`). Compara ambas filas con el `sex` real de arriba: lo interesante es ver si **coinciden** entre sí y con la realidad. Cuando los dos modelos coinciden con probabilidades altas, el caso es "fácil"; si discrepan o reparten la probabilidad cerca del 50/50, se trata de un pingüino de tamaño **ambiguo**. Recuerda que ninguno vio la columna `sex` de este individuo: solo usaron sus medidas.
+
+## En resumen
+
+En este capítulo profundizaste en la **clasificación**:
+
+- Introdujiste el **preprocesamiento** con **recetas** (`step_normalize`) y los **workflows** que unen receta y modelo.
+- Comparaste tres modelos entendiendo **cómo funciona cada uno** en detalle: **k-NN** (vecinos y distancia), **árbol de decisión** y **random forest** (bagging y voto de muchos árboles).
+- Aprendiste a evaluar más allá de la exactitud, **comparando k-NN y random forest**: **matriz de confusión**, **precisión**, **exhaustividad** y **F1** (con su compromiso), y la **curva ROC** superpuesta con su **AUC**.
+- Clasificaste un pingüino concreto **con los dos modelos**, comparando su predicción y su **probabilidad**.
+
+En el próximo capítulo pasamos a la **regresión predictiva** y a la **validación cruzada**, una forma más robusta de estimar el rendimiento sin depender de una única partición.
+
+## Para practicar
+
+Refuerza la clasificación **cambiando el objetivo y los modelos**:
+
+- **Otra variable objetivo:** en lugar de `sex`, entrena los modelos para predecir si un pingüino es de la especie *Gentoo* o no (crea una variable binaria con `mutate()` y `case_when()`).
+- **Compara motores:** ajusta k-NN, árbol y *random forest* para esa tarea y compáralos con la matriz de confusión y las métricas de precisión, *recall* y F1.
+- **Curva ROC:** dibuja las curvas ROC de dos de tus modelos en el mismo gráfico y compara sus valores de AUC.
+- **Predicción concreta:** inventa las medidas de un pingüino y pide a cada modelo su clase y su probabilidad; discute si coinciden.

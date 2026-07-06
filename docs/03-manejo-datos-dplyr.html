@@ -1,0 +1,1179 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="es" xml:lang="es"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.8.25">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>3&nbsp; Manejo de datos con dplyr – Análisis de datos con R: de la estadística al aprendizaje automático</title>
+<style>
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="./">
+<link href="./03-estadistica-descriptiva.html" rel="next">
+<link href="./02-conceptos-datos.html" rel="prev">
+<script src="site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/axe/axe-check.js" type="module"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-7b89279ff1a6dce999919e0e67d4d9ec.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-ef4d8e9faa04af36b84e1866e7343808.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No se han encontrado resultados",
+    "search-matching-documents-text": "documentos encontrados",
+    "search-copy-link-title": "Copiar el enlace en la búsqueda",
+    "search-hide-matches-text": "Ocultar resultados adicionales",
+    "search-more-match-text": "resultado adicional en este documento",
+    "search-more-matches-text": "resultados adicionales en este documento",
+    "search-clear-button-title": "Borrar",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancelar",
+    "search-submit-button-title": "Enviar",
+    "search-label": "Buscar"
+  }
+}</script>
+<link href="site_libs/pagedtable-1.1/css/pagedtable.css" rel="stylesheet">
+
+<script src="site_libs/pagedtable-1.1/js/pagedtable.js"></script>
+
+
+
+</head>
+
+<body class="nav-sidebar floating quarto-light">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Alternar barra lateral" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./01-introduccion-r.html">Estadística con R</a></li><li class="breadcrumb-item"><a href="./03-manejo-datos-dplyr.html"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Manejo de datos con dplyr</span></a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Alternar barra lateral" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Buscar" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header sidebar-header-stacked">
+      <a href="./index.html" class="sidebar-logo-link">
+      </a>
+    <div class="sidebar-title mb-0 py-0">
+      <a href="./">Análisis de datos con R: de la estadística al aprendizaje automático</a> 
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Buscar"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Prefacio</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true">
+ <span class="menu-text">Estadística con R</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true" aria-label="Alternar sección">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./01-introduccion-r.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">Introducción a R y RStudio</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./02-conceptos-datos.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">Conceptos fundamentales de los datos</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./03-manejo-datos-dplyr.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Manejo de datos con dplyr</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./03-estadistica-descriptiva.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">Estadística descriptiva</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./04-probabilidad-distribuciones.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Probabilidad y distribuciones</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./05-muestreo-estimacion.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Inferencia estadística: muestreo y estimación</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./06-pruebas-hipotesis.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Pruebas de hipótesis</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./07-correlacion-regresion.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Relación entre variables: correlación y regresión</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./08-diseno-experimental.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Diseño experimental</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true">
+ <span class="menu-text">Introducción a la ciencia de datos</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true" aria-label="Alternar sección">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-2" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./09-fundamentos-ml.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">Introducción al aprendizaje automático</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./10-clasificacion.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">11</span>&nbsp; <span class="chapter-title">Modelos de clasificación</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./11-regresion-validacion.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">12</span>&nbsp; <span class="chapter-title">Regresión predictiva y validación</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./12-no-supervisado.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">13</span>&nbsp; <span class="chapter-title">Aprendizaje no supervisado: clustering y PCA</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">En esta página</h2>
+   
+  <ul>
+  <li><a href="#el-pipe-y-los-verbos-en-resumen" id="toc-el-pipe-y-los-verbos-en-resumen" class="nav-link active" data-scroll-target="#el-pipe-y-los-verbos-en-resumen"><span class="header-section-number">3.1</span> El pipe y los verbos, en resumen</a></li>
+  <li><a href="#un-conjunto-de-datos-para-practicar" id="toc-un-conjunto-de-datos-para-practicar" class="nav-link" data-scroll-target="#un-conjunto-de-datos-para-practicar"><span class="header-section-number">3.2</span> Un conjunto de datos para practicar</a></li>
+  <li><a href="#elegir-y-renombrar-columnas" id="toc-elegir-y-renombrar-columnas" class="nav-link" data-scroll-target="#elegir-y-renombrar-columnas"><span class="header-section-number">3.3</span> Elegir y renombrar columnas</a></li>
+  <li><a href="#filtrar-filas" id="toc-filtrar-filas" class="nav-link" data-scroll-target="#filtrar-filas"><span class="header-section-number">3.4</span> Filtrar filas</a></li>
+  <li><a href="#ordenar-filas" id="toc-ordenar-filas" class="nav-link" data-scroll-target="#ordenar-filas"><span class="header-section-number">3.5</span> Ordenar filas</a></li>
+  <li><a href="#crear-y-modificar-columnas" id="toc-crear-y-modificar-columnas" class="nav-link" data-scroll-target="#crear-y-modificar-columnas"><span class="header-section-number">3.6</span> Crear y modificar columnas</a></li>
+  <li><a href="#resumir-con-y-sin-grupos" id="toc-resumir-con-y-sin-grupos" class="nav-link" data-scroll-target="#resumir-con-y-sin-grupos"><span class="header-section-number">3.7</span> Resumir, con y sin grupos</a></li>
+  <li><a href="#tratar-los-valores-faltantes-na" id="toc-tratar-los-valores-faltantes-na" class="nav-link" data-scroll-target="#tratar-los-valores-faltantes-na"><span class="header-section-number">3.8</span> Tratar los valores faltantes (NA)</a>
+  <ul class="collapse">
+  <li><a href="#eliminar-filas-con-drop_na" id="toc-eliminar-filas-con-drop_na" class="nav-link" data-scroll-target="#eliminar-filas-con-drop_na"><span class="header-section-number">3.8.1</span> Eliminar filas con <code>drop_na()</code></a></li>
+  <li><a href="#rellenar-los-faltantes-con-replace_na-o-coalesce" id="toc-rellenar-los-faltantes-con-replace_na-o-coalesce" class="nav-link" data-scroll-target="#rellenar-los-faltantes-con-replace_na-o-coalesce"><span class="header-section-number">3.8.2</span> Rellenar los faltantes con <code>replace_na()</code> o <code>coalesce()</code></a></li>
+  <li><a href="#imputar-un-valor-numérico-con-la-media-o-la-mediana" id="toc-imputar-un-valor-numérico-con-la-media-o-la-mediana" class="nav-link" data-scroll-target="#imputar-un-valor-numérico-con-la-media-o-la-mediana"><span class="header-section-number">3.8.3</span> Imputar un valor numérico con la media o la mediana</a></li>
+  <li><a href="#ignorar-los-na-en-los-cálculos-con-na.rm-true" id="toc-ignorar-los-na-en-los-cálculos-con-na.rm-true" class="nav-link" data-scroll-target="#ignorar-los-na-en-los-cálculos-con-na.rm-true"><span class="header-section-number">3.8.4</span> Ignorar los <code>NA</code> en los cálculos con <code>na.rm = TRUE</code></a></li>
+  </ul></li>
+  <li><a href="#combinar-tablas-los-joins" id="toc-combinar-tablas-los-joins" class="nav-link" data-scroll-target="#combinar-tablas-los-joins"><span class="header-section-number">3.9</span> Combinar tablas: los joins</a></li>
+  <li><a href="#encadenar-todo-un-flujo-real" id="toc-encadenar-todo-un-flujo-real" class="nav-link" data-scroll-target="#encadenar-todo-un-flujo-real"><span class="header-section-number">3.10</span> Encadenar todo: un flujo real</a></li>
+  <li><a href="#en-resumen" id="toc-en-resumen" class="nav-link" data-scroll-target="#en-resumen"><span class="header-section-number">3.11</span> En resumen</a></li>
+  <li><a href="#para-practicar" id="toc-para-practicar" class="nav-link" data-scroll-target="#para-practicar"><span class="header-section-number">3.12</span> Para practicar</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+<div style="text-align:center; margin: 0 0 1.25rem 0; font-size: 0.9rem;">
+  <a href="https://www.linkedin.com/in/diegomauriciogomezlondono/" target="_blank" rel="noopener">
+    <i class="bi bi-linkedin"></i> LinkedIn
+  </a>
+  &nbsp;&nbsp;·&nbsp;&nbsp;
+  <a href="https://scienti.minciencias.gov.co/cvlac/visualizador/generarCurriculoCv.do?cod_rh=0001663750" target="_blank" rel="noopener">
+    <i class="bi bi-person-vcard"></i> CvLAC
+  </a>
+</div>
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./01-introduccion-r.html">Estadística con R</a></li><li class="breadcrumb-item"><a href="./03-manejo-datos-dplyr.html"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Manejo de datos con dplyr</span></a></li></ol></nav>
+<div class="quarto-title">
+<h1 class="title"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Manejo de datos con dplyr</span></h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<p>En el Capítulo 1 conocimos los verbos básicos de <code>dplyr</code>. Aquí vamos <strong>a fondo</strong>: en el análisis de datos real, <strong>preparar y transformar</strong> los datos suele llevar más tiempo que el propio análisis estadístico. Dominar <code>dplyr</code> es, por tanto, una de las habilidades más rentables.</p>
+<p>Para practicar con libertad, en este capítulo <strong>crearemos un pequeño conjunto de datos propio</strong> (además de los pingüinos), lo modificaremos, filtraremos y combinaremos con otra tabla. Así verás cada operación de forma clara y controlada.</p>
+<section id="el-pipe-y-los-verbos-en-resumen" class="level2" data-number="3.1">
+<h2 data-number="3.1" class="anchored" data-anchor-id="el-pipe-y-los-verbos-en-resumen"><span class="header-section-number">3.1</span> El pipe y los verbos, en resumen</h2>
+<p>Recordemos las piezas. El <strong>pipe</strong> <code>|&gt;</code> encadena operaciones (“y luego”), y los <strong>verbos</strong> de <code>dplyr</code> hacen cada tarea:</p>
+<ul>
+<li><code>select()</code> — elegir <strong>columnas</strong>.</li>
+<li><code>filter()</code> — elegir <strong>filas</strong> según una condición.</li>
+<li><code>arrange()</code> — <strong>ordenar</strong> filas.</li>
+<li><code>mutate()</code> — <strong>crear o modificar</strong> columnas.</li>
+<li><code>summarise()</code> — <strong>resumir</strong> en un valor (media, conteo…).</li>
+<li><code>group_by()</code> — hacer lo anterior <strong>por grupos</strong>.</li>
+</ul>
+</section>
+<section id="un-conjunto-de-datos-para-practicar" class="level2" data-number="3.2">
+<h2 data-number="3.2" class="anchored" data-anchor-id="un-conjunto-de-datos-para-practicar"><span class="header-section-number">3.2</span> Un conjunto de datos para practicar</h2>
+<p>Creamos una tabla pequeña con <code>tribble()</code> (una forma cómoda de escribir tablas fila por fila). Incluye a propósito <strong>dos</strong> valores faltantes (<code>NA</code>): uno en una variable <strong>categórica</strong> (<code>sexo</code>) y otro en una variable <strong>numérica</strong> (<code>peso_g</code>), para practicar con ambos casos:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(dplyr)</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>pinguinos_mini <span class="ot">&lt;-</span> <span class="fu">tribble</span>(</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>  <span class="sc">~</span>id, <span class="sc">~</span>especie,    <span class="sc">~</span>isla,       <span class="sc">~</span>sexo,    <span class="sc">~</span>peso_g, <span class="sc">~</span>anio,</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>  <span class="dv">1</span>,   <span class="st">"Adelie"</span>,    <span class="st">"Torgersen"</span>, <span class="st">"macho"</span>,  <span class="dv">3750</span>,    <span class="dv">2007</span>,</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>  <span class="dv">2</span>,   <span class="st">"Adelie"</span>,    <span class="st">"Biscoe"</span>,    <span class="st">"hembra"</span>, <span class="dv">3400</span>,    <span class="dv">2007</span>,</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>  <span class="dv">3</span>,   <span class="st">"Gentoo"</span>,    <span class="st">"Biscoe"</span>,    <span class="st">"macho"</span>,  <span class="dv">5400</span>,    <span class="dv">2008</span>,</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>  <span class="dv">4</span>,   <span class="st">"Gentoo"</span>,    <span class="st">"Biscoe"</span>,    <span class="st">"hembra"</span>, <span class="dv">4800</span>,    <span class="dv">2009</span>,</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>  <span class="dv">5</span>,   <span class="st">"Chinstrap"</span>, <span class="st">"Dream"</span>,     <span class="st">"macho"</span>,  <span class="cn">NA</span>,      <span class="dv">2008</span>,</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>  <span class="dv">6</span>,   <span class="st">"Chinstrap"</span>, <span class="st">"Dream"</span>,     <span class="cn">NA</span>,       <span class="dv">3700</span>,    <span class="dv">2009</span>,</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>  <span class="dv">7</span>,   <span class="st">"Adelie"</span>,    <span class="st">"Dream"</span>,     <span class="st">"hembra"</span>, <span class="dv">3550</span>,    <span class="dv">2009</span></span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>pinguinos_mini</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div data-pagedtable="false">
+  <script data-pagedtable-source="" type="application/json">
+{"columns":[{"label":["id"],"name":[1],"type":["dbl"],"align":["right"]},{"label":["especie"],"name":[2],"type":["chr"],"align":["left"]},{"label":["isla"],"name":[3],"type":["chr"],"align":["left"]},{"label":["sexo"],"name":[4],"type":["chr"],"align":["left"]},{"label":["peso_g"],"name":[5],"type":["dbl"],"align":["right"]},{"label":["anio"],"name":[6],"type":["dbl"],"align":["right"]}],"data":[{"1":"1","2":"Adelie","3":"Torgersen","4":"macho","5":"3750","6":"2007"},{"1":"2","2":"Adelie","3":"Biscoe","4":"hembra","5":"3400","6":"2007"},{"1":"3","2":"Gentoo","3":"Biscoe","4":"macho","5":"5400","6":"2008"},{"1":"4","2":"Gentoo","3":"Biscoe","4":"hembra","5":"4800","6":"2009"},{"1":"5","2":"Chinstrap","3":"Dream","4":"macho","5":"NA","6":"2008"},{"1":"6","2":"Chinstrap","3":"Dream","4":"NA","5":"3700","6":"2009"},{"1":"7","2":"Adelie","3":"Dream","4":"hembra","5":"3550","6":"2009"}],"options":{"columns":{"min":{},"max":[10]},"rows":{"min":[10],"max":[10]},"pages":{}}}
+  </script>
+</div>
+</div>
+</div>
+<p><strong>Interpretación.</strong> Tenemos 7 observaciones y 6 columnas. Hay <strong>dos</strong> faltantes: la fila 6 tiene un <code>NA</code> en <code>sexo</code> (variable categórica) y la fila 5, un <code>NA</code> en <code>peso_g</code> (variable numérica). Los trataremos más adelante. Trabajaremos casi todo el capítulo con esta tabla.</p>
+</section>
+<section id="elegir-y-renombrar-columnas" class="level2" data-number="3.3">
+<h2 data-number="3.3" class="anchored" data-anchor-id="elegir-y-renombrar-columnas"><span class="header-section-number">3.3</span> Elegir y renombrar columnas</h2>
+<p><code>select()</code> elige columnas por nombre. Podemos también <strong>quitar</strong> columnas con el signo menos o <strong>renombrarlas</strong> al vuelo:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Solo tres columnas</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>pinguinos_mini <span class="sc">|&gt;</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(id, especie, peso_g)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div data-pagedtable="false">
+  <script data-pagedtable-source="" type="application/json">
+{"columns":[{"label":["id"],"name":[1],"type":["dbl"],"align":["right"]},{"label":["especie"],"name":[2],"type":["chr"],"align":["left"]},{"label":["peso_g"],"name":[3],"type":["dbl"],"align":["right"]}],"data":[{"1":"1","2":"Adelie","3":"3750"},{"1":"2","2":"Adelie","3":"3400"},{"1":"3","2":"Gentoo","3":"5400"},{"1":"4","2":"Gentoo","3":"4800"},{"1":"5","2":"Chinstrap","3":"NA"},{"1":"6","2":"Chinstrap","3":"3700"},{"1":"7","2":"Adelie","3":"3550"}],"options":{"columns":{"min":{},"max":[10]},"rows":{"min":[10],"max":[10]},"pages":{}}}
+  </script>
+</div>
+</div>
+</div>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Todas MENOS la columna 'anio', y renombrando 'peso_g' a 'masa'</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>pinguinos_mini <span class="sc">|&gt;</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(<span class="sc">-</span>anio) <span class="sc">|&gt;</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">rename</span>(<span class="at">masa =</span> peso_g)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div data-pagedtable="false">
+  <script data-pagedtable-source="" type="application/json">
+{"columns":[{"label":["id"],"name":[1],"type":["dbl"],"align":["right"]},{"label":["especie"],"name":[2],"type":["chr"],"align":["left"]},{"label":["isla"],"name":[3],"type":["chr"],"align":["left"]},{"label":["sexo"],"name":[4],"type":["chr"],"align":["left"]},{"label":["masa"],"name":[5],"type":["dbl"],"align":["right"]}],"data":[{"1":"1","2":"Adelie","3":"Torgersen","4":"macho","5":"3750"},{"1":"2","2":"Adelie","3":"Biscoe","4":"hembra","5":"3400"},{"1":"3","2":"Gentoo","3":"Biscoe","4":"macho","5":"5400"},{"1":"4","2":"Gentoo","3":"Biscoe","4":"hembra","5":"4800"},{"1":"5","2":"Chinstrap","3":"Dream","4":"macho","5":"NA"},{"1":"6","2":"Chinstrap","3":"Dream","4":"NA","5":"3700"},{"1":"7","2":"Adelie","3":"Dream","4":"hembra","5":"3550"}],"options":{"columns":{"min":{},"max":[10]},"rows":{"min":[10],"max":[10]},"pages":{}}}
+  </script>
+</div>
+</div>
+</div>
+<p><strong>Interpretación.</strong> El primer bloque se queda con tres columnas; el segundo elimina <code>anio</code> y cambia el nombre de <code>peso_g</code> a <code>masa</code>. <code>rename()</code> usa la forma <code>nuevo = viejo</code>.</p>
+</section>
+<section id="filtrar-filas" class="level2" data-number="3.4">
+<h2 data-number="3.4" class="anchored" data-anchor-id="filtrar-filas"><span class="header-section-number">3.4</span> Filtrar filas</h2>
+<p><code>filter()</code> conserva las filas que cumplen una condición. Se pueden combinar condiciones con <code>&amp;</code> (y), <code>|</code> (o) y usar ayudantes como <code>%in%</code> (pertenece a un conjunto) o <code>between()</code>:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Pingüinos Adelie</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>pinguinos_mini <span class="sc">|&gt;</span></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(especie <span class="sc">==</span> <span class="st">"Adelie"</span>)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div data-pagedtable="false">
+  <script data-pagedtable-source="" type="application/json">
+{"columns":[{"label":["id"],"name":[1],"type":["dbl"],"align":["right"]},{"label":["especie"],"name":[2],"type":["chr"],"align":["left"]},{"label":["isla"],"name":[3],"type":["chr"],"align":["left"]},{"label":["sexo"],"name":[4],"type":["chr"],"align":["left"]},{"label":["peso_g"],"name":[5],"type":["dbl"],"align":["right"]},{"label":["anio"],"name":[6],"type":["dbl"],"align":["right"]}],"data":[{"1":"1","2":"Adelie","3":"Torgersen","4":"macho","5":"3750","6":"2007"},{"1":"2","2":"Adelie","3":"Biscoe","4":"hembra","5":"3400","6":"2007"},{"1":"7","2":"Adelie","3":"Dream","4":"hembra","5":"3550","6":"2009"}],"options":{"columns":{"min":{},"max":[10]},"rows":{"min":[10],"max":[10]},"pages":{}}}
+  </script>
+</div>
+</div>
+</div>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Machos que pesan más de 3800 g</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>pinguinos_mini <span class="sc">|&gt;</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(sexo <span class="sc">==</span> <span class="st">"macho"</span> <span class="sc">&amp;</span> peso_g <span class="sc">&gt;</span> <span class="dv">3800</span>)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div data-pagedtable="false">
+  <script data-pagedtable-source="" type="application/json">
+{"columns":[{"label":["id"],"name":[1],"type":["dbl"],"align":["right"]},{"label":["especie"],"name":[2],"type":["chr"],"align":["left"]},{"label":["isla"],"name":[3],"type":["chr"],"align":["left"]},{"label":["sexo"],"name":[4],"type":["chr"],"align":["left"]},{"label":["peso_g"],"name":[5],"type":["dbl"],"align":["right"]},{"label":["anio"],"name":[6],"type":["dbl"],"align":["right"]}],"data":[{"1":"3","2":"Gentoo","3":"Biscoe","4":"macho","5":"5400","6":"2008"}],"options":{"columns":{"min":{},"max":[10]},"rows":{"min":[10],"max":[10]},"pages":{}}}
+  </script>
+</div>
+</div>
+</div>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Los que están en Biscoe o Dream</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>pinguinos_mini <span class="sc">|&gt;</span></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(isla <span class="sc">%in%</span> <span class="fu">c</span>(<span class="st">"Biscoe"</span>, <span class="st">"Dream"</span>))</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div data-pagedtable="false">
+  <script data-pagedtable-source="" type="application/json">
+{"columns":[{"label":["id"],"name":[1],"type":["dbl"],"align":["right"]},{"label":["especie"],"name":[2],"type":["chr"],"align":["left"]},{"label":["isla"],"name":[3],"type":["chr"],"align":["left"]},{"label":["sexo"],"name":[4],"type":["chr"],"align":["left"]},{"label":["peso_g"],"name":[5],"type":["dbl"],"align":["right"]},{"label":["anio"],"name":[6],"type":["dbl"],"align":["right"]}],"data":[{"1":"2","2":"Adelie","3":"Biscoe","4":"hembra","5":"3400","6":"2007"},{"1":"3","2":"Gentoo","3":"Biscoe","4":"macho","5":"5400","6":"2008"},{"1":"4","2":"Gentoo","3":"Biscoe","4":"hembra","5":"4800","6":"2009"},{"1":"5","2":"Chinstrap","3":"Dream","4":"macho","5":"NA","6":"2008"},{"1":"6","2":"Chinstrap","3":"Dream","4":"NA","5":"3700","6":"2009"},{"1":"7","2":"Adelie","3":"Dream","4":"hembra","5":"3550","6":"2009"}],"options":{"columns":{"min":{},"max":[10]},"rows":{"min":[10],"max":[10]},"pages":{}}}
+  </script>
+</div>
+</div>
+</div>
+<p><strong>Interpretación.</strong> Cada <code>filter()</code> devuelve solo las filas que cumplen la condición. Fíjate en el doble igual <code>==</code> para comparar (no confundir con <code>=</code>) y en <code>%in%</code>, muy cómodo para “que esté en esta lista de valores”.</p>
+</section>
+<section id="ordenar-filas" class="level2" data-number="3.5">
+<h2 data-number="3.5" class="anchored" data-anchor-id="ordenar-filas"><span class="header-section-number">3.5</span> Ordenar filas</h2>
+<p><code>arrange()</code> ordena de menor a mayor; con <code>desc()</code>, de mayor a menor:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="co"># De más pesado a menos pesado</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>pinguinos_mini <span class="sc">|&gt;</span></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">arrange</span>(<span class="fu">desc</span>(peso_g))</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div data-pagedtable="false">
+  <script data-pagedtable-source="" type="application/json">
+{"columns":[{"label":["id"],"name":[1],"type":["dbl"],"align":["right"]},{"label":["especie"],"name":[2],"type":["chr"],"align":["left"]},{"label":["isla"],"name":[3],"type":["chr"],"align":["left"]},{"label":["sexo"],"name":[4],"type":["chr"],"align":["left"]},{"label":["peso_g"],"name":[5],"type":["dbl"],"align":["right"]},{"label":["anio"],"name":[6],"type":["dbl"],"align":["right"]}],"data":[{"1":"3","2":"Gentoo","3":"Biscoe","4":"macho","5":"5400","6":"2008"},{"1":"4","2":"Gentoo","3":"Biscoe","4":"hembra","5":"4800","6":"2009"},{"1":"1","2":"Adelie","3":"Torgersen","4":"macho","5":"3750","6":"2007"},{"1":"6","2":"Chinstrap","3":"Dream","4":"NA","5":"3700","6":"2009"},{"1":"7","2":"Adelie","3":"Dream","4":"hembra","5":"3550","6":"2009"},{"1":"2","2":"Adelie","3":"Biscoe","4":"hembra","5":"3400","6":"2007"},{"1":"5","2":"Chinstrap","3":"Dream","4":"macho","5":"NA","6":"2008"}],"options":{"columns":{"min":{},"max":[10]},"rows":{"min":[10],"max":[10]},"pages":{}}}
+  </script>
+</div>
+</div>
+</div>
+<p><strong>Interpretación.</strong> La tabla queda ordenada por <code>peso_g</code> en orden descendente. Ordenar es útil para inspeccionar extremos (los más grandes, los más pequeños). Fíjate en que la fila con <code>peso_g</code> faltante (<code>NA</code>) queda <strong>al final</strong>: al ordenar, R coloca siempre los <code>NA</code> en el último lugar.</p>
+</section>
+<section id="crear-y-modificar-columnas" class="level2" data-number="3.6">
+<h2 data-number="3.6" class="anchored" data-anchor-id="crear-y-modificar-columnas"><span class="header-section-number">3.6</span> Crear y modificar columnas</h2>
+<p><code>mutate()</code> añade columnas nuevas o cambia las existentes. Para asignar valores según condiciones, <code>case_when()</code> es la herramienta ideal:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>pinguinos_mini <span class="sc">|&gt;</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>    <span class="at">peso_kg =</span> peso_g <span class="sc">/</span> <span class="dv">1000</span>,                         <span class="co"># nueva columna en kilogramos</span></span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">tamano  =</span> <span class="fu">case_when</span>(                             <span class="co"># categoría según el peso</span></span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>      <span class="fu">is.na</span>(peso_g)            <span class="sc">~</span> <span class="cn">NA_character_</span>,       <span class="co"># si falta el peso, no clasificamos</span></span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>      peso_g <span class="sc">&lt;</span> <span class="dv">3600</span>            <span class="sc">~</span> <span class="st">"pequeño"</span>,</span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a>      peso_g <span class="sc">&lt;</span> <span class="dv">4500</span>            <span class="sc">~</span> <span class="st">"mediano"</span>,</span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a>      <span class="cn">TRUE</span>                     <span class="sc">~</span> <span class="st">"grande"</span>            <span class="co"># el resto</span></span>
+<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a>  )</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div data-pagedtable="false">
+  <script data-pagedtable-source="" type="application/json">
+{"columns":[{"label":["id"],"name":[1],"type":["dbl"],"align":["right"]},{"label":["especie"],"name":[2],"type":["chr"],"align":["left"]},{"label":["isla"],"name":[3],"type":["chr"],"align":["left"]},{"label":["sexo"],"name":[4],"type":["chr"],"align":["left"]},{"label":["peso_g"],"name":[5],"type":["dbl"],"align":["right"]},{"label":["anio"],"name":[6],"type":["dbl"],"align":["right"]},{"label":["peso_kg"],"name":[7],"type":["dbl"],"align":["right"]},{"label":["tamano"],"name":[8],"type":["chr"],"align":["left"]}],"data":[{"1":"1","2":"Adelie","3":"Torgersen","4":"macho","5":"3750","6":"2007","7":"3.75","8":"mediano"},{"1":"2","2":"Adelie","3":"Biscoe","4":"hembra","5":"3400","6":"2007","7":"3.40","8":"pequeño"},{"1":"3","2":"Gentoo","3":"Biscoe","4":"macho","5":"5400","6":"2008","7":"5.40","8":"grande"},{"1":"4","2":"Gentoo","3":"Biscoe","4":"hembra","5":"4800","6":"2009","7":"4.80","8":"grande"},{"1":"5","2":"Chinstrap","3":"Dream","4":"macho","5":"NA","6":"2008","7":"NA","8":"NA"},{"1":"6","2":"Chinstrap","3":"Dream","4":"NA","5":"3700","6":"2009","7":"3.70","8":"mediano"},{"1":"7","2":"Adelie","3":"Dream","4":"hembra","5":"3550","6":"2009","7":"3.55","8":"pequeño"}],"options":{"columns":{"min":{},"max":[10]},"rows":{"min":[10],"max":[10]},"pages":{}}}
+  </script>
+</div>
+</div>
+</div>
+<p><strong>Interpretación.</strong> Añadimos <code>peso_kg</code> (una transformación simple) y <code>tamano</code>, una <strong>variable categórica</strong> creada por reglas: <code>case_when()</code> evalúa las condiciones en orden y asigna la primera que se cumple; el <code>TRUE</code> final recoge “todos los demás”. La primera regla, <code>is.na(peso_g) ~ NA_character_</code>, evita clasificar cuando el peso falta: sin ella, la fila sin peso caería en el <code>TRUE</code> final y quedaría etiquetada por error como “grande”.</p>
+</section>
+<section id="resumir-con-y-sin-grupos" class="level2" data-number="3.7">
+<h2 data-number="3.7" class="anchored" data-anchor-id="resumir-con-y-sin-grupos"><span class="header-section-number">3.7</span> Resumir, con y sin grupos</h2>
+<p><code>summarise()</code> colapsa muchas filas en un resumen. Combinado con <code>group_by()</code>, lo hace <strong>por grupo</strong>. <code>n()</code> cuenta filas:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Resumen global</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>pinguinos_mini <span class="sc">|&gt;</span></span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(</span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">n           =</span> <span class="fu">n</span>(),</span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">peso_medio  =</span> <span class="fu">mean</span>(peso_g),</span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">peso_max    =</span> <span class="fu">max</span>(peso_g)</span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a>  )</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div data-pagedtable="false">
+  <script data-pagedtable-source="" type="application/json">
+{"columns":[{"label":["n"],"name":[1],"type":["int"],"align":["right"]},{"label":["peso_medio"],"name":[2],"type":["dbl"],"align":["right"]},{"label":["peso_max"],"name":[3],"type":["dbl"],"align":["right"]}],"data":[{"1":"7","2":"NA","3":"NA"}],"options":{"columns":{"min":{},"max":[10]},"rows":{"min":[10],"max":[10]},"pages":{}}}
+  </script>
+</div>
+</div>
+</div>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Lo mismo, pero por especie</span></span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>pinguinos_mini <span class="sc">|&gt;</span></span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(especie) <span class="sc">|&gt;</span></span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(</span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">n          =</span> <span class="fu">n</span>(),</span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">peso_medio =</span> <span class="fu">mean</span>(peso_g)</span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a>  )</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div data-pagedtable="false">
+  <script data-pagedtable-source="" type="application/json">
+{"columns":[{"label":["especie"],"name":[1],"type":["chr"],"align":["left"]},{"label":["n"],"name":[2],"type":["int"],"align":["right"]},{"label":["peso_medio"],"name":[3],"type":["dbl"],"align":["right"]}],"data":[{"1":"Adelie","2":"3","3":"3566.667"},{"1":"Chinstrap","2":"2","3":"NA"},{"1":"Gentoo","2":"2","3":"5100.000"}],"options":{"columns":{"min":{},"max":[10]},"rows":{"min":[10],"max":[10]},"pages":{}}}
+  </script>
+</div>
+</div>
+</div>
+<p><strong>Interpretación.</strong> El primer resumen da una sola fila para todos los datos; el segundo, una fila <strong>por especie</strong>. <code>group_by()</code> no cambia los datos a la vista, pero hace que <code>summarise()</code> (y otros verbos) actúen dentro de cada grupo.</p>
+<p>Quizá notaste que <code>peso_medio</code> y <code>peso_max</code> aparecen como <code>NA</code>. No es un error: como <code>peso_g</code> contiene un valor faltante, cualquier cálculo que lo incluya se “contamina” y devuelve <code>NA</code>. En el resumen por especie ocurre lo mismo con <em>Chinstrap</em>, el grupo que contiene ese faltante. Aprenderemos a resolverlo en la siguiente sección.</p>
+<p>Para contar rápidamente cuántas filas hay por categoría, existe el atajo <code>count()</code>:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>pinguinos_mini <span class="sc">|&gt;</span></span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">count</span>(isla)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div data-pagedtable="false">
+  <script data-pagedtable-source="" type="application/json">
+{"columns":[{"label":["isla"],"name":[1],"type":["chr"],"align":["left"]},{"label":["n"],"name":[2],"type":["int"],"align":["right"]}],"data":[{"1":"Biscoe","2":"3"},{"1":"Dream","2":"3"},{"1":"Torgersen","2":"1"}],"options":{"columns":{"min":{},"max":[10]},"rows":{"min":[10],"max":[10]},"pages":{}}}
+  </script>
+</div>
+</div>
+</div>
+</section>
+<section id="tratar-los-valores-faltantes-na" class="level2" data-number="3.8">
+<h2 data-number="3.8" class="anchored" data-anchor-id="tratar-los-valores-faltantes-na"><span class="header-section-number">3.8</span> Tratar los valores faltantes (NA)</h2>
+<p>Recuerda que nuestra tabla tiene <strong>dos</strong> faltantes: uno en <code>sexo</code> (categórico) y otro en <code>peso_g</code> (numérico). Muchas funciones se “contaminan” con <code>NA</code>, así que conviene gestionarlos. Empecemos por <strong>contarlos</strong> en cada columna:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Cuántos NA hay en cada columna con faltantes</span></span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>pinguinos_mini <span class="sc">|&gt;</span></span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(</span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">faltantes_sexo =</span> <span class="fu">sum</span>(<span class="fu">is.na</span>(sexo)),</span>
+<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">faltantes_peso =</span> <span class="fu">sum</span>(<span class="fu">is.na</span>(peso_g))</span>
+<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a>  )</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div data-pagedtable="false">
+  <script data-pagedtable-source="" type="application/json">
+{"columns":[{"label":["faltantes_sexo"],"name":[1],"type":["int"],"align":["right"]},{"label":["faltantes_peso"],"name":[2],"type":["int"],"align":["right"]}],"data":[{"1":"1","2":"1"}],"options":{"columns":{"min":{},"max":[10]},"rows":{"min":[10],"max":[10]},"pages":{}}}
+  </script>
+</div>
+</div>
+</div>
+<p><strong>Interpretación.</strong> <code>is.na()</code> marca los faltantes y <code>sum(is.na(...))</code> los cuenta: hay uno en cada columna, dos en total.</p>
+<p>La forma más directa de deshacerse de ellos es <strong>filtrar</strong> las filas afectadas. Por ejemplo, quedarnos solo con las filas que tienen <code>sexo</code> registrado:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Quedarnos solo con las filas que SÍ tienen sexo registrado</span></span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>pinguinos_mini <span class="sc">|&gt;</span></span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(<span class="sc">!</span><span class="fu">is.na</span>(sexo))</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div data-pagedtable="false">
+  <script data-pagedtable-source="" type="application/json">
+{"columns":[{"label":["id"],"name":[1],"type":["dbl"],"align":["right"]},{"label":["especie"],"name":[2],"type":["chr"],"align":["left"]},{"label":["isla"],"name":[3],"type":["chr"],"align":["left"]},{"label":["sexo"],"name":[4],"type":["chr"],"align":["left"]},{"label":["peso_g"],"name":[5],"type":["dbl"],"align":["right"]},{"label":["anio"],"name":[6],"type":["dbl"],"align":["right"]}],"data":[{"1":"1","2":"Adelie","3":"Torgersen","4":"macho","5":"3750","6":"2007"},{"1":"2","2":"Adelie","3":"Biscoe","4":"hembra","5":"3400","6":"2007"},{"1":"3","2":"Gentoo","3":"Biscoe","4":"macho","5":"5400","6":"2008"},{"1":"4","2":"Gentoo","3":"Biscoe","4":"hembra","5":"4800","6":"2009"},{"1":"5","2":"Chinstrap","3":"Dream","4":"macho","5":"NA","6":"2008"},{"1":"7","2":"Adelie","3":"Dream","4":"hembra","5":"3550","6":"2009"}],"options":{"columns":{"min":{},"max":[10]},"rows":{"min":[10],"max":[10]},"pages":{}}}
+  </script>
+</div>
+</div>
+</div>
+<p><strong>Interpretación.</strong> <code>filter(!is.na(...))</code> conserva las filas <strong>sin</strong> faltante en esa columna. Es una versión más <strong>selectiva</strong> que el <code>na.omit()</code> global que usamos con los pingüinos, porque decides <strong>en qué columna</strong> te importa el faltante.</p>
+<p>Además de filtrarlos, hay otras formas sencillas y muy habituales de tratar los <code>NA</code>.</p>
+<section id="eliminar-filas-con-drop_na" class="level3" data-number="3.8.1">
+<h3 data-number="3.8.1" class="anchored" data-anchor-id="eliminar-filas-con-drop_na"><span class="header-section-number">3.8.1</span> Eliminar filas con <code>drop_na()</code></h3>
+<p>El paquete <code>tidyr</code> ofrece <code>drop_na()</code>, que elimina las filas con faltantes de forma más legible que <code>filter(!is.na(...))</code>. Sin argumentos quita las filas con <code>NA</code> en <strong>cualquier</strong> columna; con un nombre de columna, solo mira <strong>esa</strong> columna:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb14"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(tidyr)</span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a><span class="co"># Quitar filas con NA en cualquier columna</span></span>
+<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a>pinguinos_mini <span class="sc">|&gt;</span></span>
+<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">drop_na</span>()</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div data-pagedtable="false">
+  <script data-pagedtable-source="" type="application/json">
+{"columns":[{"label":["id"],"name":[1],"type":["dbl"],"align":["right"]},{"label":["especie"],"name":[2],"type":["chr"],"align":["left"]},{"label":["isla"],"name":[3],"type":["chr"],"align":["left"]},{"label":["sexo"],"name":[4],"type":["chr"],"align":["left"]},{"label":["peso_g"],"name":[5],"type":["dbl"],"align":["right"]},{"label":["anio"],"name":[6],"type":["dbl"],"align":["right"]}],"data":[{"1":"1","2":"Adelie","3":"Torgersen","4":"macho","5":"3750","6":"2007"},{"1":"2","2":"Adelie","3":"Biscoe","4":"hembra","5":"3400","6":"2007"},{"1":"3","2":"Gentoo","3":"Biscoe","4":"macho","5":"5400","6":"2008"},{"1":"4","2":"Gentoo","3":"Biscoe","4":"hembra","5":"4800","6":"2009"},{"1":"7","2":"Adelie","3":"Dream","4":"hembra","5":"3550","6":"2009"}],"options":{"columns":{"min":{},"max":[10]},"rows":{"min":[10],"max":[10]},"pages":{}}}
+  </script>
+</div>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Quitar filas con NA solo en 'sexo'</span></span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>pinguinos_mini <span class="sc">|&gt;</span></span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">drop_na</span>(sexo)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div data-pagedtable="false">
+  <script data-pagedtable-source="" type="application/json">
+{"columns":[{"label":["id"],"name":[1],"type":["dbl"],"align":["right"]},{"label":["especie"],"name":[2],"type":["chr"],"align":["left"]},{"label":["isla"],"name":[3],"type":["chr"],"align":["left"]},{"label":["sexo"],"name":[4],"type":["chr"],"align":["left"]},{"label":["peso_g"],"name":[5],"type":["dbl"],"align":["right"]},{"label":["anio"],"name":[6],"type":["dbl"],"align":["right"]}],"data":[{"1":"1","2":"Adelie","3":"Torgersen","4":"macho","5":"3750","6":"2007"},{"1":"2","2":"Adelie","3":"Biscoe","4":"hembra","5":"3400","6":"2007"},{"1":"3","2":"Gentoo","3":"Biscoe","4":"macho","5":"5400","6":"2008"},{"1":"4","2":"Gentoo","3":"Biscoe","4":"hembra","5":"4800","6":"2009"},{"1":"5","2":"Chinstrap","3":"Dream","4":"macho","5":"NA","6":"2008"},{"1":"7","2":"Adelie","3":"Dream","4":"hembra","5":"3550","6":"2009"}],"options":{"columns":{"min":{},"max":[10]},"rows":{"min":[10],"max":[10]},"pages":{}}}
+  </script>
+</div>
+</div>
+</div>
+<p><strong>Interpretación.</strong> Ahora las dos versiones <strong>difieren</strong>: <code>drop_na()</code> elimina las filas 5 y 6 (una por el <code>peso_g</code> faltante y otra por el <code>sexo</code> faltante) y deja 5 filas, mientras que <code>drop_na(sexo)</code> solo mira la columna <code>sexo</code>, elimina únicamente la fila 6 y conserva 6. Esto muestra por qué <code>drop_na(columna)</code> es más <strong>conservador</strong>: no descarta una fila por tener un <code>NA</code> en otra columna que quizá no te interesa.</p>
+</section>
+<section id="rellenar-los-faltantes-con-replace_na-o-coalesce" class="level3" data-number="3.8.2">
+<h3 data-number="3.8.2" class="anchored" data-anchor-id="rellenar-los-faltantes-con-replace_na-o-coalesce"><span class="header-section-number">3.8.2</span> Rellenar los faltantes con <code>replace_na()</code> o <code>coalesce()</code></h3>
+<p>A veces no quieres <strong>borrar</strong> las filas, sino <strong>rellenar</strong> el hueco con un valor. Para eso están <code>replace_na()</code> (de <code>tidyr</code>) y <code>coalesce()</code> (de <code>dplyr</code>):</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb16"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Sustituir el NA de sexo por la etiqueta "desconocido"</span></span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a>pinguinos_mini <span class="sc">|&gt;</span></span>
+<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">sexo =</span> <span class="fu">replace_na</span>(sexo, <span class="st">"desconocido"</span>))</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div data-pagedtable="false">
+  <script data-pagedtable-source="" type="application/json">
+{"columns":[{"label":["id"],"name":[1],"type":["dbl"],"align":["right"]},{"label":["especie"],"name":[2],"type":["chr"],"align":["left"]},{"label":["isla"],"name":[3],"type":["chr"],"align":["left"]},{"label":["sexo"],"name":[4],"type":["chr"],"align":["left"]},{"label":["peso_g"],"name":[5],"type":["dbl"],"align":["right"]},{"label":["anio"],"name":[6],"type":["dbl"],"align":["right"]}],"data":[{"1":"1","2":"Adelie","3":"Torgersen","4":"macho","5":"3750","6":"2007"},{"1":"2","2":"Adelie","3":"Biscoe","4":"hembra","5":"3400","6":"2007"},{"1":"3","2":"Gentoo","3":"Biscoe","4":"macho","5":"5400","6":"2008"},{"1":"4","2":"Gentoo","3":"Biscoe","4":"hembra","5":"4800","6":"2009"},{"1":"5","2":"Chinstrap","3":"Dream","4":"macho","5":"NA","6":"2008"},{"1":"6","2":"Chinstrap","3":"Dream","4":"desconocido","5":"3700","6":"2009"},{"1":"7","2":"Adelie","3":"Dream","4":"hembra","5":"3550","6":"2009"}],"options":{"columns":{"min":{},"max":[10]},"rows":{"min":[10],"max":[10]},"pages":{}}}
+  </script>
+</div>
+</div>
+</div>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb17"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="co"># coalesce() toma el primer valor no-NA; útil para poner un valor por defecto</span></span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a>pinguinos_mini <span class="sc">|&gt;</span></span>
+<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">sexo =</span> <span class="fu">coalesce</span>(sexo, <span class="st">"desconocido"</span>))</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div data-pagedtable="false">
+  <script data-pagedtable-source="" type="application/json">
+{"columns":[{"label":["id"],"name":[1],"type":["dbl"],"align":["right"]},{"label":["especie"],"name":[2],"type":["chr"],"align":["left"]},{"label":["isla"],"name":[3],"type":["chr"],"align":["left"]},{"label":["sexo"],"name":[4],"type":["chr"],"align":["left"]},{"label":["peso_g"],"name":[5],"type":["dbl"],"align":["right"]},{"label":["anio"],"name":[6],"type":["dbl"],"align":["right"]}],"data":[{"1":"1","2":"Adelie","3":"Torgersen","4":"macho","5":"3750","6":"2007"},{"1":"2","2":"Adelie","3":"Biscoe","4":"hembra","5":"3400","6":"2007"},{"1":"3","2":"Gentoo","3":"Biscoe","4":"macho","5":"5400","6":"2008"},{"1":"4","2":"Gentoo","3":"Biscoe","4":"hembra","5":"4800","6":"2009"},{"1":"5","2":"Chinstrap","3":"Dream","4":"macho","5":"NA","6":"2008"},{"1":"6","2":"Chinstrap","3":"Dream","4":"desconocido","5":"3700","6":"2009"},{"1":"7","2":"Adelie","3":"Dream","4":"hembra","5":"3550","6":"2009"}],"options":{"columns":{"min":{},"max":[10]},"rows":{"min":[10],"max":[10]},"pages":{}}}
+  </script>
+</div>
+</div>
+</div>
+<p><strong>Interpretación.</strong> Ambas reemplazan el faltante por <code>"desconocido"</code>. <code>replace_na()</code> está pensada justo para eso; <code>coalesce()</code> es más general: devuelve el <strong>primer valor no faltante</strong> de los que le pases, así que sirve tanto para un valor fijo como para “usa esta columna y, si falta, usa esta otra”. Rellenar con una etiqueta funciona bien con variables <strong>categóricas</strong>; para las <strong>numéricas</strong> conviene otra técnica, que vemos a continuación.</p>
+</section>
+<section id="imputar-un-valor-numérico-con-la-media-o-la-mediana" class="level3" data-number="3.8.3">
+<h3 data-number="3.8.3" class="anchored" data-anchor-id="imputar-un-valor-numérico-con-la-media-o-la-mediana"><span class="header-section-number">3.8.3</span> Imputar un valor numérico con la media o la mediana</h3>
+<p>Poner una etiqueta de texto no sirve para una variable numérica como <code>peso_g</code>. La técnica habitual y <strong>probada</strong> para un faltante numérico es la <strong>imputación</strong>: sustituirlo por un valor representativo del resto de los datos, normalmente la <strong>media</strong> o la <strong>mediana</strong>. Así no perdemos la fila y las comparaciones entre pesos siguen teniendo sentido.</p>
+<p>Primero calculamos ese valor de referencia (ignorando el propio faltante con <code>na.rm = TRUE</code>):</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb18"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a>peso_medio   <span class="ot">&lt;-</span> <span class="fu">mean</span>(pinguinos_mini<span class="sc">$</span>peso_g, <span class="at">na.rm =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a>peso_mediana <span class="ot">&lt;-</span> <span class="fu">median</span>(pinguinos_mini<span class="sc">$</span>peso_g, <span class="at">na.rm =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-4"><a href="#cb18-4" aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="at">media =</span> peso_medio, <span class="at">mediana =</span> peso_mediana)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>  media mediana 
+   4100    3725 </code></pre>
+</div>
+</div>
+<p>Ahora sustituimos el <code>NA</code> de <code>peso_g</code> por la <strong>mediana</strong> con <code>coalesce()</code> (también valdría <code>replace_na()</code>):</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb20"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a>pinguinos_imputado <span class="ot">&lt;-</span> pinguinos_mini <span class="sc">|&gt;</span></span>
+<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">peso_g =</span> <span class="fu">coalesce</span>(peso_g, peso_mediana))</span>
+<span id="cb20-3"><a href="#cb20-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb20-4"><a href="#cb20-4" aria-hidden="true" tabindex="-1"></a>pinguinos_imputado</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div data-pagedtable="false">
+  <script data-pagedtable-source="" type="application/json">
+{"columns":[{"label":["id"],"name":[1],"type":["dbl"],"align":["right"]},{"label":["especie"],"name":[2],"type":["chr"],"align":["left"]},{"label":["isla"],"name":[3],"type":["chr"],"align":["left"]},{"label":["sexo"],"name":[4],"type":["chr"],"align":["left"]},{"label":["peso_g"],"name":[5],"type":["dbl"],"align":["right"]},{"label":["anio"],"name":[6],"type":["dbl"],"align":["right"]}],"data":[{"1":"1","2":"Adelie","3":"Torgersen","4":"macho","5":"3750","6":"2007"},{"1":"2","2":"Adelie","3":"Biscoe","4":"hembra","5":"3400","6":"2007"},{"1":"3","2":"Gentoo","3":"Biscoe","4":"macho","5":"5400","6":"2008"},{"1":"4","2":"Gentoo","3":"Biscoe","4":"hembra","5":"4800","6":"2009"},{"1":"5","2":"Chinstrap","3":"Dream","4":"macho","5":"3725","6":"2008"},{"1":"6","2":"Chinstrap","3":"Dream","4":"NA","5":"3700","6":"2009"},{"1":"7","2":"Adelie","3":"Dream","4":"hembra","5":"3550","6":"2009"}],"options":{"columns":{"min":{},"max":[10]},"rows":{"min":[10],"max":[10]},"pages":{}}}
+  </script>
+</div>
+</div>
+</div>
+<p><strong>Interpretación.</strong> La fila que antes tenía el peso faltante ahora lleva el valor de la mediana (3725 g), y la tabla queda <strong>completa</strong>: ya podemos calcular medias por grupo o comparar pesos sin que aparezca ningún <code>NA</code>.</p>
+<p>¿Media o mediana? Las dos son válidas, pero la <strong>mediana</strong> suele preferirse cuando hay valores extremos, porque no se deja arrastrar por ellos. Aquí, por ejemplo, los pingüinos <em>Gentoo</em> son mucho más pesados que el resto: eso empuja la <strong>media</strong> hacia arriba (4100 g) frente a una <strong>mediana</strong> más típica (3725 g). Por eso, para imputar un peso “corriente”, la mediana es la opción más segura.</p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Nota</span>Imputar no es inventar
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>La imputación es una solución práctica, pero introduce un valor que no se midió. Cuando hay <strong>muchos</strong> faltantes conviene documentarlo e incluso usar métodos más avanzados; con <strong>uno o pocos</strong>, sustituir por la mediana es una estrategia sencilla y aceptada.</p>
+</div>
+</div>
+</section>
+<section id="ignorar-los-na-en-los-cálculos-con-na.rm-true" class="level3" data-number="3.8.4">
+<h3 data-number="3.8.4" class="anchored" data-anchor-id="ignorar-los-na-en-los-cálculos-con-na.rm-true"><span class="header-section-number">3.8.4</span> Ignorar los <code>NA</code> en los cálculos con <code>na.rm = TRUE</code></h3>
+<p>Muchas funciones de resumen (<code>mean()</code>, <code>sd()</code>, <code>sum()</code>, <code>min()</code>…) devuelven <code>NA</code> si la variable contiene algún faltante. La solución más simple es pedirles que <strong>ignoren</strong> los <code>NA</code> con el argumento <code>na.rm = TRUE</code> (<em>remove NA</em>), sin tener que tocar los datos:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb21"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a>pinguinos_mini <span class="sc">|&gt;</span></span>
+<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(</span>
+<span id="cb21-3"><a href="#cb21-3" aria-hidden="true" tabindex="-1"></a>    <span class="at">peso_sin_narm =</span> <span class="fu">mean</span>(peso_g),               <span class="co"># da NA: peso_g tiene un faltante</span></span>
+<span id="cb21-4"><a href="#cb21-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">peso_con_narm =</span> <span class="fu">mean</span>(peso_g, <span class="at">na.rm =</span> <span class="cn">TRUE</span>)   <span class="co"># ignora el faltante y calcula</span></span>
+<span id="cb21-5"><a href="#cb21-5" aria-hidden="true" tabindex="-1"></a>  )</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div data-pagedtable="false">
+  <script data-pagedtable-source="" type="application/json">
+{"columns":[{"label":["peso_sin_narm"],"name":[1],"type":["dbl"],"align":["right"]},{"label":["peso_con_narm"],"name":[2],"type":["dbl"],"align":["right"]}],"data":[{"1":"NA","2":"4100"}],"options":{"columns":{"min":{},"max":[10]},"rows":{"min":[10],"max":[10]},"pages":{}}}
+  </script>
+</div>
+</div>
+</div>
+<p><strong>Interpretación.</strong> La primera columna sale <code>NA</code> porque <code>peso_g</code> tiene un faltante; la segunda, con <code>na.rm = TRUE</code>, lo ignora y calcula la media con los valores disponibles. <code>na.rm = TRUE</code> no modifica la tabla: solo le dice a la función de resumen que <strong>calcule con lo que hay</strong>. Es la forma más rápida de obtener una media, una suma o una desviación cuando no quieres eliminar filas ni rellenar valores.</p>
+<p>En resumen, tienes varias estrategias sencillas según lo que necesites: <strong>contar</strong> los <code>NA</code> (<code>sum(is.na())</code>), <strong>eliminar</strong> las filas (<code>filter(!is.na())</code> o <code>drop_na()</code>), <strong>rellenar</strong> el hueco con una etiqueta (<code>replace_na()</code>, <code>coalesce()</code>), <strong>imputar</strong> un valor numérico con la media o la mediana, o <strong>ignorarlos</strong> al calcular (<code>na.rm = TRUE</code>).</p>
+</section>
+</section>
+<section id="combinar-tablas-los-joins" class="level2" data-number="3.9">
+<h2 data-number="3.9" class="anchored" data-anchor-id="combinar-tablas-los-joins"><span class="header-section-number">3.9</span> Combinar tablas: los joins</h2>
+<p>En la práctica, la información suele estar <strong>repartida en varias tablas</strong> que hay que <strong>unir</strong>. Creemos una segunda tabla con datos de cada isla:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb22"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a>info_islas <span class="ot">&lt;-</span> <span class="fu">tribble</span>(</span>
+<span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a>  <span class="sc">~</span>isla,       <span class="sc">~</span>region,  <span class="sc">~</span>protegida,</span>
+<span id="cb22-3"><a href="#cb22-3" aria-hidden="true" tabindex="-1"></a>  <span class="st">"Biscoe"</span>,    <span class="st">"Sur"</span>,    <span class="cn">TRUE</span>,</span>
+<span id="cb22-4"><a href="#cb22-4" aria-hidden="true" tabindex="-1"></a>  <span class="st">"Dream"</span>,     <span class="st">"Centro"</span>, <span class="cn">TRUE</span>,</span>
+<span id="cb22-5"><a href="#cb22-5" aria-hidden="true" tabindex="-1"></a>  <span class="st">"Torgersen"</span>, <span class="st">"Norte"</span>,  <span class="cn">FALSE</span></span>
+<span id="cb22-6"><a href="#cb22-6" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb22-7"><a href="#cb22-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-8"><a href="#cb22-8" aria-hidden="true" tabindex="-1"></a>info_islas</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div data-pagedtable="false">
+  <script data-pagedtable-source="" type="application/json">
+{"columns":[{"label":["isla"],"name":[1],"type":["chr"],"align":["left"]},{"label":["region"],"name":[2],"type":["chr"],"align":["left"]},{"label":["protegida"],"name":[3],"type":["lgl"],"align":["right"]}],"data":[{"1":"Biscoe","2":"Sur","3":"TRUE"},{"1":"Dream","2":"Centro","3":"TRUE"},{"1":"Torgersen","2":"Norte","3":"FALSE"}],"options":{"columns":{"min":{},"max":[10]},"rows":{"min":[10],"max":[10]},"pages":{}}}
+  </script>
+</div>
+</div>
+</div>
+<p>Un <strong>join</strong> pega las columnas de una tabla a otra <strong>emparejando</strong> por una columna común (aquí, <code>isla</code>). El más habitual es <code>left_join()</code>, que conserva <strong>todas</strong> las filas de la tabla de la izquierda y les añade la información de la derecha:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb23"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a>pinguinos_mini <span class="sc">|&gt;</span></span>
+<span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">left_join</span>(info_islas, <span class="at">by =</span> <span class="st">"isla"</span>)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div data-pagedtable="false">
+  <script data-pagedtable-source="" type="application/json">
+{"columns":[{"label":["id"],"name":[1],"type":["dbl"],"align":["right"]},{"label":["especie"],"name":[2],"type":["chr"],"align":["left"]},{"label":["isla"],"name":[3],"type":["chr"],"align":["left"]},{"label":["sexo"],"name":[4],"type":["chr"],"align":["left"]},{"label":["peso_g"],"name":[5],"type":["dbl"],"align":["right"]},{"label":["anio"],"name":[6],"type":["dbl"],"align":["right"]},{"label":["region"],"name":[7],"type":["chr"],"align":["left"]},{"label":["protegida"],"name":[8],"type":["lgl"],"align":["right"]}],"data":[{"1":"1","2":"Adelie","3":"Torgersen","4":"macho","5":"3750","6":"2007","7":"Norte","8":"FALSE"},{"1":"2","2":"Adelie","3":"Biscoe","4":"hembra","5":"3400","6":"2007","7":"Sur","8":"TRUE"},{"1":"3","2":"Gentoo","3":"Biscoe","4":"macho","5":"5400","6":"2008","7":"Sur","8":"TRUE"},{"1":"4","2":"Gentoo","3":"Biscoe","4":"hembra","5":"4800","6":"2009","7":"Sur","8":"TRUE"},{"1":"5","2":"Chinstrap","3":"Dream","4":"macho","5":"NA","6":"2008","7":"Centro","8":"TRUE"},{"1":"6","2":"Chinstrap","3":"Dream","4":"NA","5":"3700","6":"2009","7":"Centro","8":"TRUE"},{"1":"7","2":"Adelie","3":"Dream","4":"hembra","5":"3550","6":"2009","7":"Centro","8":"TRUE"}],"options":{"columns":{"min":{},"max":[10]},"rows":{"min":[10],"max":[10]},"pages":{}}}
+  </script>
+</div>
+</div>
+</div>
+<p><strong>Interpretación.</strong> Cada pingüino conserva sus datos y <strong>gana</strong> las columnas <code>region</code> y <code>protegida</code> según su isla. <code>by = "isla"</code> indica la columna por la que se emparejan. Otras variantes útiles: <code>inner_join()</code> (solo las filas que casan en <strong>ambas</strong> tablas) y <code>full_join()</code> (todas las filas de ambas). El <code>left_join()</code> es el más común porque “enriquece” una tabla principal sin perder filas.</p>
+</section>
+<section id="encadenar-todo-un-flujo-real" class="level2" data-number="3.10">
+<h2 data-number="3.10" class="anchored" data-anchor-id="encadenar-todo-un-flujo-real"><span class="header-section-number">3.10</span> Encadenar todo: un flujo real</h2>
+<p>La fuerza de <code>dplyr</code> está en <strong>combinar</strong> los verbos con el pipe para responder una pregunta en un solo flujo legible. Por ejemplo: <em>“para los pingüinos de islas protegidas, ¿cuál es el peso medio por especie, ordenado de mayor a menor?”</em></p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb24"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a>pinguinos_mini <span class="sc">|&gt;</span></span>
+<span id="cb24-2"><a href="#cb24-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">left_join</span>(info_islas, <span class="at">by =</span> <span class="st">"isla"</span>) <span class="sc">|&gt;</span>  <span class="co"># 1. añadir info de la isla</span></span>
+<span id="cb24-3"><a href="#cb24-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(protegida) <span class="sc">|&gt;</span>                    <span class="co"># 2. solo islas protegidas</span></span>
+<span id="cb24-4"><a href="#cb24-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(especie) <span class="sc">|&gt;</span>                    <span class="co"># 3. agrupar por especie</span></span>
+<span id="cb24-5"><a href="#cb24-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(<span class="at">peso_medio =</span> <span class="fu">mean</span>(peso_g, <span class="at">na.rm =</span> <span class="cn">TRUE</span>)) <span class="sc">|&gt;</span> <span class="co"># 4. peso medio por especie (ignora faltantes)</span></span>
+<span id="cb24-6"><a href="#cb24-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">arrange</span>(<span class="fu">desc</span>(peso_medio))               <span class="co"># 5. ordenar de mayor a menor</span></span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div data-pagedtable="false">
+  <script data-pagedtable-source="" type="application/json">
+{"columns":[{"label":["especie"],"name":[1],"type":["chr"],"align":["left"]},{"label":["peso_medio"],"name":[2],"type":["dbl"],"align":["right"]}],"data":[{"1":"Gentoo","2":"5100"},{"1":"Chinstrap","2":"3700"},{"1":"Adelie","2":"3475"}],"options":{"columns":{"min":{},"max":[10]},"rows":{"min":[10],"max":[10]},"pages":{}}}
+  </script>
+</div>
+</div>
+</div>
+<p><strong>Interpretación.</strong> Se lee de arriba abajo como una receta: unimos la información de las islas, filtramos las protegidas, agrupamos por especie, calculamos el peso medio y ordenamos. Esta capacidad de <strong>encadenar pasos claros</strong> es lo que hace de <code>dplyr</code> una herramienta tan potente para el manejo de datos.</p>
+<p>Todo lo aprendido aquí se aplica igual al conjunto <code>pinguinos</code> (y a cualquier tabla real): son los mismos verbos, cambien los datos que cambien.</p>
+</section>
+<section id="en-resumen" class="level2" data-number="3.11">
+<h2 data-number="3.11" class="anchored" data-anchor-id="en-resumen"><span class="header-section-number">3.11</span> En resumen</h2>
+<p>En este capítulo profundizaste en el <strong>manejo de datos</strong> con <code>dplyr</code>:</p>
+<ul>
+<li>Los verbos esenciales: <code>select</code> y <code>rename</code>, <code>filter</code>, <code>arrange</code>, <code>mutate</code> (con <code>case_when</code>), <code>summarise</code> + <code>group_by</code>, y <code>count</code>.</li>
+<li>El tratamiento de <strong>valores faltantes</strong> (<code>NA</code>): contarlos, eliminarlos (<code>drop_na()</code>), rellenarlos (<code>replace_na()</code>, <code>coalesce()</code>) e <strong>imputarlos</strong> con la media o la mediana.</li>
+<li>La combinación de tablas con <strong>joins</strong> (<code>left_join</code>, <code>inner_join</code>, <code>full_join</code>).</li>
+<li>Cómo <strong>encadenar</strong> todos los verbos con el pipe para construir un flujo de análisis legible.</li>
+</ul>
+<p>Con los datos ya bajo control, en el próximo capítulo empezamos a <strong>describirlos</strong>: la estadística descriptiva.</p>
+</section>
+<section id="para-practicar" class="level2" data-number="3.12">
+<h2 data-number="3.12" class="anchored" data-anchor-id="para-practicar"><span class="header-section-number">3.12</span> Para practicar</h2>
+<p>La mejor forma de afianzar <code>dplyr</code> es <strong>repetir estos verbos sobre datos reales</strong>. Te proponemos aplicarlos ahora al conjunto completo <code>pinguinos</code>:</p>
+<ul>
+<li><strong>Filtra y selecciona:</strong> quédate solo con los pingüinos <em>Gentoo</em> y muestra únicamente las columnas <code>island</code>, <code>body_mass_g</code> y <code>sex</code>.</li>
+<li><strong>Crea una variable:</strong> con <code>mutate()</code> y <code>case_when()</code>, clasifica a los pingüinos en <code>"ligero"</code>, <code>"medio"</code> o <code>"pesado"</code> según su <code>body_mass_g</code>.</li>
+<li><strong>Resume por grupo:</strong> calcula la masa media y el largo de aleta medio <strong>por especie y sexo</strong> (usa <code>group_by(species, sex)</code>).</li>
+<li><strong>Combina tablas:</strong> crea con <code>tribble()</code> una tabla que asigne a cada especie su nombre común y únela a <code>pinguinos</code> con <code>left_join()</code> por <code>species</code>.</li>
+<li><strong>Un flujo completo:</strong> en una sola cadena de pipes, obtén el pico (<code>bill_length_mm</code>) medio por isla, solo para las hembras, ordenado de mayor a menor.</li>
+</ul>
+
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copiado");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copiado");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+<nav class="page-navigation">
+  <div class="nav-page nav-page-previous">
+      <a href="./02-conceptos-datos.html" class="pagination-link" aria-label="Conceptos fundamentales de los datos">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">Conceptos fundamentales de los datos</span></span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="./03-estadistica-descriptiva.html" class="pagination-link" aria-label="Estadística descriptiva">
+        <span class="nav-page-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">Estadística descriptiva</span></span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+
+
+
+
+</body></html>

@@ -1,0 +1,39 @@
+project:
+  type: book
+  output-dir: docs
+
+book:
+  title: "Manejo de Datos para la Estadística con R"
+  subtitle: "Una introducción práctica con RStudio y palmerpenguins"
+  author: "Diego Mauricio Gómez Londoño"
+  date: today
+  lang: es
+  search: true
+  page-navigation: true
+  chapters:
+    - index.qmd
+    - 01-introduccion-r.qmd
+    - 02-conceptos-datos.qmd
+    - 03-estadistica-descriptiva.qmd
+    - 04-probabilidad-distribuciones.qmd
+    - 05-muestreo-estimacion.qmd
+    - 06-pruebas-hipotesis.qmd
+    - 07-diseno-experimental.qmd
+
+format:
+  html:
+    theme: cosmo
+    toc: true
+    toc-title: "En esta página"
+    code-copy: true
+    code-overflow: wrap
+    df-print: paged
+    fig-width: 7
+    fig-height: 4.5
+    fig-align: center
+
+execute:
+  echo: true
+  warning: false
+  message: false
+  freeze: auto

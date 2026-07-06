@@ -1,0 +1,47 @@
+{
+  "index.qmd": {
+    "index.html": "23a08ff3"
+  },
+  "01-introduccion-r.qmd": {
+    "01-introduccion-r.html": "275a6b9d"
+  },
+  "02-conceptos-datos.qmd": {
+    "02-conceptos-datos.html": "50be74fc"
+  },
+  "03-estadistica-descriptiva.qmd": {
+    "03-estadistica-descriptiva.html": "bbf01ec7"
+  },
+  "04-probabilidad-distribuciones.qmd": {
+    "04-probabilidad-distribuciones.html": "faa88bbc"
+  },
+  "05-muestreo-estimacion.qmd": {
+    "05-muestreo-estimacion.html": "564d3474"
+  },
+  "06-pruebas-hipotesis.qmd": {
+    "06-pruebas-hipotesis.html": "fc678345"
+  },
+  "07-diseno-experimental.qmd": {
+    "07-diseno-experimental.html": "03cb3205"
+  },
+  "07-correlacion-regresion.qmd": {
+    "07-correlacion-regresion.html": "d2c2d3a1"
+  },
+  "08-diseno-experimental.qmd": {
+    "08-diseno-experimental.html": "72cb2631"
+  },
+  "09-fundamentos-ml.qmd": {
+    "09-fundamentos-ml.html": "e0e4ebbe"
+  },
+  "10-clasificacion.qmd": {
+    "10-clasificacion.html": "a846b88b"
+  },
+  "11-regresion-validacion.qmd": {
+    "11-regresion-validacion.html": "9b0c60fa"
+  },
+  "12-no-supervisado.qmd": {
+    "12-no-supervisado.html": "81253643"
+  },
+  "03-manejo-datos-dplyr.qmd": {
+    "03-manejo-datos-dplyr.html": "6da0febf"
+  }
+}

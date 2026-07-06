@@ -1,0 +1,547 @@
+# Pruebas de hipótesis
+
+```{r}
+#| include: false
+source("_common.R")
+```
+
+En el capítulo anterior **estimamos** características de la población (medias, diferencias) con intervalos de confianza. Ahora damos el paso complementario: **decidir**. Una **prueba de hipótesis** es un procedimiento para responder preguntas del tipo "¿de verdad hay una diferencia, o lo que veo es solo azar?". Es el corazón de la estadística inferencial, y en este capítulo lo recorreremos completo: la lógica, los supuestos que condicionan qué prueba usar, y las pruebas concretas para comparar grupos y variables.
+
+::: {.callout-note}
+## Paquetes nuevos en este capítulo
+Usaremos `car` (prueba de Levene), `FSA` (prueba de Dunn), `rstatix` (prueba de Games-Howell), `nortest` (corrección de Lilliefors), `gtsummary` (tablas con valor p) y `ggstatsplot` (gráficos con estadística integrada). Instálalos una sola vez:
+
+```r
+install.packages(c("car", "FSA", "rstatix", "nortest", "gtsummary", "ggstatsplot"))
+```
+:::
+
+## La lógica de una prueba de hipótesis
+
+Toda prueba enfrenta dos afirmaciones opuestas sobre la población:
+
+- **Hipótesis nula ($H_0$)**: la afirmación "por defecto", la de **no efecto** o **no diferencia**. Por ejemplo, "la masa media es igual en machos y hembras".
+- **Hipótesis alternativa ($H_1$)**: lo que queremos detectar, la de que **sí hay** efecto o diferencia.
+
+La estrategia es **suponer que $H_0$ es cierta** y preguntarnos: si así fuera, ¿qué tan probable sería observar unos datos como los nuestros (o más extremos)? Esa probabilidad es el **valor p**.
+
+$$ \text{valor } p = P(\text{datos tan extremos como los observados} \mid H_0 \text{ cierta}) $$
+
+Comparamos el valor p con un umbral fijado de antemano, el **nivel de significancia $\alpha$** (normalmente 0,05):
+
+$$ p < \alpha \;\Rightarrow\; \text{se rechaza } H_0 \quad\quad p \ge \alpha \;\Rightarrow\; \text{no se rechaza } H_0 $$
+
+Un valor p pequeño significa que los datos serían **muy raros** bajo $H_0$, así que dudamos de ella y la rechazamos en favor de $H_1$.
+
+::: {.callout-important}
+## "No rechazar" no es "demostrar"
+Si $p \ge \alpha$, no "probamos" que $H_0$ sea cierta: simplemente **no hay evidencia suficiente** para descartarla. La ausencia de prueba no es prueba de ausencia.
+:::
+
+### Los dos tipos de error
+
+Como decidimos con datos limitados, podemos equivocarnos de dos maneras:
+
+| | $H_0$ es verdadera | $H_0$ es falsa |
+|---|---|---|
+| **Rechazamos $H_0$** | Error **Tipo I** ($\alpha$): falso positivo | Decisión correcta |
+| **No rechazamos $H_0$** | Decisión correcta | Error **Tipo II** ($\beta$): falso negativo |
+
+- El **error Tipo I** es afirmar que hay un efecto cuando no lo hay (falso positivo). Su probabilidad es justamente $\alpha$.
+- El **error Tipo II** es no detectar un efecto que sí existe (falso negativo). Su probabilidad es $\beta$.
+
+Fijar $\alpha = 0{,}05$ significa que aceptamos un 5 % de riesgo de falso positivo. Reducir un error tiende a aumentar el otro; el equilibrio depende del contexto.
+
+## Los supuestos: por qué condicionan la prueba
+
+Aquí está la idea más importante para usar bien la estadística: **no hay una sola prueba para comparar grupos**. La prueba correcta depende de si los datos cumplen ciertos **supuestos**. Si se cumplen, podemos usar pruebas **paramétricas** (como la t o el ANOVA), que son más potentes; si no, recurrimos a alternativas **no paramétricas**, que exigen menos. Los tres supuestos clave son:
+
+### 1. Normalidad
+
+La variable (o, más exactamente, los **residuos** del modelo) debe seguir una distribución aproximadamente **normal**.
+
+¿Y qué son los **residuos**? Cuando comparamos grupos estamos, en el fondo, ajustando un modelo que describe cada dato como "la media de su grupo más una desviación". El **residuo** de una observación es la **diferencia entre el valor real y el valor que el modelo predice** para ella; en una comparación de grupos, el valor predicho es la media del grupo, de modo que el residuo es cuánto se aleja cada individuo de la media de su grupo:
+
+$$ \text{residuo} = \text{valor observado} - \text{valor predicho por el modelo} $$
+
+Lo que pedimos es que esos residuos —la parte de los datos que el modelo **no** explica— se repartan de forma normal. Lo evaluamos con el **gráfico Q-Q** (visto en el Capítulo 5) y con **pruebas formales** como **Shapiro-Wilk** o **Kolmogorov-Smirnov**, que aplicamos más abajo. Si se cumple, la vía paramétrica está disponible; si no, vamos a la no paramétrica.
+
+### 2. Homogeneidad de varianzas (homocedasticidad)
+
+Este supuesto suele generar confusión por su nombre, así que vale la pena detenerse. **"Homocedasticidad" y "homogeneidad de varianzas" significan lo mismo**: que los grupos que comparamos tengan una **dispersión (varianza) parecida**. Su opuesto es la **heterocedasticidad** (varianzas distintas).
+
+**¿Por qué es tan importante?** Porque las pruebas paramétricas clásicas (la t de Student, el ANOVA) **combinan** la variabilidad de los grupos en una sola estimación, dando por hecho que todos varían igual. Si un grupo está mucho más disperso que otro, esa mezcla queda distorsionada y el valor p deja de ser fiable. Por eso, antes de elegir la prueba, comprobamos la igualdad de varianzas:
+
+- La **prueba de Levene** es la más usada (robusta, no exige normalidad estricta).
+- La **prueba de Bartlett** es una alternativa, pero muy sensible a la falta de normalidad.
+
+En ambas, la hipótesis nula es "las varianzas son iguales", así que un **valor p < 0,05 indica que NO se cumple** la homocedasticidad. Cuando esto ocurre, no estamos perdidos: existen versiones corregidas, como el **t-test de Welch** (para 2 grupos) o el **ANOVA de Welch** (para 3 o más), que no asumen varianzas iguales.
+
+### 3. Independencia
+
+Las observaciones deben ser **independientes** entre sí: el valor de una no debe condicionar ni aportar información sobre el valor de otra. Algunos ejemplos ayudan a verlo:
+
+- **Se cumple**: medimos la masa de pingüinos **distintos**, elegidos al azar. La masa de uno no dice nada sobre la del siguiente.
+- **No se cumple (medidas repetidas)**: pesamos al **mismo** pingüino tres veces y tratamos esos tres valores como si fueran de tres individuos distintos. Están ligados entre sí.
+- **No se cumple (agrupamiento)**: medimos varios pingüinos del **mismo nido** o colonia; al compartir entorno y genética, tienden a parecerse más entre sí que con el resto.
+- **No se cumple (series temporales)**: registramos una variable del mismo individuo a lo largo del tiempo; cada medida depende de la anterior.
+
+La independencia no se "arregla" con una prueba después de recoger los datos: se garantiza **antes**, con un buen **diseño** (muestreo aleatorio, no medir repetidamente al mismo individuo como si fueran datos nuevos, y registrar la estructura de agrupamiento si existe). Por eso es el supuesto más ligado a cómo se **planifica** el estudio, justamente el tema del Capítulo 8.
+
+## El diagrama de decisión
+
+Reuniendo todo lo anterior, esta es la "hoja de ruta" para elegir la prueba al comparar una variable numérica entre grupos. Sigue las ramas según se cumplan o no los supuestos y según cuántos grupos compares:
+
+```{mermaid}
+%%| echo: false
+flowchart TD
+  A["Comparar una variable<br/>numérica entre grupos"] --> B{"¿Los datos<br/>son normales?<br/>(Shapiro-Wilk<br/>Kolmogorov-Smirnov)"}
+  B -->|"Sí · paramétrico"| C{"¿Cuántos<br/>grupos?"}
+  B -->|"No · no paramétrico"| D{"¿Cuántos<br/>grupos?"}
+  C -->|"2 grupos"| E{"¿Varianzas iguales?<br/>(Levene)"}
+  C -->|"3 o más"| F{"¿Varianzas iguales?<br/>(Levene)"}
+  E -->|"Sí"| E1["t-test de Student"]
+  E -->|"No"| E2["t-test de Welch"]
+  F -->|"Sí"| F1["ANOVA + Tukey"]
+  F -->|"No"| F2["ANOVA de Welch +<br/>Games-Howell"]
+  D -->|"2 grupos"| G1["U de Mann-Whitney"]
+  D -->|"3 o más"| G2["Kruskal-Wallis + Dunn"]
+```
+
+Las pruebas de la rama derecha (Mann-Whitney, Kruskal-Wallis) son **no paramétricas**: comparan rangos en lugar de medias y no exigen normalidad. Las pruebas **post-hoc** (Tukey, Dunn) sirven para saber, cuando hay 3 o más grupos y se detecta una diferencia, **cuáles** grupos difieren entre sí.
+
+## Verificación de supuestos en R
+
+Pongamos en práctica los dos primeros supuestos —normalidad y homocedasticidad— con la masa corporal por especie.
+
+### La normalidad: Shapiro-Wilk y Kolmogorov-Smirnov
+
+Además del gráfico Q-Q (visual) del Capítulo 5, la normalidad se evalúa con **pruebas formales**. Son, ellas mismas, pruebas de hipótesis con este planteamiento:
+
+- $H_0$: los datos **provienen** de una distribución normal.
+- $H_1$: los datos **no** provienen de una normal.
+
+Ahora que ya entendemos el valor p, la regla de decisión es:
+
+$$ p < 0{,}05 \;\Rightarrow\; \text{se rechaza } H_0 \;\Rightarrow\; \textbf{los datos NO son normales} $$
+$$ p \ge 0{,}05 \;\Rightarrow\; \text{no se rechaza } H_0 \;\Rightarrow\; \text{no hay evidencia contra la normalidad} $$
+
+::: {.callout-important}
+## El valor p de estas pruebas se interpreta "al revés"
+Un valor p **pequeño** (< 0,05) significa que **se rechaza la normalidad** (los datos NO son normales). Un valor p **grande** (≥ 0,05) significa que no hay evidencia para descartarla. Aquí, "salir significativo" es una **mala** noticia para el supuesto de normalidad.
+:::
+
+**¿Cuál usar? Depende del tamaño de la muestra.**
+
+- La prueba de **Shapiro-Wilk** es la más recomendada para muestras **pequeñas a moderadas** (regla habitual: $n \le 50$, aunque R la admite hasta 5000). Suele ser la **más potente** para detectar desviaciones de la normalidad.
+- La prueba de **Kolmogorov-Smirnov** (K-S) se prefiere para muestras **grandes** ($n > 50$). Es una prueba de bondad de ajuste más general.
+
+Empecemos con **Shapiro-Wilk**, aplicada a cada especie. En lugar de leer una lista desordenada, aprovechamos `dplyr` para una **tabla limpia** con el estadístico W y el valor p de cada grupo:
+
+```{r}
+# group_by + summarise ejecuta shapiro.test dentro de cada especie
+# y extrae solo los dos números que nos interesan: W y el valor p.
+pinguinos |>
+  group_by(species) |>
+  summarise(
+    W       = as.numeric(shapiro.test(body_mass_g)$statistic),  # estadístico W
+    valor_p = shapiro.test(body_mass_g)$p.value                 # valor p
+  )
+```
+
+**Interpretación.** La columna `W` es el **estadístico de Shapiro-Wilk**: mide cuánto se parecen los datos a una normal perfecta, en una escala de 0 a 1. Un `W` **cercano a 1** indica gran parecido con la normal; valores más bajos señalan que la distribución se aleja de ella. Ese estadístico se traduce en el **valor p**: si es ≥ 0,05, no hay evidencia para rechazar la normalidad (la especie es compatible con ella). Según la regla "al revés", un `W` alto y un valor p grande son lo *deseable* para poder usar pruebas paramétricas.
+
+Ahora la de **Kolmogorov-Smirnov**, aplicada **también a cada especie**: evaluar la normalidad global de la variable no es informativo, porque lo que importa es la normalidad **dentro de cada grupo** que vamos a comparar. En R base se calcula con `ks.test()`, comparando cada grupo con una normal cuya media y desviación estimamos de ese mismo grupo. Con `dplyr` obtenemos de nuevo una tabla limpia:
+
+```{r}
+# ks.test dentro de cada especie, comparando con una normal
+# de igual media y desviación que el grupo. Extraemos D y el valor p.
+pinguinos |>
+  group_by(species) |>
+  summarise(
+    D       = as.numeric(ks.test(body_mass_g, "pnorm",
+                                 mean = mean(body_mass_g),
+                                 sd   = sd(body_mass_g))$statistic),  # estadístico D
+    valor_p = ks.test(body_mass_g, "pnorm",
+                      mean = mean(body_mass_g),
+                      sd   = sd(body_mass_g))$p.value                 # valor p
+  )
+```
+
+**Interpretación.** La columna `D` es el estadístico de Kolmogorov-Smirnov: mide la **máxima distancia** entre la distribución acumulada de los datos y la de una normal; cuanto **menor** sea `D`, más se parecen. Como siempre, decidimos con el **valor p**: por especie, un valor p ≥ 0,05 indica que ese grupo es compatible con la normalidad. Al evaluarlo **por especie** —y no sobre el conjunto mezclado— la conclusión sí es útil para elegir la prueba de cada comparación.
+
+**¿Cuántos individuos hay por especie?** Como la elección de la prueba depende del tamaño de cada grupo, conviene mirarlo:
+
+```{r}
+pinguinos |>
+  count(species)   # número de individuos (n) de cada especie
+```
+
+En nuestro caso, **las tres especies superan los 50 individuos**, así que estamos en el terreno de las muestras grandes: tanto Shapiro-Wilk como Kolmogorov-Smirnov son aplicables, y K-S (con la corrección que veremos enseguida) resulta especialmente adecuada.
+
+**¿Y si un grupo tuviera menos de 50 y otro más de 50?** La recomendación es **no mezclar** pruebas distintas entre los grupos que vas a comparar (Shapiro en uno y K-S en otro), porque sus resultados dejarían de ser comparables entre sí. Lo correcto es aplicar **la misma prueba a todos los grupos**. Como **Shapiro-Wilk funciona bien tanto en muestras pequeñas como grandes** (R la admite hasta $n = 5000$), suele ser la elección uniforme más segura; K-S/Lilliefors se reserva para cuando **todos** los grupos son grandes.
+
+### La corrección de Lilliefors
+
+Hay un detalle técnico importante en el K-S que acabamos de hacer: al comparar con la normal, **estimamos la media y la desviación a partir de los propios datos**. El `ks.test()` clásico supone que esos parámetros son **conocidos de antemano**; cuando en realidad los estimamos de la muestra, su valor p resulta **demasiado conservador** (tiende a no rechazar la normalidad aunque debiera hacerlo). La **corrección de Lilliefors** resuelve justamente ese problema: es la versión del K-S pensada para cuando la media y la desviación se estiman de los datos. (De paso, evita el aviso de valores repetidos, *ties*, que muestra el `ks.test()` base.)
+
+**¿Aplica a nuestro caso? Sí, plenamente.** Como estimamos `mean` y `sd` de cada grupo, la prueba estrictamente correcta no es el `ks.test()` base, sino la de Lilliefors. La tenemos en `nortest::lillie.test()` y, además, es más cómoda: no hay que pasarle los parámetros, los estima ella misma. La aplicamos por especie:
+
+```{r}
+library(nortest)
+
+# Lilliefors (K-S corregido) dentro de cada especie
+pinguinos |>
+  group_by(species) |>
+  summarise(
+    D       = as.numeric(lillie.test(body_mass_g)$statistic),  # estadístico D
+    valor_p = lillie.test(body_mass_g)$p.value                 # valor p corregido
+  )
+```
+
+**Interpretación.** Se lee igual que antes: por especie, un valor p ≥ 0,05 indica compatibilidad con la normalidad. La diferencia clave es que este valor p está **correctamente calibrado** para el hecho de que estimamos los parámetros. Por eso, cuando usamos K-S sobre muestras grandes como las nuestras, el resultado de **Lilliefors es en el que más debemos confiar**, por encima del `ks.test()` base.
+
+### Conclusión para nuestro caso: ¿paramétrica o no paramétrica?
+
+Aquí aparece un **conflicto** típico y muy instructivo. Para la especie *Adelie*, los resultados no coinciden:
+
+- **Shapiro-Wilk**: $p \approx 0{,}04$ → rechaza la normalidad (por muy poco).
+- **Kolmogorov-Smirnov** y su versión de **Lilliefors**: $p \approx 0{,}06$ → **no** rechaza la normalidad (también por muy poco).
+
+¿Cuál seguimos? La clave está en **el tamaño de muestra**, que ya calculamos: las tres especies tienen **n > 50** (muestras grandes). Y aquí hay un fenómeno importante que conviene conocer:
+
+::: {.callout-important}
+## Con muestras grandes, Shapiro-Wilk se vuelve "demasiado exigente"
+Cuanto mayor es la muestra, **más sensible** es Shapiro-Wilk: detecta desviaciones **mínimas y sin relevancia práctica** respecto a la normal y las declara significativas. Por eso, con n > 50 tiende a rechazar la normalidad con facilidad, aunque los datos sean "normales para todos los efectos prácticos". Para ese tamaño, la prueba **más apropiada es Kolmogorov-Smirnov / Lilliefors**, que es justamente la que elegimos según el criterio del tamaño de muestra.
+:::
+
+**Nuestra decisión.** Como todos los grupos son grandes, nos guiamos por **Lilliefors** (la prueba adecuada para este n), que indica **normalidad en las tres especies** (incluida Adelie, con $p \approx 0{,}06 \ge 0{,}05$). Además, los valores están **al filo de 0,05** por ambos lados: no es un incumplimiento claro, sino un caso límite, y el **gráfico Q-Q** del Capítulo 5 tampoco mostraba una desviación grave. Por tanto:
+
+> **Concluimos que se cumple la normalidad y seguiremos la vía de la estadística PARAMÉTRICA** (prueba t / ANOVA y sus versiones de Welch) en las comparaciones de este capítulo.
+
+Como refuerzo, recuerda que con muestras grandes las pruebas paramétricas son **bastante robustas** a desviaciones leves de la normalidad, gracias al Teorema del Límite Central. Si, por el contrario, la mayoría de las pruebas hubieran rechazado la normalidad con claridad (valores p muy por debajo de 0,05 y un Q-Q claramente curvado), la decisión correcta habría sido pasar a la vía **no paramétrica** (Mann-Whitney, Kruskal-Wallis).
+
+### La homogeneidad de varianzas: Levene
+
+Ahora la **homogeneidad de varianzas** con la prueba de Levene del paquete `car`:
+
+```{r}
+library(car)
+
+# leveneTest compara la dispersión de la masa entre las especies.
+# H0: las varianzas son iguales (homocedasticidad).
+leveneTest(body_mass_g ~ species, data = pinguinos)
+```
+
+**Interpretación.** El estadístico **`F value`** compara, a grandes rasgos, la variabilidad *entre* grupos frente a la variabilidad *dentro* de los grupos en cuanto a su dispersión: un `F` **cercano a 1** sugiere que los grupos tienen varianzas parecidas, mientras que un `F` **grande** indica que difieren. Ese `F` se resuelve en el valor p (`Pr(>F)`): si es ≥ 0,05, no hay evidencia de varianzas distintas (se cumple la homocedasticidad y podemos usar ANOVA clásico); si fuera < 0,05, optaríamos por la versión de Welch.
+
+## Comparación de dos grupos
+
+Queremos comparar la masa corporal **entre sexos**. Pero aquí hay un detalle crucial: aunque "sexo" define dos grupos (hembra y macho), nuestro conjunto **mezcla tres especies** de tamaños muy distintos. Si comparáramos los sexos usando **todos** los pingüinos, el efecto de la **especie** se mezclaría con el del **sexo** y podría distorsionar el resultado. Es exactamente la idea de **variable de confusión** del Capítulo 6: la especie influye en la masa y no está repartida por igual entre los grupos.
+
+Para una comparación de dos grupos **limpia**, aislamos una sola especie y comparamos los sexos dentro de ella. Trabajemos con los pingüinos *Adelie*:
+
+```{r}
+# Nos quedamos con una sola especie para que la especie no confunda el resultado
+adelie <- pinguinos |>
+  filter(species == "Adelie")
+```
+
+Ahora seguimos el flujo del diagrama: primero los **supuestos**, después la **prueba**.
+
+**Normalidad** de la masa dentro de cada sexo (solo Adelie):
+
+```{r}
+adelie |>
+  group_by(sex) |>
+  summarise(
+    W       = as.numeric(shapiro.test(body_mass_g)$statistic),
+    valor_p = shapiro.test(body_mass_g)$p.value
+  )
+```
+
+**Homogeneidad de varianzas** entre sexos (solo Adelie):
+
+```{r}
+leveneTest(body_mass_g ~ sex, data = adelie)
+```
+
+Si ambos supuestos se cumplen (valores p ≥ 0,05), el diagrama nos conduce a la prueba t.
+
+### Caso paramétrico: t-test
+
+Si se cumplen los supuestos, usamos la **prueba t**. Su hipótesis nula es que las dos medias son iguales. En R, `t.test()` aplica por defecto la **corrección de Welch** (válida tengan o no las varianzas iguales), lo que la hace una opción segura:
+
+```{r}
+# t.test(variable ~ grupo) sobre los Adelie.
+# var.equal = FALSE (por defecto) usa la corrección de Welch.
+t.test(body_mass_g ~ sex, data = adelie)
+```
+
+**Cómo se interpreta.** Buscamos el **valor p**: si es < 0,05, rechazamos $H_0$ y concluimos que la masa media **difiere entre machos y hembras Adelie**. El intervalo de confianza de la diferencia (que vimos en el Capítulo 6) complementa esa conclusión. Al haber fijado la especie, esta diferencia ya no está contaminada por el tamaño de las otras especies.
+
+### Caso no paramétrico: Mann-Whitney
+
+Si la normalidad **no** se cumpliera, usaríamos la prueba **U de Mann-Whitney** (equivalente no paramétrico), que compara las distribuciones por rangos. En R es `wilcox.test()`:
+
+```{r}
+# Alternativa no paramétrica para dos grupos (sobre los Adelie)
+wilcox.test(body_mass_g ~ sex, data = adelie)
+```
+
+**Interpretación.** Se lee igual: un valor p < 0,05 indica diferencia entre los dos grupos. La elegiríamos en lugar de la t cuando los datos se alejan de la normalidad.
+
+## Comparación de tres o más grupos
+
+Ahora comparemos la masa entre las **tres especies**. Con 3 grupos no podemos usar la t: necesitamos la familia del **ANOVA**. Pero —y esto es lo más importante— **no hay un único ANOVA**: cuál usar depende de los supuestos. Por eso, lo correcto es **verificar primero la normalidad y la homocedasticidad** y, solo después, elegir la prueba.
+
+### Paso 1: verificar los supuestos (siempre primero)
+
+**Normalidad** de la masa dentro de cada especie:
+
+```{r}
+pinguinos |>
+  group_by(species) |>
+  summarise(
+    W       = as.numeric(shapiro.test(body_mass_g)$statistic),
+    valor_p = shapiro.test(body_mass_g)$p.value
+  )
+```
+
+Los valores p son ≥ 0,05 en cada especie: la **normalidad se cumple**, así que seguimos por la rama **paramétrica** del diagrama.
+
+**Homogeneidad de varianzas** con la prueba de Levene:
+
+```{r}
+leveneTest(body_mass_g ~ species, data = pinguinos)
+```
+
+Aquí el valor p es ≈ **0,006**, **menor que 0,05**: las varianzas **NO son iguales** (hay heterocedasticidad).
+
+Combinando ambos resultados —datos **normales** pero varianzas **distintas**—, el diagrama de decisión NO nos lleva al ANOVA clásico con Tukey, sino a su versión robusta: el **ANOVA de Welch** con el post-hoc de **Games-Howell**.
+
+::: {.callout-important}
+## Por qué hay que comprobar los supuestos ANTES
+Es tentador ir directo al ANOVA clásico + Tukey, que es lo más conocido. Pero ese método **asume varianzas iguales**, y aquí Levene nos dice que no lo son. Si lo ignoráramos y aplicáramos igualmente el ANOVA clásico, estaríamos usando una prueba con un supuesto **violado**: los valores p y los intervalos podrían quedar distorsionados y llevarnos a **conclusiones equivocadas** (por ejemplo, declarar diferencias que no son fiables). Verificar primero y elegir después es la forma correcta de proceder.
+:::
+
+### Paso 2 (nuestro caso): ANOVA de Welch + Games-Howell
+
+Como los datos son normales pero **heterocedásticos**, usamos el **ANOVA de Welch**, que no asume varianzas iguales. En R base se obtiene con `oneway.test()`:
+
+```{r}
+# ANOVA de Welch: var.equal = FALSE NO asume varianzas iguales
+oneway.test(body_mass_g ~ species, data = pinguinos, var.equal = FALSE)
+```
+
+**Cómo se interpreta.** El valor p indica si **al menos una** especie difiere en masa. Si es < 0,05, hay diferencias, pero —como todo ANOVA— no dice **cuáles**. Para eso usamos el post-hoc de **Games-Howell** (la versión que no exige varianzas iguales), del paquete `rstatix`:
+
+```{r}
+library(rstatix)
+
+# Comparaciones por pares de Games-Howell
+games_howell_test(pinguinos, body_mass_g ~ species)
+```
+
+**Cómo se interpreta.** Cada fila compara dos especies; la columna del valor p ajustado (`p.adj`) indica si ese par difiere: < 0,05 significa diferencia significativa entre esas dos especies.
+
+### El caso clásico: ANOVA + Tukey (cuando las varianzas SÍ son iguales)
+
+Para completar, así sería el camino **si Levene no hubiera sido significativo** (varianzas iguales). El **ANOVA clásico** se ajusta con `aov()` y su post-hoc es **Tukey**:
+
+```{r}
+# ANOVA clásico (asume varianzas iguales) — método de referencia
+modelo <- aov(body_mass_g ~ species, data = pinguinos)
+summary(modelo)
+
+# Post-hoc de Tukey
+TukeyHSD(modelo)
+```
+
+Mostramos este método porque es el más habitual y el que usarías cuando se cumplen **ambos** supuestos. En nuestros datos, sin embargo, la conclusión válida es la de **Welch + Games-Howell** del paso anterior, porque las varianzas no son iguales.
+
+### Caso no paramétrico: Kruskal-Wallis + Dunn
+
+Y si la **normalidad** no se cumpliera (sin importar las varianzas), iríamos a la rama no paramétrica: la prueba de **Kruskal-Wallis**, con post-hoc de **Dunn**:
+
+```{r}
+# Alternativa no paramétrica para 3+ grupos
+kruskal.test(body_mass_g ~ species, data = pinguinos)
+```
+
+```{r}
+library(FSA)
+
+# Post-hoc de Dunn, con ajuste de Bonferroni
+dunnTest(body_mass_g ~ species, data = pinguinos, method = "bonferroni")
+```
+
+**Interpretación.** Igual que con Tukey o Games-Howell, revisamos cada par: un valor p ajustado < 0,05 señala que esas dos especies difieren.
+
+## Variables cualitativas: Chi-cuadrado y Fisher
+
+Las pruebas anteriores comparan una variable **numérica** entre grupos. Cuando queremos analizar la relación entre **dos variables categóricas**, usamos otras pruebas. La pregunta típica es: ¿están **asociadas** la especie y la isla?
+
+La base de este análisis es la **tabla de contingencia**, que cruza las frecuencias de ambas variables. Sobre ella se aplican dos pruebas, ambas con la misma pregunta de fondo (¿hay asociación?):
+
+- La **prueba de Chi-cuadrado ($\chi^2$)** contrasta si las dos variables son **independientes** ($H_0$) o están **asociadas** ($H_1$). Funciona comparando las frecuencias **observadas** con las que **esperaríamos** si no existiera ninguna relación: cuanto más se alejen, mayor evidencia de asociación. Requiere que las frecuencias **esperadas** no sean muy pequeñas (como regla, ≥ 5 en cada celda).
+- La **prueba exacta de Fisher** responde la misma pregunta, pero es válida precisamente cuando la tabla tiene **frecuencias esperadas pequeñas** (celdas con pocos casos), situación en la que el Chi-cuadrado pierde fiabilidad.
+
+En ambas, un **valor p < 0,05** indica que las dos variables **están asociadas**.
+
+### Frecuencias observadas y esperadas
+
+La idea central del Chi-cuadrado es **comparar dos tablas**. Las **frecuencias observadas** ($O$) son las que realmente aparecen en los datos. Las **frecuencias esperadas** ($E$) son las que habría en cada celda **si las dos variables fueran independientes**, y se calculan así:
+
+$$ E_{ij} = \frac{(\text{total de la fila } i) \times (\text{total de la columna } j)}{\text{total general}} $$
+
+El estadístico Chi-cuadrado resume cuánto se alejan ambas:
+
+$$ \chi^2 = \sum \frac{(O - E)^2}{E} $$
+
+Cuanto mayor sea la diferencia entre lo observado y lo esperado, mayor es $\chi^2$ y más evidencia de asociación. Veámoslas en R. Primero las **observadas** (lo que hay en los datos):
+
+```{r}
+# Frecuencias observadas: el conteo real cruzando especie e isla
+tabla_obs <- table(pinguinos$species, pinguinos$island)
+tabla_obs
+```
+
+Y ahora las **esperadas** bajo independencia, que `chisq.test()` calcula con la fórmula anterior:
+
+```{r}
+# Frecuencias esperadas si especie e isla fueran independientes
+chisq.test(tabla_obs)$expected
+```
+
+**Compara ambas tablas.** Donde lo observado y lo esperado se parecen, no hay asociación; donde difieren mucho (especies que aparecen en una isla mucho más —o mucho menos— de lo esperado), hay señal de asociación. Esa diferencia es la que la prueba condensa en un único valor p.
+
+### La prueba con gtsummary
+
+Ahora, en lugar de calcular el estadístico a mano, dejamos que `gtsummary` construya la tabla de contingencia y le añada el valor p en un solo paso: `tbl_cross()` arma la tabla (con sus totales) y `add_p()` ejecuta la prueba.
+
+```{r}
+library(gtsummary)
+
+pinguinos |>
+  tbl_cross(
+    row = species,    # filas: especie
+    col = island,     # columnas: isla
+    percent = "row"   # mostrar porcentajes por fila
+  ) |>
+  add_p(test = "chisq.test")   # añade el valor p de la prueba de Chi-cuadrado
+```
+
+**Cómo se interpreta.** La tabla muestra cuántos pingüinos de cada especie hay en cada isla (con porcentajes y totales), y al pie aparece el **valor p** de la prueba. Si es < 0,05, concluimos que especie e isla **están asociadas**: la distribución de especies no es la misma en todas las islas.
+
+Una ventaja importante: si no le indicamos la prueba, `gtsummary` **evalúa automáticamente los supuestos** (como el tamaño de las frecuencias esperadas) y **elige por sí mismo la prueba más apropiada**: Chi-cuadrado cuando los esperados son suficientes, o la exacta de Fisher cuando son pequeños. Aquí fijamos `test = "chisq.test"` únicamente porque, en esta tabla en concreto, la prueba exacta de Fisher resultaría demasiado costosa de calcular.
+
+::: {.callout-note}
+## Sobre la prueba exacta de Fisher
+La prueba de Fisher es exacta pero **computacionalmente costosa** en tablas grandes o con muchas categorías (puede agotar el espacio de trabajo). Por eso se reserva para tablas pequeñas con frecuencias esperadas bajas; para el resto, el Chi-cuadrado es la opción estándar.
+:::
+
+## Comparaciones con ggstatsplot
+
+Hasta aquí hemos calculado cada prueba y leído su salida de texto. El paquete `ggstatsplot` reúne en **un solo gráfico** la representación visual de los datos **y** los resultados estadísticos (prueba, valor p, tamaño del efecto, comparaciones por pares).
+
+**¿Por qué son tan valiosos estos gráficos?** Porque combinan en una sola imagen lo que normalmente está disperso en varias salidas: la **distribución de los datos**, sus **estadísticos**, el **resultado de la prueba** y las **comparaciones por pares**. Esto los hace mucho más **intuitivos e informativos** que una tabla de números sueltos: quien los lee ve a la vez la evidencia visual y la conclusión estadística, sin tener que cruzar resultados ni interpretar una prueba de forma aislada. Por eso `ggstatsplot` se ha vuelto muy popular para **presentar resultados** en informes, artículos y exposiciones: comunican rápido, son reproducibles y reducen el riesgo de malinterpretar los datos. Veámoslo.
+
+La función estrella para comparar grupos es **`ggbetweenstats()`**. Comparemos la masa entre especies:
+
+```{r}
+#| fig-width: 8
+#| fig-height: 5
+library(ggstatsplot)
+
+ggbetweenstats(
+  data = pinguinos,
+  x         = species,       # variable de grupo (eje X)
+  y         = body_mass_g,   # variable numérica (eje Y)
+  type      = "parametric",  # "parametric" (paramétrico) / "nonparametric" (Kruskal-Wallis)
+  var.equal = FALSE,         # FALSE (valor por defecto): NO asume varianzas iguales
+                             #   -> ANOVA de Welch + Games-Howell
+                             # TRUE: asume homocedasticidad -> ANOVA clásico + Tukey
+  bf.message = FALSE         # oculta el texto bayesiano del pie (tema avanzado)
+)
+```
+
+Aunque `var.equal = FALSE` ya es el **valor por defecto**, lo escribimos de forma explícita a propósito: así, al construir el gráfico, dejamos a la vista las dos decisiones de supuestos que tomamos antes. El argumento `type` refleja la **normalidad** (paramétrico porque los datos son normales) y `var.equal` refleja la **homocedasticidad** (`FALSE` porque las varianzas difieren, como vimos con Levene). De este modo el código del gráfico documenta por sí solo el flujo de supuestos.
+
+**Cómo se interpreta.** Este único gráfico muestra muchísimo:
+
+- Un **diagrama de violín con boxplot** por especie: la forma de la distribución y sus estadísticos de posición a la vez.
+- Los puntos individuales, para ver los datos crudos.
+- En la **parte superior**, el resultado de la prueba (aquí, ANOVA de Welch): el estadístico, los grados de libertad, el **valor p** y el **tamaño del efecto**.
+- Las **comparaciones por pares** (líneas con su valor p) entre especies, mediante el post-hoc por defecto (**Games-Howell**).
+
+Cambiando `type = "nonparametric"` obtendríamos la versión de Kruskal-Wallis, coherente con nuestro diagrama de decisión.
+
+**Los valores del encabezado, uno a uno.** El subtítulo que aparece sobre el gráfico es una fórmula estadística; conviene saber leer cada símbolo, de izquierda a derecha:
+
+- $F_{\text{Welch}}(2,\ \text{df}_2)$ — el **estadístico F** del ANOVA (en su versión de Welch). Los dos números entre paréntesis son los **grados de libertad**: el primero (2) es el de *entre grupos* (número de grupos − 1 = 3 − 1) y el segundo es el de *error*, ajustado por Welch (por eso suele ser un decimal). Cuanto mayor es F, más se separan las medias frente a la variación interna de cada grupo.
+- $p$ — el **valor p** del contraste global: la probabilidad de observar diferencias como estas (o mayores) si todas las especies tuvieran la misma masa media. Si es menor que 0.05, las diferencias son significativas.
+- $\widehat{\omega}^2$ (**omega cuadrado**) — el **tamaño del efecto**: qué **proporción** de la variación de la masa explica la especie (0 = nada, 1 = todo). Responde a "¿son *grandes* las diferencias?", más allá de si son significativas. Entre paréntesis aparece su **intervalo de confianza al 95 %** ($CI_{95\%}$).
+- $n_{\text{obs}}$ — el **número de observaciones** usadas (333, los pingüinos sin `NA`).
+
+**Las llaves entre grupos.** Cada línea que une dos especies lleva su propio valor p: es la comparación **por pares** (post-hoc de Games-Howell), ya **ajustada** por comparaciones múltiples (método de Holm, que se anota como $p_{\text{Holm}}$). Sirven para saber *qué pares concretos* difieren, no solo que "existe alguna diferencia".
+
+**Sobre el pie del gráfico.** Por defecto `ggstatsplot` añade abajo un texto **bayesiano** (el *factor de Bayes*, $\log_e(BF_{01})$), un enfoque distinto que queda fuera del alcance de este libro. Para mantener el gráfico limpio lo desactivamos con `bf.message = FALSE`.
+
+### ¿Qué decide ggstatsplot automáticamente?
+
+A diferencia de `gtsummary` —que sí evalúa los supuestos y elige sola entre Chi-cuadrado y Fisher—, **`ggstatsplot` no decide por ti si usar la vía paramétrica o la no paramétrica**: ejecuta el tipo de análisis que le indiques en el argumento `type`. Lo que sí asume es una serie de **valores por defecto sensatos**:
+
+- `type = "parametric"`: realiza el análisis paramétrico.
+- Dentro de lo paramétrico, usa la **versión de Welch** (no asume varianzas iguales) y, para las comparaciones por pares, el post-hoc de **Games-Howell**.
+- Aplica un **ajuste de los valores p** por comparaciones múltiples (método de Holm por defecto).
+
+Fíjate en un detalle bonito: como `ggbetweenstats` usa **Welch + Games-Howell** por defecto, **coincide con la ruta correcta** que determinamos en la sección de tres o más grupos para nuestros datos (normales pero heterocedásticos). Por eso su salida por defecto ya es válida aquí.
+
+**Entonces, ¿conviene modificar los parámetros o verificar primero los supuestos?** Ambas cosas, en este orden: **primero los supuestos**. `ggstatsplot` no comprueba la normalidad por ti, así que eres tú quien debe decidir, a partir de Shapiro-Wilk, si corresponde `type = "parametric"` o `type = "nonparametric"`. La **homocedasticidad**, en cambio, ya está cubierta por el Welch que usa por defecto, de modo que no necesitas varianzas iguales para el caso paramétrico. Y si quisieras forzar el ANOVA clásico + Tukey (solo válido cuando las varianzas son iguales), lo indicarías con `var.equal = TRUE`.
+
+`ggstatsplot` tiene más funciones útiles. Para la **asociación entre dos variables categóricas** (lo que vimos con Chi-cuadrado) está `ggbarstats()`:
+
+```{r}
+#| fig-width: 8
+#| fig-height: 5
+ggbarstats(
+  data = pinguinos,
+  x    = species,   # se reparte dentro de cada categoría de y
+  y    = island,
+  bf.message = FALSE   # oculta el texto bayesiano del pie
+)
+```
+
+**Cómo se interpreta.** Muestra barras apiladas con la composición de especies en cada isla y, en el encabezado, el resultado de la prueba de Chi-cuadrado.
+
+**Los valores del gráfico, uno a uno:**
+
+- **Dentro de cada barra**, los porcentajes indican **qué proporción** de cada especie hay en esa isla; **encima de cada barra**, el `n` es el **número total** de pingüinos de esa isla.
+- $\chi^2_{\text{Pearson}}(\text{df})$ — el **estadístico Chi-cuadrado** de asociación. Los grados de libertad son (número de filas − 1) × (número de columnas − 1). Mide cuánto se alejan las frecuencias observadas de las que habría si especie e isla fueran independientes.
+- $p$ — el **valor p** de esa prueba: si es menor que 0.05, hay **asociación** entre especie e isla (no son independientes).
+- $V_{\text{Cramer}}$ (**V de Cramér**) — el **tamaño del efecto** de la asociación, entre 0 (ninguna) y 1 (total), con su **intervalo de confianza al 95 %**. Responde a "¿es *fuerte* la asociación?".
+- $n_{\text{obs}}$ — el **número de observaciones** analizadas.
+
+(Igual que en el gráfico anterior, desactivamos el texto bayesiano del pie con `bf.message = FALSE`.)
+
+## En resumen
+
+Este capítulo te dio las herramientas para **decidir** con datos:
+
+- La **lógica** de las pruebas: $H_0$ y $H_1$, el **valor p**, el nivel $\alpha$ y los errores **Tipo I y II**.
+- Los **supuestos** que condicionan la elección de la prueba —**normalidad**, **homocedasticidad** (homogeneidad de varianzas) e **independencia**—, por qué importan y cómo verificarlos: normalidad con **Shapiro-Wilk** (muestras pequeñas) y **Kolmogorov-Smirnov** (muestras grandes), y varianzas con **Levene/Bartlett**.
+- Un **diagrama de decisión** para elegir entre pruebas paramétricas y no paramétricas según los supuestos y el número de grupos.
+- Las pruebas para **2 grupos** (t de Student/Welch, Mann-Whitney), **3+ grupos** (ANOVA + Tukey o, si las varianzas difieren, ANOVA de Welch + Games-Howell; y Kruskal-Wallis + Dunn) y **variables categóricas** (Chi-cuadrado, Fisher), eligiendo siempre la prueba **según los supuestos**.
+- El paquete **`ggstatsplot`** para presentar datos y estadística en un solo gráfico con `ggbetweenstats()` y `ggbarstats()`.
+
+En el próximo capítulo cambiamos de pregunta: estudiaremos la **relación entre variables** con la **correlación** y la **regresión**.
+
+## Para practicar
+
+Las pruebas de hipótesis se afianzan **planteando tus propias preguntas** y siguiendo el mismo protocolo (verificar supuestos → elegir la prueba → interpretar el valor p):
+
+- **Dos grupos:** ¿difiere el largo del pico (`bill_length_mm`) entre machos y hembras de una misma especie? Verifica normalidad y homocedasticidad y elige entre t de Student, Welch o Mann-Whitney.
+- **Tres o más grupos:** compara `flipper_length_mm` entre las tres especies. Según los supuestos, decide entre ANOVA + Tukey o Kruskal-Wallis + Dunn.
+- **Variables categóricas:** con una tabla de contingencia entre `species` e `island`, aplica una prueba de chi-cuadrado y comenta la asociación.
+- **Visualización con estadística:** reproduce alguno de los contrastes anteriores con `ggbetweenstats()` o `ggbarstats()` y compara las conclusiones.

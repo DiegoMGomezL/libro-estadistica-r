@@ -1,0 +1,325 @@
+# Manejo de datos con dplyr
+
+```{r}
+#| include: false
+source("_common.R")
+```
+
+En el Capítulo 1 conocimos los verbos básicos de `dplyr`. Aquí vamos **a fondo**: en el análisis de datos real, **preparar y transformar** los datos suele llevar más tiempo que el propio análisis estadístico. Dominar `dplyr` es, por tanto, una de las habilidades más rentables.
+
+Para practicar con libertad, en este capítulo **crearemos un pequeño conjunto de datos propio** (además de los pingüinos), lo modificaremos, filtraremos y combinaremos con otra tabla. Así verás cada operación de forma clara y controlada.
+
+## El pipe y los verbos, en resumen
+
+Recordemos las piezas. El **pipe** `|>` encadena operaciones ("y luego"), y los **verbos** de `dplyr` hacen cada tarea:
+
+- `select()` — elegir **columnas**.
+- `filter()` — elegir **filas** según una condición.
+- `arrange()` — **ordenar** filas.
+- `mutate()` — **crear o modificar** columnas.
+- `summarise()` — **resumir** en un valor (media, conteo...).
+- `group_by()` — hacer lo anterior **por grupos**.
+
+## Un conjunto de datos para practicar
+
+Creamos una tabla pequeña con `tribble()` (una forma cómoda de escribir tablas fila por fila). Incluye a propósito **dos** valores faltantes (`NA`): uno en una variable **categórica** (`sexo`) y otro en una variable **numérica** (`peso_g`), para practicar con ambos casos:
+
+```{r}
+library(dplyr)
+
+pinguinos_mini <- tribble(
+  ~id, ~especie,    ~isla,       ~sexo,    ~peso_g, ~anio,
+  1,   "Adelie",    "Torgersen", "macho",  3750,    2007,
+  2,   "Adelie",    "Biscoe",    "hembra", 3400,    2007,
+  3,   "Gentoo",    "Biscoe",    "macho",  5400,    2008,
+  4,   "Gentoo",    "Biscoe",    "hembra", 4800,    2009,
+  5,   "Chinstrap", "Dream",     "macho",  NA,      2008,
+  6,   "Chinstrap", "Dream",     NA,       3700,    2009,
+  7,   "Adelie",    "Dream",     "hembra", 3550,    2009
+)
+
+pinguinos_mini
+```
+
+**Interpretación.** Tenemos 7 observaciones y 6 columnas. Hay **dos** faltantes: la fila 6 tiene un `NA` en `sexo` (variable categórica) y la fila 5, un `NA` en `peso_g` (variable numérica). Los trataremos más adelante. Trabajaremos casi todo el capítulo con esta tabla.
+
+## Elegir y renombrar columnas
+
+`select()` elige columnas por nombre. Podemos también **quitar** columnas con el signo menos o **renombrarlas** al vuelo:
+
+```{r}
+# Solo tres columnas
+pinguinos_mini |>
+  select(id, especie, peso_g)
+```
+
+```{r}
+# Todas MENOS la columna 'anio', y renombrando 'peso_g' a 'masa'
+pinguinos_mini |>
+  select(-anio) |>
+  rename(masa = peso_g)
+```
+
+**Interpretación.** El primer bloque se queda con tres columnas; el segundo elimina `anio` y cambia el nombre de `peso_g` a `masa`. `rename()` usa la forma `nuevo = viejo`.
+
+## Filtrar filas
+
+`filter()` conserva las filas que cumplen una condición. Se pueden combinar condiciones con `&` (y), `|` (o) y usar ayudantes como `%in%` (pertenece a un conjunto) o `between()`:
+
+```{r}
+# Pingüinos Adelie
+pinguinos_mini |>
+  filter(especie == "Adelie")
+```
+
+```{r}
+# Machos que pesan más de 3800 g
+pinguinos_mini |>
+  filter(sexo == "macho" & peso_g > 3800)
+```
+
+```{r}
+# Los que están en Biscoe o Dream
+pinguinos_mini |>
+  filter(isla %in% c("Biscoe", "Dream"))
+```
+
+**Interpretación.** Cada `filter()` devuelve solo las filas que cumplen la condición. Fíjate en el doble igual `==` para comparar (no confundir con `=`) y en `%in%`, muy cómodo para "que esté en esta lista de valores".
+
+## Ordenar filas
+
+`arrange()` ordena de menor a mayor; con `desc()`, de mayor a menor:
+
+```{r}
+# De más pesado a menos pesado
+pinguinos_mini |>
+  arrange(desc(peso_g))
+```
+
+**Interpretación.** La tabla queda ordenada por `peso_g` en orden descendente. Ordenar es útil para inspeccionar extremos (los más grandes, los más pequeños). Fíjate en que la fila con `peso_g` faltante (`NA`) queda **al final**: al ordenar, R coloca siempre los `NA` en el último lugar.
+
+## Crear y modificar columnas
+
+`mutate()` añade columnas nuevas o cambia las existentes. Para asignar valores según condiciones, `case_when()` es la herramienta ideal:
+
+```{r}
+pinguinos_mini |>
+  mutate(
+    peso_kg = peso_g / 1000,                         # nueva columna en kilogramos
+    tamano  = case_when(                             # categoría según el peso
+      is.na(peso_g)            ~ NA_character_,       # si falta el peso, no clasificamos
+      peso_g < 3600            ~ "pequeño",
+      peso_g < 4500            ~ "mediano",
+      TRUE                     ~ "grande"            # el resto
+    )
+  )
+```
+
+**Interpretación.** Añadimos `peso_kg` (una transformación simple) y `tamano`, una **variable categórica** creada por reglas: `case_when()` evalúa las condiciones en orden y asigna la primera que se cumple; el `TRUE` final recoge "todos los demás". La primera regla, `is.na(peso_g) ~ NA_character_`, evita clasificar cuando el peso falta: sin ella, la fila sin peso caería en el `TRUE` final y quedaría etiquetada por error como "grande".
+
+## Resumir, con y sin grupos
+
+`summarise()` colapsa muchas filas en un resumen. Combinado con `group_by()`, lo hace **por grupo**. `n()` cuenta filas:
+
+```{r}
+# Resumen global
+pinguinos_mini |>
+  summarise(
+    n           = n(),
+    peso_medio  = mean(peso_g),
+    peso_max    = max(peso_g)
+  )
+```
+
+```{r}
+# Lo mismo, pero por especie
+pinguinos_mini |>
+  group_by(especie) |>
+  summarise(
+    n          = n(),
+    peso_medio = mean(peso_g)
+  )
+```
+
+**Interpretación.** El primer resumen da una sola fila para todos los datos; el segundo, una fila **por especie**. `group_by()` no cambia los datos a la vista, pero hace que `summarise()` (y otros verbos) actúen dentro de cada grupo.
+
+Quizá notaste que `peso_medio` y `peso_max` aparecen como `NA`. No es un error: como `peso_g` contiene un valor faltante, cualquier cálculo que lo incluya se "contamina" y devuelve `NA`. En el resumen por especie ocurre lo mismo con *Chinstrap*, el grupo que contiene ese faltante. Aprenderemos a resolverlo en la siguiente sección.
+
+Para contar rápidamente cuántas filas hay por categoría, existe el atajo `count()`:
+
+```{r}
+pinguinos_mini |>
+  count(isla)
+```
+
+## Tratar los valores faltantes (NA)
+
+Recuerda que nuestra tabla tiene **dos** faltantes: uno en `sexo` (categórico) y otro en `peso_g` (numérico). Muchas funciones se "contaminan" con `NA`, así que conviene gestionarlos. Empecemos por **contarlos** en cada columna:
+
+```{r}
+# Cuántos NA hay en cada columna con faltantes
+pinguinos_mini |>
+  summarise(
+    faltantes_sexo = sum(is.na(sexo)),
+    faltantes_peso = sum(is.na(peso_g))
+  )
+```
+
+**Interpretación.** `is.na()` marca los faltantes y `sum(is.na(...))` los cuenta: hay uno en cada columna, dos en total.
+
+La forma más directa de deshacerse de ellos es **filtrar** las filas afectadas. Por ejemplo, quedarnos solo con las filas que tienen `sexo` registrado:
+
+```{r}
+# Quedarnos solo con las filas que SÍ tienen sexo registrado
+pinguinos_mini |>
+  filter(!is.na(sexo))
+```
+
+**Interpretación.** `filter(!is.na(...))` conserva las filas **sin** faltante en esa columna. Es una versión más **selectiva** que el `na.omit()` global que usamos con los pingüinos, porque decides **en qué columna** te importa el faltante.
+
+Además de filtrarlos, hay otras formas sencillas y muy habituales de tratar los `NA`.
+
+### Eliminar filas con `drop_na()`
+
+El paquete `tidyr` ofrece `drop_na()`, que elimina las filas con faltantes de forma más legible que `filter(!is.na(...))`. Sin argumentos quita las filas con `NA` en **cualquier** columna; con un nombre de columna, solo mira **esa** columna:
+
+```{r}
+library(tidyr)
+
+# Quitar filas con NA en cualquier columna
+pinguinos_mini |>
+  drop_na()
+
+# Quitar filas con NA solo en 'sexo'
+pinguinos_mini |>
+  drop_na(sexo)
+```
+
+**Interpretación.** Ahora las dos versiones **difieren**: `drop_na()` elimina las filas 5 y 6 (una por el `peso_g` faltante y otra por el `sexo` faltante) y deja 5 filas, mientras que `drop_na(sexo)` solo mira la columna `sexo`, elimina únicamente la fila 6 y conserva 6. Esto muestra por qué `drop_na(columna)` es más **conservador**: no descarta una fila por tener un `NA` en otra columna que quizá no te interesa.
+
+### Rellenar los faltantes con `replace_na()` o `coalesce()`
+
+A veces no quieres **borrar** las filas, sino **rellenar** el hueco con un valor. Para eso están `replace_na()` (de `tidyr`) y `coalesce()` (de `dplyr`):
+
+```{r}
+# Sustituir el NA de sexo por la etiqueta "desconocido"
+pinguinos_mini |>
+  mutate(sexo = replace_na(sexo, "desconocido"))
+```
+
+```{r}
+# coalesce() toma el primer valor no-NA; útil para poner un valor por defecto
+pinguinos_mini |>
+  mutate(sexo = coalesce(sexo, "desconocido"))
+```
+
+**Interpretación.** Ambas reemplazan el faltante por `"desconocido"`. `replace_na()` está pensada justo para eso; `coalesce()` es más general: devuelve el **primer valor no faltante** de los que le pases, así que sirve tanto para un valor fijo como para "usa esta columna y, si falta, usa esta otra". Rellenar con una etiqueta funciona bien con variables **categóricas**; para las **numéricas** conviene otra técnica, que vemos a continuación.
+
+### Imputar un valor numérico con la media o la mediana
+
+Poner una etiqueta de texto no sirve para una variable numérica como `peso_g`. La técnica habitual y **probada** para un faltante numérico es la **imputación**: sustituirlo por un valor representativo del resto de los datos, normalmente la **media** o la **mediana**. Así no perdemos la fila y las comparaciones entre pesos siguen teniendo sentido.
+
+Primero calculamos ese valor de referencia (ignorando el propio faltante con `na.rm = TRUE`):
+
+```{r}
+peso_medio   <- mean(pinguinos_mini$peso_g, na.rm = TRUE)
+peso_mediana <- median(pinguinos_mini$peso_g, na.rm = TRUE)
+
+c(media = peso_medio, mediana = peso_mediana)
+```
+
+Ahora sustituimos el `NA` de `peso_g` por la **mediana** con `coalesce()` (también valdría `replace_na()`):
+
+```{r}
+pinguinos_imputado <- pinguinos_mini |>
+  mutate(peso_g = coalesce(peso_g, peso_mediana))
+
+pinguinos_imputado
+```
+
+**Interpretación.** La fila que antes tenía el peso faltante ahora lleva el valor de la mediana (`r peso_mediana` g), y la tabla queda **completa**: ya podemos calcular medias por grupo o comparar pesos sin que aparezca ningún `NA`.
+
+¿Media o mediana? Las dos son válidas, pero la **mediana** suele preferirse cuando hay valores extremos, porque no se deja arrastrar por ellos. Aquí, por ejemplo, los pingüinos *Gentoo* son mucho más pesados que el resto: eso empuja la **media** hacia arriba (`r round(peso_medio)` g) frente a una **mediana** más típica (`r peso_mediana` g). Por eso, para imputar un peso "corriente", la mediana es la opción más segura.
+
+::: {.callout-note}
+## Imputar no es inventar
+La imputación es una solución práctica, pero introduce un valor que no se midió. Cuando hay **muchos** faltantes conviene documentarlo e incluso usar métodos más avanzados; con **uno o pocos**, sustituir por la mediana es una estrategia sencilla y aceptada.
+:::
+
+### Ignorar los `NA` en los cálculos con `na.rm = TRUE`
+
+Muchas funciones de resumen (`mean()`, `sd()`, `sum()`, `min()`...) devuelven `NA` si la variable contiene algún faltante. La solución más simple es pedirles que **ignoren** los `NA` con el argumento `na.rm = TRUE` (*remove NA*), sin tener que tocar los datos:
+
+```{r}
+pinguinos_mini |>
+  summarise(
+    peso_sin_narm = mean(peso_g),               # da NA: peso_g tiene un faltante
+    peso_con_narm = mean(peso_g, na.rm = TRUE)   # ignora el faltante y calcula
+  )
+```
+
+**Interpretación.** La primera columna sale `NA` porque `peso_g` tiene un faltante; la segunda, con `na.rm = TRUE`, lo ignora y calcula la media con los valores disponibles. `na.rm = TRUE` no modifica la tabla: solo le dice a la función de resumen que **calcule con lo que hay**. Es la forma más rápida de obtener una media, una suma o una desviación cuando no quieres eliminar filas ni rellenar valores.
+
+En resumen, tienes varias estrategias sencillas según lo que necesites: **contar** los `NA` (`sum(is.na())`), **eliminar** las filas (`filter(!is.na())` o `drop_na()`), **rellenar** el hueco con una etiqueta (`replace_na()`, `coalesce()`), **imputar** un valor numérico con la media o la mediana, o **ignorarlos** al calcular (`na.rm = TRUE`).
+
+## Combinar tablas: los joins
+
+En la práctica, la información suele estar **repartida en varias tablas** que hay que **unir**. Creemos una segunda tabla con datos de cada isla:
+
+```{r}
+info_islas <- tribble(
+  ~isla,       ~region,  ~protegida,
+  "Biscoe",    "Sur",    TRUE,
+  "Dream",     "Centro", TRUE,
+  "Torgersen", "Norte",  FALSE
+)
+
+info_islas
+```
+
+Un **join** pega las columnas de una tabla a otra **emparejando** por una columna común (aquí, `isla`). El más habitual es `left_join()`, que conserva **todas** las filas de la tabla de la izquierda y les añade la información de la derecha:
+
+```{r}
+pinguinos_mini |>
+  left_join(info_islas, by = "isla")
+```
+
+**Interpretación.** Cada pingüino conserva sus datos y **gana** las columnas `region` y `protegida` según su isla. `by = "isla"` indica la columna por la que se emparejan. Otras variantes útiles: `inner_join()` (solo las filas que casan en **ambas** tablas) y `full_join()` (todas las filas de ambas). El `left_join()` es el más común porque "enriquece" una tabla principal sin perder filas.
+
+## Encadenar todo: un flujo real
+
+La fuerza de `dplyr` está en **combinar** los verbos con el pipe para responder una pregunta en un solo flujo legible. Por ejemplo: *"para los pingüinos de islas protegidas, ¿cuál es el peso medio por especie, ordenado de mayor a menor?"*
+
+```{r}
+pinguinos_mini |>
+  left_join(info_islas, by = "isla") |>  # 1. añadir info de la isla
+  filter(protegida) |>                    # 2. solo islas protegidas
+  group_by(especie) |>                    # 3. agrupar por especie
+  summarise(peso_medio = mean(peso_g, na.rm = TRUE)) |> # 4. peso medio por especie (ignora faltantes)
+  arrange(desc(peso_medio))               # 5. ordenar de mayor a menor
+```
+
+**Interpretación.** Se lee de arriba abajo como una receta: unimos la información de las islas, filtramos las protegidas, agrupamos por especie, calculamos el peso medio y ordenamos. Esta capacidad de **encadenar pasos claros** es lo que hace de `dplyr` una herramienta tan potente para el manejo de datos.
+
+Todo lo aprendido aquí se aplica igual al conjunto `pinguinos` (y a cualquier tabla real): son los mismos verbos, cambien los datos que cambien.
+
+## En resumen
+
+En este capítulo profundizaste en el **manejo de datos** con `dplyr`:
+
+- Los verbos esenciales: `select` y `rename`, `filter`, `arrange`, `mutate` (con `case_when`), `summarise` + `group_by`, y `count`.
+- El tratamiento de **valores faltantes** (`NA`): contarlos, eliminarlos (`drop_na()`), rellenarlos (`replace_na()`, `coalesce()`) e **imputarlos** con la media o la mediana.
+- La combinación de tablas con **joins** (`left_join`, `inner_join`, `full_join`).
+- Cómo **encadenar** todos los verbos con el pipe para construir un flujo de análisis legible.
+
+Con los datos ya bajo control, en el próximo capítulo empezamos a **describirlos**: la estadística descriptiva.
+
+## Para practicar
+
+La mejor forma de afianzar `dplyr` es **repetir estos verbos sobre datos reales**. Te proponemos aplicarlos ahora al conjunto completo `pinguinos`:
+
+- **Filtra y selecciona:** quédate solo con los pingüinos *Gentoo* y muestra únicamente las columnas `island`, `body_mass_g` y `sex`.
+- **Crea una variable:** con `mutate()` y `case_when()`, clasifica a los pingüinos en `"ligero"`, `"medio"` o `"pesado"` según su `body_mass_g`.
+- **Resume por grupo:** calcula la masa media y el largo de aleta medio **por especie y sexo** (usa `group_by(species, sex)`).
+- **Combina tablas:** crea con `tribble()` una tabla que asigne a cada especie su nombre común y únela a `pinguinos` con `left_join()` por `species`.
+- **Un flujo completo:** en una sola cadena de pipes, obtén el pico (`bill_length_mm`) medio por isla, solo para las hembras, ordenado de mayor a menor.

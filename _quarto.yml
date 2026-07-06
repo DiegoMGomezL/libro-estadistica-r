@@ -1,0 +1,64 @@
+project:
+  type: book
+  output-dir: docs
+
+lang: es
+
+language:
+  title-block-author-single: "Autor"
+
+book:
+  title: "Análisis de datos con R: de la estadística al aprendizaje automático"
+  subtitle: "Una introducción práctica para ciencias biológicas"
+  author: "Diego Gómez"
+  date: today
+  search: true
+  page-navigation: true
+  chapters:
+    - index.qmd
+    - part: "Estadística con R"
+      chapters:
+        - 01-introduccion-r.qmd
+        - 02-conceptos-datos.qmd
+        - 03-manejo-datos-dplyr.qmd
+        - 03-estadistica-descriptiva.qmd
+        - 04-probabilidad-distribuciones.qmd
+        - 05-muestreo-estimacion.qmd
+        - 06-pruebas-hipotesis.qmd
+        - 07-correlacion-regresion.qmd
+        - 08-diseno-experimental.qmd
+    - part: "Introducción a la ciencia de datos"
+      chapters:
+        - 09-fundamentos-ml.qmd
+        - 10-clasificacion.qmd
+        - 11-regresion-validacion.qmd
+        - 12-no-supervisado.qmd
+
+format:
+  html:
+    theme: cosmo
+    toc: true
+    toc-title: "En esta página"
+    code-copy: true
+    code-overflow: wrap
+    df-print: paged
+    fig-width: 7
+    fig-height: 4.5
+    fig-align: center
+    include-before-body:
+      text: |
+        <div style="text-align:center; margin: 0 0 1.25rem 0; font-size: 0.9rem;">
+          <a href="https://www.linkedin.com/in/diegomauriciogomezlondono/" target="_blank" rel="noopener">
+            <i class="bi bi-linkedin"></i> LinkedIn
+          </a>
+          &nbsp;&nbsp;·&nbsp;&nbsp;
+          <a href="https://scienti.minciencias.gov.co/cvlac/visualizador/generarCurriculoCv.do?cod_rh=0001663750" target="_blank" rel="noopener">
+            <i class="bi bi-person-vcard"></i> CvLAC
+          </a>
+        </div>
+
+execute:
+  echo: true
+  warning: false
+  message: false
+  freeze: auto

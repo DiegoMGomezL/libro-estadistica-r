@@ -11,7 +11,11 @@ Cambiaremos de objetivo para que las métricas luzcan: en vez de la especie (fá
 
 ::: {.callout-note}
 ## Paquetes
-Seguimos con `tidymodels` y los motores `kknn`, `rpart` y `ranger` de la nota de instalación del Capítulo 10. No hace falta nada nuevo.
+Seguimos con `tidymodels` y los motores `kknn`, `rpart` y `ranger` de la nota de instalación del Capítulo 10. Para el nuevo modelo (SVM) añadimos el motor **`kernlab`**; si no lo tienes, instálalo una vez en la consola:
+
+```r
+install.packages("kernlab")
+```
 :::
 
 ## Preparar los datos
@@ -47,7 +51,7 @@ receta
 
 **Interpretación.** La receta declara la **fórmula** (predecir `sex` con las cuatro medidas) y un **paso** de preprocesamiento (`step_normalize`). Al imprimirla, R resume las operaciones que aplicará; todavía no transforma nada, es un plan. La ventaja: la estandarización se calcula con las medias y desviaciones del **entrenamiento** y se reutiliza igual en la prueba, evitando "hacer trampa" con datos futuros.
 
-## Tres modelos con workflows
+## Cuatro modelos con workflows
 
 Para combinar una receta con un modelo, `tidymodels` usa un **`workflow`**: un objeto que junta el **preprocesamiento** y el **modelo** en una sola pieza, de modo que al predecir se aplican ambos automáticamente.
 
@@ -70,6 +74,18 @@ El número **`k` lo elegimos nosotros** y marca un equilibrio: un `k` **muy pequ
 
 Para clasificar, cada árbol emite su voto y gana la **mayoría** (en regresión se promedian sus predicciones). Es la "sabiduría de la multitud": al promediar muchos árboles diversos e imperfectos, sus errores individuales **se cancelan**, y el resultado es un modelo mucho más **estable, robusto y preciso**, que **reduce el sobreajuste** de un árbol solo. Su contrapartida: ya **no es tan interpretable** —no hay un único diagrama que dibujar—, sino más bien una "caja negra" (aunque existen medidas de **importancia de variables** para asomarse a su interior).
 
+**Máquina de vectores de soporte (SVM).** Su idea es geométrica y muy elegante. Imagina de nuevo a los pingüinos como **puntos** en el espacio de sus medidas, cada clase con su color. El SVM (del inglés *Support Vector Machine*) busca **la frontera que separa las dos clases**. En dos dimensiones esa frontera es una **línea**; en tres, un **plano**; y en general, un **hiperplano** (una "superficie" de separación). Hasta aquí se parece a cualquier clasificador, pero el SVM añade dos ideas que lo hacen especial.
+
+*Primera idea: el margen máximo.* Entre todas las infinitas líneas que podrían separar los dos grupos, el SVM no elige una cualquiera: elige **la que deja el mayor hueco posible** a ambos lados. Piénsalo como trazar la **calle más ancha** que quepa entre las dos clases; la línea central de esa calle es la frontera. Buscar el margen más ancho hace que el modelo **generalice mejor**: deja el mayor colchón de seguridad frente a datos nuevos.
+
+*Los vectores de soporte.* Lo curioso es que esa calle la definen **solo unos pocos puntos**: los que quedan justo en el borde, los más cercanos a la frontera. Esos puntos se llaman **vectores de soporte**, y son los únicos que importan: si movieras un pingüino que está lejos de la frontera, la línea **no cambiaría**; pero si mueves un vector de soporte, la frontera **se reajusta**. De ahí el nombre del método. En la práctica esto lo hace eficiente y robusto frente a datos alejados.
+
+*El margen "blando".* Como los datos reales casi nunca se separan de forma perfecta (machos y hembras se solapan en tamaño), el SVM permite que **algunos puntos caigan del lado equivocado** a cambio de un margen más ancho. Un parámetro de **coste** regula ese equilibrio: un coste alto castiga mucho los errores (frontera más ajustada, riesgo de sobreajuste); uno bajo tolera más errores (frontera más suave).
+
+*Segunda idea: el "truco del kernel".* ¿Y si las clases no se pueden separar con una línea recta? Aquí entra el **kernel**. La idea, sin fórmulas: si dos grupos no se separan con una recta sobre una mesa plana, imagina **levantar** algunos puntos hacia arriba (añadir una dimensión); en ese espacio de más dimensiones **sí** cabe una separación plana, que al "volver" a la mesa se ve como una frontera **curva**. El kernel hace exactamente eso de forma matemática y sin coste, permitiendo fronteras curvas y flexibles. Usaremos el kernel más habitual, el **radial (RBF)**, que se adapta muy bien a formas no lineales.
+
+En resumen, el SVM traza la frontera de **margen máximo** apoyándose solo en los **vectores de soporte**, y con el **kernel** puede curvarla cuando hace falta. Más adelante lo **veremos dibujado**, que es la mejor forma de entenderlo.
+
 Ahora los **especificamos** con `parsnip` (solo la descripción, sin ajustar):
 
 ```{r}
@@ -86,6 +102,11 @@ arbol_spec <- decision_tree() |>
 # Random forest (un bosque de 500 árboles)
 rf_spec <- rand_forest(trees = 500) |>
   set_engine("ranger") |>
+  set_mode("classification")
+
+# Máquina de vectores de soporte (SVM) con kernel radial (RBF)
+svm_spec <- svm_rbf() |>
+  set_engine("kernlab") |>
   set_mode("classification")
 ```
 
@@ -106,6 +127,11 @@ rf_fit <- workflow() |>
   add_recipe(receta) |>
   add_model(rf_spec) |>
   fit(entrenamiento)
+
+svm_fit <- workflow() |>
+  add_recipe(receta) |>
+  add_model(svm_spec) |>
+  fit(entrenamiento)
 ```
 
 **Comparemos su exactitud** sobre la prueba. Para cada modelo predecimos, pegamos las predicciones a los datos reales y calculamos la exactitud; `bind_rows()` reúne los tres resultados:
@@ -118,16 +144,92 @@ resultados <- bind_rows(
                                  accuracy(truth = sex, estimate = .pred_class),
   "Random forest" = rf_fit    |> predict(prueba) |> bind_cols(prueba) |>
                                  accuracy(truth = sex, estimate = .pred_class),
+  "SVM"           = svm_fit   |> predict(prueba) |> bind_cols(prueba) |>
+                                 accuracy(truth = sex, estimate = .pred_class),
   .id = "modelo"
 )
 resultados
 ```
 
-**Interpretación.** La tabla muestra la exactitud (`.estimate`) de cada modelo en la prueba. Predecir el sexo es más difícil que la especie, así que las cifras serán más modestas (típicamente por encima del 80 %, no cerca del 100 %). Normalmente el **random forest** encabeza o empata la comparación, gracias a su capacidad de combinar muchos árboles. Elijámoslo para el análisis detallado que sigue.
+**Interpretación.** La tabla muestra la exactitud (`.estimate`) de cada uno de los **cuatro** modelos en la prueba. Predecir el sexo es más difícil que la especie, así que las cifras serán más modestas (típicamente por encima del 80 %, no cerca del 100 %). El **random forest** y el **SVM** suelen encabezar la comparación: el primero por combinar muchos árboles, el segundo por su frontera de margen máximo. Para el análisis detallado seguiremos con varios de ellos.
+
+## Ver el SVM: la frontera y los vectores de soporte
+
+El gráfico más característico de un SVM es el de su **frontera de decisión**, que muestra de un vistazo todo lo que explicamos: cómo separa el espacio, dónde queda la frontera y qué puntos son los **vectores de soporte**. El problema es que nuestro modelo usa **cuatro** medidas (cuatro dimensiones) y no se puede dibujar en un plano. La solución habitual es entrenar un SVM "de juguete" con **solo dos** variables, que sí podemos representar en 2D.
+
+Entrenamos, únicamente para visualizar, un SVM con el largo del pico y la masa corporal:
+
+```{r}
+# En palmerpenguins, body_mass_g es un entero. Lo convertimos a numérico
+# (decimal) para que coincida con la malla de puntos que crearemos luego.
+entrenamiento_2d <- entrenamiento |>
+  mutate(bill_length_mm = as.numeric(bill_length_mm),
+         body_mass_g    = as.numeric(body_mass_g))
+
+# Receta y SVM usando SOLO dos variables (para poder dibujarlo en 2D)
+receta_2d <- recipe(sex ~ bill_length_mm + body_mass_g,
+                    data = entrenamiento_2d) |>
+  step_normalize(all_numeric_predictors())
+
+svm_2d_fit <- workflow() |>
+  add_recipe(receta_2d) |>
+  add_model(svm_spec) |>
+  fit(entrenamiento_2d)
+```
+
+Para dibujar la frontera, cubrimos el plano con una **malla** de puntos y le pedimos al modelo su predicción (la clase y la probabilidad) en cada uno. Después marcamos los **vectores de soporte**, que extraemos del modelo ya ajustado:
+
+```{r}
+#| fig-width: 8
+#| fig-height: 5
+
+# 1. Malla densa de valores sobre las dos variables
+malla <- expand.grid(
+  bill_length_mm = seq(min(entrenamiento_2d$bill_length_mm),
+                       max(entrenamiento_2d$bill_length_mm), length.out = 200),
+  body_mass_g    = seq(min(entrenamiento_2d$body_mass_g),
+                       max(entrenamiento_2d$body_mass_g),    length.out = 200)
+)
+
+# 2. Clase y probabilidad predichas en cada punto de la malla
+malla$sexo_pred   <- predict(svm_2d_fit, malla)$.pred_class
+malla$prob_female <- predict(svm_2d_fit, malla, type = "prob")$.pred_female
+
+# 3. Vectores de soporte: los puntos que definen la frontera
+sv_idx           <- kernlab::SVindex(extract_fit_engine(svm_2d_fit))
+vectores_soporte <- entrenamiento_2d |> slice(sv_idx)
+
+# 4. Gráfico
+ggplot() +
+  # zonas coloreadas según la clase que predice el SVM
+  geom_raster(data = malla,
+              aes(bill_length_mm, body_mass_g, fill = sexo_pred),
+              alpha = 0.25) +
+  # la frontera: contorno donde la probabilidad de "female" es 0.5
+  geom_contour(data = malla,
+               aes(bill_length_mm, body_mass_g, z = prob_female),
+               breaks = 0.5, color = "black", linewidth = 0.6) +
+  # los pingüinos reales, coloreados por su sexo
+  geom_point(data = entrenamiento_2d,
+             aes(bill_length_mm, body_mass_g, color = sex),
+             alpha = 0.8) +
+  # los vectores de soporte, rodeados con un círculo
+  geom_point(data = vectores_soporte,
+             aes(bill_length_mm, body_mass_g),
+             shape = 1, size = 3.5, stroke = 0.9, color = "black") +
+  labs(title = "Frontera de decisión de un SVM (kernel RBF)",
+       subtitle = "Zonas = predicción · línea negra = frontera · círculos = vectores de soporte",
+       x = "Largo del pico (mm)", y = "Masa corporal (g)",
+       fill = "Predice", color = "Sexo real")
+```
+
+**Cómo se interpreta.** Las **zonas de color** son la predicción del modelo: a un lado de la frontera predice `female`; al otro, `male`. La **línea negra** es la **frontera de decisión** (donde la probabilidad de cada clase es 50/50); fíjate en que es **curva**, gracias al kernel radial. Los **puntos** son los pingüinos reales, coloreados por su sexo verdadero: los que caen en la zona del color equivocado son errores del modelo, y se ven sobre todo en la **franja de solapamiento** central, donde machos y hembras tienen tamaños parecidos. Por último, los **círculos negros** rodean los **vectores de soporte**: observa que son los puntos **cercanos a la frontera** o del lado equivocado —precisamente los "difíciles"—; los pingüinos que están claramente dentro de su zona no son vectores de soporte y no influyen en dónde queda la línea.
+
+Este gráfico solo usa dos variables, así que **no** es el modelo con el que evaluamos (ese usa las cuatro); es una ventana para **entender** cómo razona un SVM. Volvamos ahora al modelo completo.
 
 ## Más allá de la exactitud
 
-La exactitud (proporción total de aciertos) puede **engañar**, sobre todo si las clases están desbalanceadas o si equivocarse en un sentido cuesta más que en el otro. Necesitamos métricas que distingan **qué tipo** de acierto o error comete cada modelo. Todas parten de la **matriz de confusión**. Compararemos aquí los dos modelos más interesantes: **k-NN** y **random forest**.
+La exactitud (proporción total de aciertos) puede **engañar**, sobre todo si las clases están desbalanceadas o si equivocarse en un sentido cuesta más que en el otro. Necesitamos métricas que distingan **qué tipo** de acierto o error comete cada modelo. Todas parten de la **matriz de confusión**. Compararemos aquí los tres modelos más interesantes: **k-NN**, **random forest** y **SVM**.
 
 Primero, sus predicciones sobre la prueba (la **clase** y las **probabilidades**, que necesitaremos para la curva ROC):
 
@@ -141,6 +243,11 @@ knn_pred <- prueba |>
 rf_pred <- prueba |>
   bind_cols(predict(rf_fit, prueba)) |>
   bind_cols(predict(rf_fit, prueba, type = "prob"))
+
+# Predicciones del SVM
+svm_pred <- prueba |>
+  bind_cols(predict(svm_fit, prueba)) |>
+  bind_cols(predict(svm_fit, prueba, type = "prob"))
 ```
 
 La **matriz de confusión** en un problema binario es una tabla 2×2. Veámosla para cada modelo:
@@ -151,6 +258,9 @@ knn_pred |> conf_mat(truth = sex, estimate = .pred_class)
 
 # Matriz de confusión del random forest
 rf_pred |> conf_mat(truth = sex, estimate = .pred_class)
+
+# Matriz de confusión del SVM
+svm_pred |> conf_mat(truth = sex, estimate = .pred_class)
 ```
 
 Y, como ejemplo, la versión visual (mapa de calor) del random forest:
@@ -184,6 +294,7 @@ metricas <- metric_set(accuracy, precision, recall, f_meas)
 bind_rows(
   "k-NN"          = knn_pred |> metricas(truth = sex, estimate = .pred_class),
   "Random forest" = rf_pred  |> metricas(truth = sex, estimate = .pred_class),
+  "SVM"           = svm_pred |> metricas(truth = sex, estimate = .pred_class),
   .id = "modelo"
 )
 ```
@@ -221,6 +332,7 @@ Dibujémosla para **ambos modelos** en el mismo gráfico. Reunimos sus prediccio
 predicciones_prob <- bind_rows(
   "k-NN"          = knn_pred,
   "Random forest" = rf_pred,
+  "SVM"           = svm_pred,
   .id = "modelo"
 )
 
@@ -238,6 +350,7 @@ predicciones_prob |>
 bind_rows(
   "k-NN"          = knn_pred |> roc_auc(truth = sex, .pred_female),
   "Random forest" = rf_pred  |> roc_auc(truth = sex, .pred_female),
+  "SVM"           = svm_pred |> roc_auc(truth = sex, .pred_female),
   .id = "modelo"
 )
 ```
@@ -246,7 +359,7 @@ bind_rows(
 
 ## Ejemplo práctico: clasificar un pingüino
 
-Cerremos aplicando **los dos modelos** a un mismo pingüino concreto, del que conocemos su sexo real:
+Cerremos aplicando **los tres modelos** a un mismo pingüino concreto, del que conocemos su sexo real:
 
 ```{r}
 un_pinguino <- prueba |> slice(1)
@@ -265,20 +378,23 @@ bind_rows(
              bind_cols(predict(knn_fit, un_pinguino, type = "prob")),
   "Random forest" = predict(rf_fit, un_pinguino) |>
              bind_cols(predict(rf_fit, un_pinguino, type = "prob")),
+  "SVM" = predict(svm_fit, un_pinguino) |>
+             bind_cols(predict(svm_fit, un_pinguino, type = "prob")),
   .id = "modelo"
 )
 ```
 
-**Interpretación.** Cada fila es un modelo, con el sexo que predice (`.pred_class`) y la **confianza** que da a cada opción (`.pred_female`, `.pred_male`). Compara ambas filas con el `sex` real de arriba: lo interesante es ver si **coinciden** entre sí y con la realidad. Cuando los dos modelos coinciden con probabilidades altas, el caso es "fácil"; si discrepan o reparten la probabilidad cerca del 50/50, se trata de un pingüino de tamaño **ambiguo**. Recuerda que ninguno vio la columna `sex` de este individuo: solo usaron sus medidas.
+**Interpretación.** Cada fila es un modelo, con el sexo que predice (`.pred_class`) y la **confianza** que da a cada opción (`.pred_female`, `.pred_male`). Compara las tres filas con el `sex` real de arriba: lo interesante es ver si **coinciden** entre sí y con la realidad. Cuando los modelos coinciden con probabilidades altas, el caso es "fácil"; si discrepan o reparten la probabilidad cerca del 50/50, se trata de un pingüino de tamaño **ambiguo**. Recuerda que ninguno vio la columna `sex` de este individuo: solo usaron sus medidas.
 
 ## En resumen
 
 En este capítulo profundizaste en la **clasificación**:
 
 - Introdujiste el **preprocesamiento** con **recetas** (`step_normalize`) y los **workflows** que unen receta y modelo.
-- Comparaste tres modelos entendiendo **cómo funciona cada uno** en detalle: **k-NN** (vecinos y distancia), **árbol de decisión** y **random forest** (bagging y voto de muchos árboles).
-- Aprendiste a evaluar más allá de la exactitud, **comparando k-NN y random forest**: **matriz de confusión**, **precisión**, **exhaustividad** y **F1** (con su compromiso), y la **curva ROC** superpuesta con su **AUC**.
-- Clasificaste un pingüino concreto **con los dos modelos**, comparando su predicción y su **probabilidad**.
+- Comparaste cuatro modelos entendiendo **cómo funciona cada uno** en detalle: **k-NN** (vecinos y distancia), **árbol de decisión**, **random forest** (bagging y voto de muchos árboles) y **SVM** (frontera de margen máximo, vectores de soporte y kernel).
+- Visualizaste la **frontera de decisión** del SVM en 2D, con sus **vectores de soporte**, para entender cómo separa las clases.
+- Aprendiste a evaluar más allá de la exactitud, **comparando k-NN, random forest y SVM**: **matriz de confusión**, **precisión**, **exhaustividad** y **F1** (con su compromiso), y la **curva ROC** superpuesta con su **AUC**.
+- Clasificaste un pingüino concreto **con los tres modelos**, comparando su predicción y su **probabilidad**.
 
 En el próximo capítulo pasamos a la **regresión predictiva** y a la **validación cruzada**, una forma más robusta de estimar el rendimiento sin depender de una única partición.
 
@@ -287,6 +403,7 @@ En el próximo capítulo pasamos a la **regresión predictiva** y a la **validac
 Refuerza la clasificación **cambiando el objetivo y los modelos**:
 
 - **Otra variable objetivo:** en lugar de `sex`, entrena los modelos para predecir si un pingüino es de la especie *Gentoo* o no (crea una variable binaria con `mutate()` y `case_when()`).
-- **Compara motores:** ajusta k-NN, árbol y *random forest* para esa tarea y compáralos con la matriz de confusión y las métricas de precisión, *recall* y F1.
+- **Compara motores:** ajusta k-NN, árbol, *random forest* y **SVM** para esa tarea y compáralos con la matriz de confusión y las métricas de precisión, *recall* y F1.
+- **Dibuja el SVM:** repite el gráfico de la frontera de decisión usando otras dos variables (por ejemplo, largo y profundidad del pico) y observa cómo cambian la frontera y los vectores de soporte.
 - **Curva ROC:** dibuja las curvas ROC de dos de tus modelos en el mismo gráfico y compara sus valores de AUC.
 - **Predicción concreta:** inventa las medidas de un pingüino y pide a cada modelo su clase y su probabilidad; discute si coinciden.

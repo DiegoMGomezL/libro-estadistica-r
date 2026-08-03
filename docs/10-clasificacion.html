@@ -296,12 +296,13 @@ window.Quarto = {
   <ul>
   <li><a href="#preparar-los-datos" id="toc-preparar-los-datos" class="nav-link active" data-scroll-target="#preparar-los-datos"><span class="header-section-number">11.1</span> Preparar los datos</a></li>
   <li><a href="#el-preprocesamiento-recetas" id="toc-el-preprocesamiento-recetas" class="nav-link" data-scroll-target="#el-preprocesamiento-recetas"><span class="header-section-number">11.2</span> El preprocesamiento: recetas</a></li>
-  <li><a href="#tres-modelos-con-workflows" id="toc-tres-modelos-con-workflows" class="nav-link" data-scroll-target="#tres-modelos-con-workflows"><span class="header-section-number">11.3</span> Tres modelos con workflows</a></li>
-  <li><a href="#más-allá-de-la-exactitud" id="toc-más-allá-de-la-exactitud" class="nav-link" data-scroll-target="#más-allá-de-la-exactitud"><span class="header-section-number">11.4</span> Más allá de la exactitud</a></li>
-  <li><a href="#la-curva-roc-y-el-auc" id="toc-la-curva-roc-y-el-auc" class="nav-link" data-scroll-target="#la-curva-roc-y-el-auc"><span class="header-section-number">11.5</span> La curva ROC y el AUC</a></li>
-  <li><a href="#ejemplo-práctico-clasificar-un-pingüino" id="toc-ejemplo-práctico-clasificar-un-pingüino" class="nav-link" data-scroll-target="#ejemplo-práctico-clasificar-un-pingüino"><span class="header-section-number">11.6</span> Ejemplo práctico: clasificar un pingüino</a></li>
-  <li><a href="#en-resumen" id="toc-en-resumen" class="nav-link" data-scroll-target="#en-resumen"><span class="header-section-number">11.7</span> En resumen</a></li>
-  <li><a href="#para-practicar" id="toc-para-practicar" class="nav-link" data-scroll-target="#para-practicar"><span class="header-section-number">11.8</span> Para practicar</a></li>
+  <li><a href="#cuatro-modelos-con-workflows" id="toc-cuatro-modelos-con-workflows" class="nav-link" data-scroll-target="#cuatro-modelos-con-workflows"><span class="header-section-number">11.3</span> Cuatro modelos con workflows</a></li>
+  <li><a href="#ver-el-svm-la-frontera-y-los-vectores-de-soporte" id="toc-ver-el-svm-la-frontera-y-los-vectores-de-soporte" class="nav-link" data-scroll-target="#ver-el-svm-la-frontera-y-los-vectores-de-soporte"><span class="header-section-number">11.4</span> Ver el SVM: la frontera y los vectores de soporte</a></li>
+  <li><a href="#más-allá-de-la-exactitud" id="toc-más-allá-de-la-exactitud" class="nav-link" data-scroll-target="#más-allá-de-la-exactitud"><span class="header-section-number">11.5</span> Más allá de la exactitud</a></li>
+  <li><a href="#la-curva-roc-y-el-auc" id="toc-la-curva-roc-y-el-auc" class="nav-link" data-scroll-target="#la-curva-roc-y-el-auc"><span class="header-section-number">11.6</span> La curva ROC y el AUC</a></li>
+  <li><a href="#ejemplo-práctico-clasificar-un-pingüino" id="toc-ejemplo-práctico-clasificar-un-pingüino" class="nav-link" data-scroll-target="#ejemplo-práctico-clasificar-un-pingüino"><span class="header-section-number">11.7</span> Ejemplo práctico: clasificar un pingüino</a></li>
+  <li><a href="#en-resumen" id="toc-en-resumen" class="nav-link" data-scroll-target="#en-resumen"><span class="header-section-number">11.8</span> En resumen</a></li>
+  <li><a href="#para-practicar" id="toc-para-practicar" class="nav-link" data-scroll-target="#para-practicar"><span class="header-section-number">11.9</span> Para practicar</a></li>
   </ul>
 </nav>
     </div>
@@ -348,22 +349,23 @@ window.Quarto = {
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p>Seguimos con <code>tidymodels</code> y los motores <code>kknn</code>, <code>rpart</code> y <code>ranger</code> de la nota de instalación del Capítulo 10. No hace falta nada nuevo.</p>
+<p>Seguimos con <code>tidymodels</code> y los motores <code>kknn</code>, <code>rpart</code> y <code>ranger</code> de la nota de instalación del Capítulo 10. Para el nuevo modelo (SVM) añadimos el motor <strong><code>kernlab</code></strong>; si no lo tienes, instálalo una vez en la consola:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">install.packages</span>(<span class="st">"kernlab"</span>)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 </div>
 <section id="preparar-los-datos" class="level2" data-number="11.1">
 <h2 data-number="11.1" class="anchored" data-anchor-id="preparar-los-datos"><span class="header-section-number">11.1</span> Preparar los datos</h2>
 <p>Como cada capítulo se ejecuta por separado, volvemos a partir los datos en <strong>entrenamiento</strong> y <strong>prueba</strong>, ahora estratificando por <code>sex</code>:</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(tidymodels)</span>
-<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">123</span>)  <span class="co"># reproducibilidad</span></span>
-<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>division      <span class="ot">&lt;-</span> <span class="fu">initial_split</span>(pinguinos, <span class="at">prop =</span> <span class="fl">0.75</span>, <span class="at">strata =</span> sex)</span>
-<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>entrenamiento <span class="ot">&lt;-</span> <span class="fu">training</span>(division)</span>
-<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>prueba        <span class="ot">&lt;-</span> <span class="fu">testing</span>(division)</span>
-<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="at">entrenamiento =</span> <span class="fu">nrow</span>(entrenamiento), <span class="at">prueba =</span> <span class="fu">nrow</span>(prueba))</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(tidymodels)</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">123</span>)  <span class="co"># reproducibilidad</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>division      <span class="ot">&lt;-</span> <span class="fu">initial_split</span>(pinguinos, <span class="at">prop =</span> <span class="fl">0.75</span>, <span class="at">strata =</span> sex)</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>entrenamiento <span class="ot">&lt;-</span> <span class="fu">training</span>(division)</span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>prueba        <span class="ot">&lt;-</span> <span class="fu">testing</span>(division)</span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="at">entrenamiento =</span> <span class="fu">nrow</span>(entrenamiento), <span class="at">prueba =</span> <span class="fu">nrow</span>(prueba))</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>entrenamiento        prueba 
           249            84 </code></pre>
@@ -375,17 +377,17 @@ window.Quarto = {
 <p>Uno de los modelos que usaremos, <strong>k vecinos más cercanos</strong>, clasifica según la <strong>distancia</strong> entre individuos. Y ahí hay un problema: nuestras variables están en escalas muy distintas (la masa vale miles de gramos; el pico, decenas de milímetros). Si no hacemos nada, la masa <strong>dominaría</strong> la distancia y las demás medidas apenas contarían.</p>
 <p>La solución es <strong>estandarizar</strong>: dejar todas las variables en la misma escala (media 0, desviación 1). En <code>tidymodels</code> esto se hace con una <strong>receta</strong> (<code>recipe</code>), un “plan de preprocesamiento” que se aprende con el entrenamiento y luego se aplica a cualquier dato:</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>receta <span class="ot">&lt;-</span> <span class="fu">recipe</span>(sex <span class="sc">~</span> bill_length_mm <span class="sc">+</span> bill_depth_mm <span class="sc">+</span></span>
-<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>                       flipper_length_mm <span class="sc">+</span> body_mass_g,</span>
-<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>                 <span class="at">data =</span> entrenamiento) <span class="sc">|&gt;</span></span>
-<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">step_normalize</span>(<span class="fu">all_numeric_predictors</span>())  <span class="co"># estandariza los predictores numéricos</span></span>
-<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>receta</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>receta <span class="ot">&lt;-</span> <span class="fu">recipe</span>(sex <span class="sc">~</span> bill_length_mm <span class="sc">+</span> bill_depth_mm <span class="sc">+</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>                       flipper_length_mm <span class="sc">+</span> body_mass_g,</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>                 <span class="at">data =</span> entrenamiento) <span class="sc">|&gt;</span></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">step_normalize</span>(<span class="fu">all_numeric_predictors</span>())  <span class="co"># estandariza los predictores numéricos</span></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>receta</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p><strong>Interpretación.</strong> La receta declara la <strong>fórmula</strong> (predecir <code>sex</code> con las cuatro medidas) y un <strong>paso</strong> de preprocesamiento (<code>step_normalize</code>). Al imprimirla, R resume las operaciones que aplicará; todavía no transforma nada, es un plan. La ventaja: la estandarización se calcula con las medias y desviaciones del <strong>entrenamiento</strong> y se reutiliza igual en la prueba, evitando “hacer trampa” con datos futuros.</p>
 </section>
-<section id="tres-modelos-con-workflows" class="level2" data-number="11.3">
-<h2 data-number="11.3" class="anchored" data-anchor-id="tres-modelos-con-workflows"><span class="header-section-number">11.3</span> Tres modelos con workflows</h2>
+<section id="cuatro-modelos-con-workflows" class="level2" data-number="11.3">
+<h2 data-number="11.3" class="anchored" data-anchor-id="cuatro-modelos-con-workflows"><span class="header-section-number">11.3</span> Cuatro modelos con workflows</h2>
 <p>Para combinar una receta con un modelo, <code>tidymodels</code> usa un <strong><code>workflow</code></strong>: un objeto que junta el <strong>preprocesamiento</strong> y el <strong>modelo</strong> en una sola pieza, de modo que al predecir se aplican ambos automáticamente.</p>
 <p>Antes de ajustarlos, conviene entender <strong>cómo funciona cada uno</strong>.</p>
 <p><strong>k vecinos más cercanos (k-NN).</strong> Su lema es “dime a quién te pareces y te diré quién eres”. Para clasificar un pingüino nuevo:</p>
@@ -402,105 +404,208 @@ window.Quarto = {
 <li><strong>Selección aleatoria de variables</strong>: en cada división, cada árbol considera solo un <strong>subconjunto al azar</strong> de las variables, lo que evita que todos los árboles se parezcan.</li>
 </ol>
 <p>Para clasificar, cada árbol emite su voto y gana la <strong>mayoría</strong> (en regresión se promedian sus predicciones). Es la “sabiduría de la multitud”: al promediar muchos árboles diversos e imperfectos, sus errores individuales <strong>se cancelan</strong>, y el resultado es un modelo mucho más <strong>estable, robusto y preciso</strong>, que <strong>reduce el sobreajuste</strong> de un árbol solo. Su contrapartida: ya <strong>no es tan interpretable</strong> —no hay un único diagrama que dibujar—, sino más bien una “caja negra” (aunque existen medidas de <strong>importancia de variables</strong> para asomarse a su interior).</p>
+<p><strong>Máquina de vectores de soporte (SVM).</strong> Su idea es geométrica y muy elegante. Imagina de nuevo a los pingüinos como <strong>puntos</strong> en el espacio de sus medidas, cada clase con su color. El SVM (del inglés <em>Support Vector Machine</em>) busca <strong>la frontera que separa las dos clases</strong>. En dos dimensiones esa frontera es una <strong>línea</strong>; en tres, un <strong>plano</strong>; y en general, un <strong>hiperplano</strong> (una “superficie” de separación). Hasta aquí se parece a cualquier clasificador, pero el SVM añade dos ideas que lo hacen especial.</p>
+<p><em>Primera idea: el margen máximo.</em> Entre todas las infinitas líneas que podrían separar los dos grupos, el SVM no elige una cualquiera: elige <strong>la que deja el mayor hueco posible</strong> a ambos lados. Piénsalo como trazar la <strong>calle más ancha</strong> que quepa entre las dos clases; la línea central de esa calle es la frontera. Buscar el margen más ancho hace que el modelo <strong>generalice mejor</strong>: deja el mayor colchón de seguridad frente a datos nuevos.</p>
+<p><em>Los vectores de soporte.</em> Lo curioso es que esa calle la definen <strong>solo unos pocos puntos</strong>: los que quedan justo en el borde, los más cercanos a la frontera. Esos puntos se llaman <strong>vectores de soporte</strong>, y son los únicos que importan: si movieras un pingüino que está lejos de la frontera, la línea <strong>no cambiaría</strong>; pero si mueves un vector de soporte, la frontera <strong>se reajusta</strong>. De ahí el nombre del método. En la práctica esto lo hace eficiente y robusto frente a datos alejados.</p>
+<p><em>El margen “blando”.</em> Como los datos reales casi nunca se separan de forma perfecta (machos y hembras se solapan en tamaño), el SVM permite que <strong>algunos puntos caigan del lado equivocado</strong> a cambio de un margen más ancho. Un parámetro de <strong>coste</strong> regula ese equilibrio: un coste alto castiga mucho los errores (frontera más ajustada, riesgo de sobreajuste); uno bajo tolera más errores (frontera más suave).</p>
+<p><em>Segunda idea: el “truco del kernel”.</em> ¿Y si las clases no se pueden separar con una línea recta? Aquí entra el <strong>kernel</strong>. La idea, sin fórmulas: si dos grupos no se separan con una recta sobre una mesa plana, imagina <strong>levantar</strong> algunos puntos hacia arriba (añadir una dimensión); en ese espacio de más dimensiones <strong>sí</strong> cabe una separación plana, que al “volver” a la mesa se ve como una frontera <strong>curva</strong>. El kernel hace exactamente eso de forma matemática y sin coste, permitiendo fronteras curvas y flexibles. Usaremos el kernel más habitual, el <strong>radial (RBF)</strong>, que se adapta muy bien a formas no lineales.</p>
+<p>En resumen, el SVM traza la frontera de <strong>margen máximo</strong> apoyándose solo en los <strong>vectores de soporte</strong>, y con el <strong>kernel</strong> puede curvarla cuando hace falta. Más adelante lo <strong>veremos dibujado</strong>, que es la mejor forma de entenderlo.</p>
 <p>Ahora los <strong>especificamos</strong> con <code>parsnip</code> (solo la descripción, sin ajustar):</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="co"># k vecinos más cercanos (con 5 vecinos)</span></span>
-<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>knn_spec <span class="ot">&lt;-</span> <span class="fu">nearest_neighbor</span>(<span class="at">neighbors =</span> <span class="dv">5</span>) <span class="sc">|&gt;</span></span>
-<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">set_engine</span>(<span class="st">"kknn"</span>) <span class="sc">|&gt;</span></span>
-<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">set_mode</span>(<span class="st">"classification"</span>)</span>
-<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a><span class="co"># Árbol de decisión (como en el Capítulo 10)</span></span>
-<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>arbol_spec <span class="ot">&lt;-</span> <span class="fu">decision_tree</span>() <span class="sc">|&gt;</span></span>
-<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">set_engine</span>(<span class="st">"rpart"</span>) <span class="sc">|&gt;</span></span>
-<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">set_mode</span>(<span class="st">"classification"</span>)</span>
-<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a><span class="co"># Random forest (un bosque de 500 árboles)</span></span>
-<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a>rf_spec <span class="ot">&lt;-</span> <span class="fu">rand_forest</span>(<span class="at">trees =</span> <span class="dv">500</span>) <span class="sc">|&gt;</span></span>
-<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">set_engine</span>(<span class="st">"ranger"</span>) <span class="sc">|&gt;</span></span>
-<span id="cb4-14"><a href="#cb4-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">set_mode</span>(<span class="st">"classification"</span>)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="co"># k vecinos más cercanos (con 5 vecinos)</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>knn_spec <span class="ot">&lt;-</span> <span class="fu">nearest_neighbor</span>(<span class="at">neighbors =</span> <span class="dv">5</span>) <span class="sc">|&gt;</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">set_engine</span>(<span class="st">"kknn"</span>) <span class="sc">|&gt;</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">set_mode</span>(<span class="st">"classification"</span>)</span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a><span class="co"># Árbol de decisión (como en el Capítulo 10)</span></span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>arbol_spec <span class="ot">&lt;-</span> <span class="fu">decision_tree</span>() <span class="sc">|&gt;</span></span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">set_engine</span>(<span class="st">"rpart"</span>) <span class="sc">|&gt;</span></span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">set_mode</span>(<span class="st">"classification"</span>)</span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a><span class="co"># Random forest (un bosque de 500 árboles)</span></span>
+<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a>rf_spec <span class="ot">&lt;-</span> <span class="fu">rand_forest</span>(<span class="at">trees =</span> <span class="dv">500</span>) <span class="sc">|&gt;</span></span>
+<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">set_engine</span>(<span class="st">"ranger"</span>) <span class="sc">|&gt;</span></span>
+<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">set_mode</span>(<span class="st">"classification"</span>)</span>
+<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-16"><a href="#cb5-16" aria-hidden="true" tabindex="-1"></a><span class="co"># Máquina de vectores de soporte (SVM) con kernel radial (RBF)</span></span>
+<span id="cb5-17"><a href="#cb5-17" aria-hidden="true" tabindex="-1"></a>svm_spec <span class="ot">&lt;-</span> <span class="fu">svm_rbf</span>() <span class="sc">|&gt;</span></span>
+<span id="cb5-18"><a href="#cb5-18" aria-hidden="true" tabindex="-1"></a>  <span class="fu">set_engine</span>(<span class="st">"kernlab"</span>) <span class="sc">|&gt;</span></span>
+<span id="cb5-19"><a href="#cb5-19" aria-hidden="true" tabindex="-1"></a>  <span class="fu">set_mode</span>(<span class="st">"classification"</span>)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p>Y los unimos con la receta en un workflow, ajustando cada uno con el entrenamiento:</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>knn_fit <span class="ot">&lt;-</span> <span class="fu">workflow</span>() <span class="sc">|&gt;</span></span>
-<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">add_recipe</span>(receta) <span class="sc">|&gt;</span></span>
-<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">add_model</span>(knn_spec) <span class="sc">|&gt;</span></span>
-<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">fit</span>(entrenamiento)</span>
-<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>arbol_fit <span class="ot">&lt;-</span> <span class="fu">workflow</span>() <span class="sc">|&gt;</span></span>
-<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">add_recipe</span>(receta) <span class="sc">|&gt;</span></span>
-<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">add_model</span>(arbol_spec) <span class="sc">|&gt;</span></span>
-<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">fit</span>(entrenamiento)</span>
-<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a>rf_fit <span class="ot">&lt;-</span> <span class="fu">workflow</span>() <span class="sc">|&gt;</span></span>
-<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">add_recipe</span>(receta) <span class="sc">|&gt;</span></span>
-<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">add_model</span>(rf_spec) <span class="sc">|&gt;</span></span>
-<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">fit</span>(entrenamiento)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>knn_fit <span class="ot">&lt;-</span> <span class="fu">workflow</span>() <span class="sc">|&gt;</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">add_recipe</span>(receta) <span class="sc">|&gt;</span></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">add_model</span>(knn_spec) <span class="sc">|&gt;</span></span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">fit</span>(entrenamiento)</span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>arbol_fit <span class="ot">&lt;-</span> <span class="fu">workflow</span>() <span class="sc">|&gt;</span></span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">add_recipe</span>(receta) <span class="sc">|&gt;</span></span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">add_model</span>(arbol_spec) <span class="sc">|&gt;</span></span>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">fit</span>(entrenamiento)</span>
+<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a>rf_fit <span class="ot">&lt;-</span> <span class="fu">workflow</span>() <span class="sc">|&gt;</span></span>
+<span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">add_recipe</span>(receta) <span class="sc">|&gt;</span></span>
+<span id="cb6-13"><a href="#cb6-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">add_model</span>(rf_spec) <span class="sc">|&gt;</span></span>
+<span id="cb6-14"><a href="#cb6-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">fit</span>(entrenamiento)</span>
+<span id="cb6-15"><a href="#cb6-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-16"><a href="#cb6-16" aria-hidden="true" tabindex="-1"></a>svm_fit <span class="ot">&lt;-</span> <span class="fu">workflow</span>() <span class="sc">|&gt;</span></span>
+<span id="cb6-17"><a href="#cb6-17" aria-hidden="true" tabindex="-1"></a>  <span class="fu">add_recipe</span>(receta) <span class="sc">|&gt;</span></span>
+<span id="cb6-18"><a href="#cb6-18" aria-hidden="true" tabindex="-1"></a>  <span class="fu">add_model</span>(svm_spec) <span class="sc">|&gt;</span></span>
+<span id="cb6-19"><a href="#cb6-19" aria-hidden="true" tabindex="-1"></a>  <span class="fu">fit</span>(entrenamiento)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p><strong>Comparemos su exactitud</strong> sobre la prueba. Para cada modelo predecimos, pegamos las predicciones a los datos reales y calculamos la exactitud; <code>bind_rows()</code> reúne los tres resultados:</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>resultados <span class="ot">&lt;-</span> <span class="fu">bind_rows</span>(</span>
-<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>  <span class="st">"k-NN"</span>          <span class="ot">=</span> knn_fit   <span class="sc">|&gt;</span> <span class="fu">predict</span>(prueba) <span class="sc">|&gt;</span> <span class="fu">bind_cols</span>(prueba) <span class="sc">|&gt;</span></span>
-<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>                                 <span class="fu">accuracy</span>(<span class="at">truth =</span> sex, <span class="at">estimate =</span> .pred_class),</span>
-<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>  <span class="st">"Árbol"</span>         <span class="ot">=</span> arbol_fit <span class="sc">|&gt;</span> <span class="fu">predict</span>(prueba) <span class="sc">|&gt;</span> <span class="fu">bind_cols</span>(prueba) <span class="sc">|&gt;</span></span>
-<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>                                 <span class="fu">accuracy</span>(<span class="at">truth =</span> sex, <span class="at">estimate =</span> .pred_class),</span>
-<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>  <span class="st">"Random forest"</span> <span class="ot">=</span> rf_fit    <span class="sc">|&gt;</span> <span class="fu">predict</span>(prueba) <span class="sc">|&gt;</span> <span class="fu">bind_cols</span>(prueba) <span class="sc">|&gt;</span></span>
-<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>                                 <span class="fu">accuracy</span>(<span class="at">truth =</span> sex, <span class="at">estimate =</span> .pred_class),</span>
-<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a>  <span class="at">.id =</span> <span class="st">"modelo"</span></span>
-<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a>resultados</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>resultados <span class="ot">&lt;-</span> <span class="fu">bind_rows</span>(</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>  <span class="st">"k-NN"</span>          <span class="ot">=</span> knn_fit   <span class="sc">|&gt;</span> <span class="fu">predict</span>(prueba) <span class="sc">|&gt;</span> <span class="fu">bind_cols</span>(prueba) <span class="sc">|&gt;</span></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>                                 <span class="fu">accuracy</span>(<span class="at">truth =</span> sex, <span class="at">estimate =</span> .pred_class),</span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>  <span class="st">"Árbol"</span>         <span class="ot">=</span> arbol_fit <span class="sc">|&gt;</span> <span class="fu">predict</span>(prueba) <span class="sc">|&gt;</span> <span class="fu">bind_cols</span>(prueba) <span class="sc">|&gt;</span></span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>                                 <span class="fu">accuracy</span>(<span class="at">truth =</span> sex, <span class="at">estimate =</span> .pred_class),</span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>  <span class="st">"Random forest"</span> <span class="ot">=</span> rf_fit    <span class="sc">|&gt;</span> <span class="fu">predict</span>(prueba) <span class="sc">|&gt;</span> <span class="fu">bind_cols</span>(prueba) <span class="sc">|&gt;</span></span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>                                 <span class="fu">accuracy</span>(<span class="at">truth =</span> sex, <span class="at">estimate =</span> .pred_class),</span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a>  <span class="st">"SVM"</span>           <span class="ot">=</span> svm_fit   <span class="sc">|&gt;</span> <span class="fu">predict</span>(prueba) <span class="sc">|&gt;</span> <span class="fu">bind_cols</span>(prueba) <span class="sc">|&gt;</span></span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a>                                 <span class="fu">accuracy</span>(<span class="at">truth =</span> sex, <span class="at">estimate =</span> .pred_class),</span>
+<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a>  <span class="at">.id =</span> <span class="st">"modelo"</span></span>
+<span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb7-12"><a href="#cb7-12" aria-hidden="true" tabindex="-1"></a>resultados</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output-display">
 <div data-pagedtable="false">
   <script data-pagedtable-source="" type="application/json">
-{"columns":[{"label":["modelo"],"name":[1],"type":["chr"],"align":["left"]},{"label":[".metric"],"name":[2],"type":["chr"],"align":["left"]},{"label":[".estimator"],"name":[3],"type":["chr"],"align":["left"]},{"label":[".estimate"],"name":[4],"type":["dbl"],"align":["right"]}],"data":[{"1":"k-NN","2":"accuracy","3":"binary","4":"0.8809524"},{"1":"Árbol","2":"accuracy","3":"binary","4":"0.7857143"},{"1":"Random forest","2":"accuracy","3":"binary","4":"0.8571429"}],"options":{"columns":{"min":{},"max":[10]},"rows":{"min":[10],"max":[10]},"pages":{}}}
+{"columns":[{"label":["modelo"],"name":[1],"type":["chr"],"align":["left"]},{"label":[".metric"],"name":[2],"type":["chr"],"align":["left"]},{"label":[".estimator"],"name":[3],"type":["chr"],"align":["left"]},{"label":[".estimate"],"name":[4],"type":["dbl"],"align":["right"]}],"data":[{"1":"k-NN","2":"accuracy","3":"binary","4":"0.8809524"},{"1":"Árbol","2":"accuracy","3":"binary","4":"0.7857143"},{"1":"Random forest","2":"accuracy","3":"binary","4":"0.8571429"},{"1":"SVM","2":"accuracy","3":"binary","4":"0.8690476"}],"options":{"columns":{"min":{},"max":[10]},"rows":{"min":[10],"max":[10]},"pages":{}}}
   </script>
 </div>
 </div>
 </div>
-<p><strong>Interpretación.</strong> La tabla muestra la exactitud (<code>.estimate</code>) de cada modelo en la prueba. Predecir el sexo es más difícil que la especie, así que las cifras serán más modestas (típicamente por encima del 80 %, no cerca del 100 %). Normalmente el <strong>random forest</strong> encabeza o empata la comparación, gracias a su capacidad de combinar muchos árboles. Elijámoslo para el análisis detallado que sigue.</p>
+<p><strong>Interpretación.</strong> La tabla muestra la exactitud (<code>.estimate</code>) de cada uno de los <strong>cuatro</strong> modelos en la prueba. Predecir el sexo es más difícil que la especie, así que las cifras serán más modestas (típicamente por encima del 80 %, no cerca del 100 %). El <strong>random forest</strong> y el <strong>SVM</strong> suelen encabezar la comparación: el primero por combinar muchos árboles, el segundo por su frontera de margen máximo. Para el análisis detallado seguiremos con varios de ellos.</p>
 </section>
-<section id="más-allá-de-la-exactitud" class="level2" data-number="11.4">
-<h2 data-number="11.4" class="anchored" data-anchor-id="más-allá-de-la-exactitud"><span class="header-section-number">11.4</span> Más allá de la exactitud</h2>
-<p>La exactitud (proporción total de aciertos) puede <strong>engañar</strong>, sobre todo si las clases están desbalanceadas o si equivocarse en un sentido cuesta más que en el otro. Necesitamos métricas que distingan <strong>qué tipo</strong> de acierto o error comete cada modelo. Todas parten de la <strong>matriz de confusión</strong>. Compararemos aquí los dos modelos más interesantes: <strong>k-NN</strong> y <strong>random forest</strong>.</p>
+<section id="ver-el-svm-la-frontera-y-los-vectores-de-soporte" class="level2" data-number="11.4">
+<h2 data-number="11.4" class="anchored" data-anchor-id="ver-el-svm-la-frontera-y-los-vectores-de-soporte"><span class="header-section-number">11.4</span> Ver el SVM: la frontera y los vectores de soporte</h2>
+<p>El gráfico más característico de un SVM es el de su <strong>frontera de decisión</strong>, que muestra de un vistazo todo lo que explicamos: cómo separa el espacio, dónde queda la frontera y qué puntos son los <strong>vectores de soporte</strong>. El problema es que nuestro modelo usa <strong>cuatro</strong> medidas (cuatro dimensiones) y no se puede dibujar en un plano. La solución habitual es entrenar un SVM “de juguete” con <strong>solo dos</strong> variables, que sí podemos representar en 2D.</p>
+<p>Entrenamos, únicamente para visualizar, un SVM con el largo del pico y la masa corporal:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="co"># En palmerpenguins, body_mass_g es un entero. Lo convertimos a numérico</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="co"># (decimal) para que coincida con la malla de puntos que crearemos luego.</span></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>entrenamiento_2d <span class="ot">&lt;-</span> entrenamiento <span class="sc">|&gt;</span></span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">bill_length_mm =</span> <span class="fu">as.numeric</span>(bill_length_mm),</span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>         <span class="at">body_mass_g    =</span> <span class="fu">as.numeric</span>(body_mass_g))</span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a><span class="co"># Receta y SVM usando SOLO dos variables (para poder dibujarlo en 2D)</span></span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a>receta_2d <span class="ot">&lt;-</span> <span class="fu">recipe</span>(sex <span class="sc">~</span> bill_length_mm <span class="sc">+</span> body_mass_g,</span>
+<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a>                    <span class="at">data =</span> entrenamiento_2d) <span class="sc">|&gt;</span></span>
+<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">step_normalize</span>(<span class="fu">all_numeric_predictors</span>())</span>
+<span id="cb8-11"><a href="#cb8-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-12"><a href="#cb8-12" aria-hidden="true" tabindex="-1"></a>svm_2d_fit <span class="ot">&lt;-</span> <span class="fu">workflow</span>() <span class="sc">|&gt;</span></span>
+<span id="cb8-13"><a href="#cb8-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">add_recipe</span>(receta_2d) <span class="sc">|&gt;</span></span>
+<span id="cb8-14"><a href="#cb8-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">add_model</span>(svm_spec) <span class="sc">|&gt;</span></span>
+<span id="cb8-15"><a href="#cb8-15" aria-hidden="true" tabindex="-1"></a>  <span class="fu">fit</span>(entrenamiento_2d)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>Para dibujar la frontera, cubrimos el plano con una <strong>malla</strong> de puntos y le pedimos al modelo su predicción (la clase y la probabilidad) en cada uno. Después marcamos los <strong>vectores de soporte</strong>, que extraemos del modelo ya ajustado:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="co"># 1. Malla densa de valores sobre las dos variables</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>malla <span class="ot">&lt;-</span> <span class="fu">expand.grid</span>(</span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">bill_length_mm =</span> <span class="fu">seq</span>(<span class="fu">min</span>(entrenamiento_2d<span class="sc">$</span>bill_length_mm),</span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>                       <span class="fu">max</span>(entrenamiento_2d<span class="sc">$</span>bill_length_mm), <span class="at">length.out =</span> <span class="dv">200</span>),</span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">body_mass_g    =</span> <span class="fu">seq</span>(<span class="fu">min</span>(entrenamiento_2d<span class="sc">$</span>body_mass_g),</span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a>                       <span class="fu">max</span>(entrenamiento_2d<span class="sc">$</span>body_mass_g),    <span class="at">length.out =</span> <span class="dv">200</span>)</span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a><span class="co"># 2. Clase y probabilidad predichas en cada punto de la malla</span></span>
+<span id="cb9-10"><a href="#cb9-10" aria-hidden="true" tabindex="-1"></a>malla<span class="sc">$</span>sexo_pred   <span class="ot">&lt;-</span> <span class="fu">predict</span>(svm_2d_fit, malla)<span class="sc">$</span>.pred_class</span>
+<span id="cb9-11"><a href="#cb9-11" aria-hidden="true" tabindex="-1"></a>malla<span class="sc">$</span>prob_female <span class="ot">&lt;-</span> <span class="fu">predict</span>(svm_2d_fit, malla, <span class="at">type =</span> <span class="st">"prob"</span>)<span class="sc">$</span>.pred_female</span>
+<span id="cb9-12"><a href="#cb9-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-13"><a href="#cb9-13" aria-hidden="true" tabindex="-1"></a><span class="co"># 3. Vectores de soporte: los puntos que definen la frontera</span></span>
+<span id="cb9-14"><a href="#cb9-14" aria-hidden="true" tabindex="-1"></a>sv_idx           <span class="ot">&lt;-</span> kernlab<span class="sc">::</span><span class="fu">SVindex</span>(<span class="fu">extract_fit_engine</span>(svm_2d_fit))</span>
+<span id="cb9-15"><a href="#cb9-15" aria-hidden="true" tabindex="-1"></a>vectores_soporte <span class="ot">&lt;-</span> entrenamiento_2d <span class="sc">|&gt;</span> <span class="fu">slice</span>(sv_idx)</span>
+<span id="cb9-16"><a href="#cb9-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-17"><a href="#cb9-17" aria-hidden="true" tabindex="-1"></a><span class="co"># 4. Gráfico</span></span>
+<span id="cb9-18"><a href="#cb9-18" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>() <span class="sc">+</span></span>
+<span id="cb9-19"><a href="#cb9-19" aria-hidden="true" tabindex="-1"></a>  <span class="co"># zonas coloreadas según la clase que predice el SVM</span></span>
+<span id="cb9-20"><a href="#cb9-20" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_raster</span>(<span class="at">data =</span> malla,</span>
+<span id="cb9-21"><a href="#cb9-21" aria-hidden="true" tabindex="-1"></a>              <span class="fu">aes</span>(bill_length_mm, body_mass_g, <span class="at">fill =</span> sexo_pred),</span>
+<span id="cb9-22"><a href="#cb9-22" aria-hidden="true" tabindex="-1"></a>              <span class="at">alpha =</span> <span class="fl">0.25</span>) <span class="sc">+</span></span>
+<span id="cb9-23"><a href="#cb9-23" aria-hidden="true" tabindex="-1"></a>  <span class="co"># la frontera: contorno donde la probabilidad de "female" es 0.5</span></span>
+<span id="cb9-24"><a href="#cb9-24" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_contour</span>(<span class="at">data =</span> malla,</span>
+<span id="cb9-25"><a href="#cb9-25" aria-hidden="true" tabindex="-1"></a>               <span class="fu">aes</span>(bill_length_mm, body_mass_g, <span class="at">z =</span> prob_female),</span>
+<span id="cb9-26"><a href="#cb9-26" aria-hidden="true" tabindex="-1"></a>               <span class="at">breaks =</span> <span class="fl">0.5</span>, <span class="at">color =</span> <span class="st">"black"</span>, <span class="at">linewidth =</span> <span class="fl">0.6</span>) <span class="sc">+</span></span>
+<span id="cb9-27"><a href="#cb9-27" aria-hidden="true" tabindex="-1"></a>  <span class="co"># los pingüinos reales, coloreados por su sexo</span></span>
+<span id="cb9-28"><a href="#cb9-28" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="at">data =</span> entrenamiento_2d,</span>
+<span id="cb9-29"><a href="#cb9-29" aria-hidden="true" tabindex="-1"></a>             <span class="fu">aes</span>(bill_length_mm, body_mass_g, <span class="at">color =</span> sex),</span>
+<span id="cb9-30"><a href="#cb9-30" aria-hidden="true" tabindex="-1"></a>             <span class="at">alpha =</span> <span class="fl">0.8</span>) <span class="sc">+</span></span>
+<span id="cb9-31"><a href="#cb9-31" aria-hidden="true" tabindex="-1"></a>  <span class="co"># los vectores de soporte, rodeados con un círculo</span></span>
+<span id="cb9-32"><a href="#cb9-32" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="at">data =</span> vectores_soporte,</span>
+<span id="cb9-33"><a href="#cb9-33" aria-hidden="true" tabindex="-1"></a>             <span class="fu">aes</span>(bill_length_mm, body_mass_g),</span>
+<span id="cb9-34"><a href="#cb9-34" aria-hidden="true" tabindex="-1"></a>             <span class="at">shape =</span> <span class="dv">1</span>, <span class="at">size =</span> <span class="fl">3.5</span>, <span class="at">stroke =</span> <span class="fl">0.9</span>, <span class="at">color =</span> <span class="st">"black"</span>) <span class="sc">+</span></span>
+<span id="cb9-35"><a href="#cb9-35" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">title =</span> <span class="st">"Frontera de decisión de un SVM (kernel RBF)"</span>,</span>
+<span id="cb9-36"><a href="#cb9-36" aria-hidden="true" tabindex="-1"></a>       <span class="at">subtitle =</span> <span class="st">"Zonas = predicción · línea negra = frontera · círculos = vectores de soporte"</span>,</span>
+<span id="cb9-37"><a href="#cb9-37" aria-hidden="true" tabindex="-1"></a>       <span class="at">x =</span> <span class="st">"Largo del pico (mm)"</span>, <span class="at">y =</span> <span class="st">"Masa corporal (g)"</span>,</span>
+<span id="cb9-38"><a href="#cb9-38" aria-hidden="true" tabindex="-1"></a>       <span class="at">fill =</span> <span class="st">"Predice"</span>, <span class="at">color =</span> <span class="st">"Sexo real"</span>)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="10-clasificacion_files/figure-html/unnamed-chunk-8-1.png" class="img-fluid figure-img" width="768"></p>
+</figure>
+</div>
+</div>
+</div>
+<p><strong>Cómo se interpreta.</strong> Las <strong>zonas de color</strong> son la predicción del modelo: a un lado de la frontera predice <code>female</code>; al otro, <code>male</code>. La <strong>línea negra</strong> es la <strong>frontera de decisión</strong> (donde la probabilidad de cada clase es 50/50); fíjate en que es <strong>curva</strong>, gracias al kernel radial. Los <strong>puntos</strong> son los pingüinos reales, coloreados por su sexo verdadero: los que caen en la zona del color equivocado son errores del modelo, y se ven sobre todo en la <strong>franja de solapamiento</strong> central, donde machos y hembras tienen tamaños parecidos. Por último, los <strong>círculos negros</strong> rodean los <strong>vectores de soporte</strong>: observa que son los puntos <strong>cercanos a la frontera</strong> o del lado equivocado —precisamente los “difíciles”—; los pingüinos que están claramente dentro de su zona no son vectores de soporte y no influyen en dónde queda la línea.</p>
+<p>Este gráfico solo usa dos variables, así que <strong>no</strong> es el modelo con el que evaluamos (ese usa las cuatro); es una ventana para <strong>entender</strong> cómo razona un SVM. Volvamos ahora al modelo completo.</p>
+</section>
+<section id="más-allá-de-la-exactitud" class="level2" data-number="11.5">
+<h2 data-number="11.5" class="anchored" data-anchor-id="más-allá-de-la-exactitud"><span class="header-section-number">11.5</span> Más allá de la exactitud</h2>
+<p>La exactitud (proporción total de aciertos) puede <strong>engañar</strong>, sobre todo si las clases están desbalanceadas o si equivocarse en un sentido cuesta más que en el otro. Necesitamos métricas que distingan <strong>qué tipo</strong> de acierto o error comete cada modelo. Todas parten de la <strong>matriz de confusión</strong>. Compararemos aquí los tres modelos más interesantes: <strong>k-NN</strong>, <strong>random forest</strong> y <strong>SVM</strong>.</p>
 <p>Primero, sus predicciones sobre la prueba (la <strong>clase</strong> y las <strong>probabilidades</strong>, que necesitaremos para la curva ROC):</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Predicciones del k-NN</span></span>
-<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>knn_pred <span class="ot">&lt;-</span> prueba <span class="sc">|&gt;</span></span>
-<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">bind_cols</span>(<span class="fu">predict</span>(knn_fit, prueba)) <span class="sc">|&gt;</span></span>
-<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">bind_cols</span>(<span class="fu">predict</span>(knn_fit, prueba, <span class="at">type =</span> <span class="st">"prob"</span>))</span>
-<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a><span class="co"># Predicciones del random forest</span></span>
-<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>rf_pred <span class="ot">&lt;-</span> prueba <span class="sc">|&gt;</span></span>
-<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">bind_cols</span>(<span class="fu">predict</span>(rf_fit, prueba)) <span class="sc">|&gt;</span></span>
-<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">bind_cols</span>(<span class="fu">predict</span>(rf_fit, prueba, <span class="at">type =</span> <span class="st">"prob"</span>))</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Predicciones del k-NN</span></span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>knn_pred <span class="ot">&lt;-</span> prueba <span class="sc">|&gt;</span></span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">bind_cols</span>(<span class="fu">predict</span>(knn_fit, prueba)) <span class="sc">|&gt;</span></span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">bind_cols</span>(<span class="fu">predict</span>(knn_fit, prueba, <span class="at">type =</span> <span class="st">"prob"</span>))</span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a><span class="co"># Predicciones del random forest</span></span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a>rf_pred <span class="ot">&lt;-</span> prueba <span class="sc">|&gt;</span></span>
+<span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">bind_cols</span>(<span class="fu">predict</span>(rf_fit, prueba)) <span class="sc">|&gt;</span></span>
+<span id="cb10-9"><a href="#cb10-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">bind_cols</span>(<span class="fu">predict</span>(rf_fit, prueba, <span class="at">type =</span> <span class="st">"prob"</span>))</span>
+<span id="cb10-10"><a href="#cb10-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-11"><a href="#cb10-11" aria-hidden="true" tabindex="-1"></a><span class="co"># Predicciones del SVM</span></span>
+<span id="cb10-12"><a href="#cb10-12" aria-hidden="true" tabindex="-1"></a>svm_pred <span class="ot">&lt;-</span> prueba <span class="sc">|&gt;</span></span>
+<span id="cb10-13"><a href="#cb10-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">bind_cols</span>(<span class="fu">predict</span>(svm_fit, prueba)) <span class="sc">|&gt;</span></span>
+<span id="cb10-14"><a href="#cb10-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">bind_cols</span>(<span class="fu">predict</span>(svm_fit, prueba, <span class="at">type =</span> <span class="st">"prob"</span>))</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p>La <strong>matriz de confusión</strong> en un problema binario es una tabla 2×2. Veámosla para cada modelo:</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Matriz de confusión del k-NN</span></span>
-<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>knn_pred <span class="sc">|&gt;</span> <span class="fu">conf_mat</span>(<span class="at">truth =</span> sex, <span class="at">estimate =</span> .pred_class)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Matriz de confusión del k-NN</span></span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>knn_pred <span class="sc">|&gt;</span> <span class="fu">conf_mat</span>(<span class="at">truth =</span> sex, <span class="at">estimate =</span> .pred_class)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>          Truth
 Prediction female male
     female     36    4
     male        6   38</code></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Matriz de confusión del random forest</span></span>
-<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>rf_pred <span class="sc">|&gt;</span> <span class="fu">conf_mat</span>(<span class="at">truth =</span> sex, <span class="at">estimate =</span> .pred_class)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Matriz de confusión del random forest</span></span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>rf_pred <span class="sc">|&gt;</span> <span class="fu">conf_mat</span>(<span class="at">truth =</span> sex, <span class="at">estimate =</span> .pred_class)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>          Truth
 Prediction female male
     female     37    7
     male        5   35</code></pre>
 </div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Matriz de confusión del SVM</span></span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>svm_pred <span class="sc">|&gt;</span> <span class="fu">conf_mat</span>(<span class="at">truth =</span> sex, <span class="at">estimate =</span> .pred_class)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>          Truth
+Prediction female male
+    female     36    5
+    male        6   37</code></pre>
+</div>
 </div>
 <p>Y, como ejemplo, la versión visual (mapa de calor) del random forest:</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>rf_pred <span class="sc">|&gt;</span></span>
-<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">conf_mat</span>(<span class="at">truth =</span> sex, <span class="at">estimate =</span> .pred_class) <span class="sc">|&gt;</span></span>
-<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">autoplot</span>(<span class="at">type =</span> <span class="st">"heatmap"</span>)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb17"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a>rf_pred <span class="sc">|&gt;</span></span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">conf_mat</span>(<span class="at">truth =</span> sex, <span class="at">estimate =</span> .pred_class) <span class="sc">|&gt;</span></span>
+<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">autoplot</span>(<span class="at">type =</span> <span class="st">"heatmap"</span>)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output-display">
 <div>
 <figure class="figure">
-<p><img src="10-clasificacion_files/figure-html/unnamed-chunk-9-1.png" class="img-fluid figure-img" width="672"></p>
+<p><img src="10-clasificacion_files/figure-html/unnamed-chunk-11-1.png" class="img-fluid figure-img" width="672"></p>
 </figure>
 </div>
 </div>
@@ -519,18 +624,19 @@ Prediction female male
 </ul>
 <p>Para calcularlas de golpe en <strong>ambos modelos</strong>, definimos un conjunto de métricas con <code>metric_set()</code> y lo aplicamos a cada uno, reuniendo todo en una tabla:</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Conjunto de métricas: exactitud, precisión, exhaustividad y F1</span></span>
-<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>metricas <span class="ot">&lt;-</span> <span class="fu">metric_set</span>(accuracy, precision, recall, f_meas)</span>
-<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a><span class="fu">bind_rows</span>(</span>
-<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a>  <span class="st">"k-NN"</span>          <span class="ot">=</span> knn_pred <span class="sc">|&gt;</span> <span class="fu">metricas</span>(<span class="at">truth =</span> sex, <span class="at">estimate =</span> .pred_class),</span>
-<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a>  <span class="st">"Random forest"</span> <span class="ot">=</span> rf_pred  <span class="sc">|&gt;</span> <span class="fu">metricas</span>(<span class="at">truth =</span> sex, <span class="at">estimate =</span> .pred_class),</span>
-<span id="cb13-7"><a href="#cb13-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">.id =</span> <span class="st">"modelo"</span></span>
-<span id="cb13-8"><a href="#cb13-8" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb18"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Conjunto de métricas: exactitud, precisión, exhaustividad y F1</span></span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a>metricas <span class="ot">&lt;-</span> <span class="fu">metric_set</span>(accuracy, precision, recall, f_meas)</span>
+<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-4"><a href="#cb18-4" aria-hidden="true" tabindex="-1"></a><span class="fu">bind_rows</span>(</span>
+<span id="cb18-5"><a href="#cb18-5" aria-hidden="true" tabindex="-1"></a>  <span class="st">"k-NN"</span>          <span class="ot">=</span> knn_pred <span class="sc">|&gt;</span> <span class="fu">metricas</span>(<span class="at">truth =</span> sex, <span class="at">estimate =</span> .pred_class),</span>
+<span id="cb18-6"><a href="#cb18-6" aria-hidden="true" tabindex="-1"></a>  <span class="st">"Random forest"</span> <span class="ot">=</span> rf_pred  <span class="sc">|&gt;</span> <span class="fu">metricas</span>(<span class="at">truth =</span> sex, <span class="at">estimate =</span> .pred_class),</span>
+<span id="cb18-7"><a href="#cb18-7" aria-hidden="true" tabindex="-1"></a>  <span class="st">"SVM"</span>           <span class="ot">=</span> svm_pred <span class="sc">|&gt;</span> <span class="fu">metricas</span>(<span class="at">truth =</span> sex, <span class="at">estimate =</span> .pred_class),</span>
+<span id="cb18-8"><a href="#cb18-8" aria-hidden="true" tabindex="-1"></a>  <span class="at">.id =</span> <span class="st">"modelo"</span></span>
+<span id="cb18-9"><a href="#cb18-9" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output-display">
 <div data-pagedtable="false">
   <script data-pagedtable-source="" type="application/json">
-{"columns":[{"label":["modelo"],"name":[1],"type":["chr"],"align":["left"]},{"label":[".metric"],"name":[2],"type":["chr"],"align":["left"]},{"label":[".estimator"],"name":[3],"type":["chr"],"align":["left"]},{"label":[".estimate"],"name":[4],"type":["dbl"],"align":["right"]}],"data":[{"1":"k-NN","2":"accuracy","3":"binary","4":"0.8809524"},{"1":"k-NN","2":"precision","3":"binary","4":"0.9000000"},{"1":"k-NN","2":"recall","3":"binary","4":"0.8571429"},{"1":"k-NN","2":"f_meas","3":"binary","4":"0.8780488"},{"1":"Random forest","2":"accuracy","3":"binary","4":"0.8571429"},{"1":"Random forest","2":"precision","3":"binary","4":"0.8409091"},{"1":"Random forest","2":"recall","3":"binary","4":"0.8809524"},{"1":"Random forest","2":"f_meas","3":"binary","4":"0.8604651"}],"options":{"columns":{"min":{},"max":[10]},"rows":{"min":[10],"max":[10]},"pages":{}}}
+{"columns":[{"label":["modelo"],"name":[1],"type":["chr"],"align":["left"]},{"label":[".metric"],"name":[2],"type":["chr"],"align":["left"]},{"label":[".estimator"],"name":[3],"type":["chr"],"align":["left"]},{"label":[".estimate"],"name":[4],"type":["dbl"],"align":["right"]}],"data":[{"1":"k-NN","2":"accuracy","3":"binary","4":"0.8809524"},{"1":"k-NN","2":"precision","3":"binary","4":"0.9000000"},{"1":"k-NN","2":"recall","3":"binary","4":"0.8571429"},{"1":"k-NN","2":"f_meas","3":"binary","4":"0.8780488"},{"1":"Random forest","2":"accuracy","3":"binary","4":"0.8571429"},{"1":"Random forest","2":"precision","3":"binary","4":"0.8409091"},{"1":"Random forest","2":"recall","3":"binary","4":"0.8809524"},{"1":"Random forest","2":"f_meas","3":"binary","4":"0.8604651"},{"1":"SVM","2":"accuracy","3":"binary","4":"0.8690476"},{"1":"SVM","2":"precision","3":"binary","4":"0.8780488"},{"1":"SVM","2":"recall","3":"binary","4":"0.8571429"},{"1":"SVM","2":"f_meas","3":"binary","4":"0.8674699"}],"options":{"columns":{"min":{},"max":[10]},"rows":{"min":[10],"max":[10]},"pages":{}}}
   </script>
 </div>
 </div>
@@ -550,8 +656,8 @@ Prediction female male
 </div>
 </div>
 </section>
-<section id="la-curva-roc-y-el-auc" class="level2" data-number="11.5">
-<h2 data-number="11.5" class="anchored" data-anchor-id="la-curva-roc-y-el-auc"><span class="header-section-number">11.5</span> La curva ROC y el AUC</h2>
+<section id="la-curva-roc-y-el-auc" class="level2" data-number="11.6">
+<h2 data-number="11.6" class="anchored" data-anchor-id="la-curva-roc-y-el-auc"><span class="header-section-number">11.6</span> La curva ROC y el AUC</h2>
 <p>Vamos a introducir con calma dos herramientas muy usadas para evaluar clasificadores.</p>
 <p><strong>El problema del umbral.</strong> Nuestros modelos no dicen directamente “hembra” o “macho”: calculan una <strong>probabilidad</strong> (por ejemplo, “72 % de ser hembra”) y luego aplican un <strong>umbral</strong> (por defecto, 0,5) para decidir. Ese umbral se puede <strong>mover</strong>, y ahí aparece un dilema:</p>
 <ul>
@@ -568,20 +674,21 @@ Prediction female male
 <p>Cada <strong>punto</strong> de la curva corresponde a un umbral distinto: al recorrer los umbrales de 0 a 1, la sensibilidad y la especificidad van cambiando, y esos pares de valores dibujan la curva.</p>
 <p>Dibujémosla para <strong>ambos modelos</strong> en el mismo gráfico. Reunimos sus predicciones (con probabilidades) en una sola tabla con una columna <code>modelo</code> y agrupamos por ella:</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb14"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a>predicciones_prob <span class="ot">&lt;-</span> <span class="fu">bind_rows</span>(</span>
-<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>  <span class="st">"k-NN"</span>          <span class="ot">=</span> knn_pred,</span>
-<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a>  <span class="st">"Random forest"</span> <span class="ot">=</span> rf_pred,</span>
-<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">.id =</span> <span class="st">"modelo"</span></span>
-<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb14-6"><a href="#cb14-6" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb14-7"><a href="#cb14-7" aria-hidden="true" tabindex="-1"></a>predicciones_prob <span class="sc">|&gt;</span></span>
-<span id="cb14-8"><a href="#cb14-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(modelo) <span class="sc">|&gt;</span></span>
-<span id="cb14-9"><a href="#cb14-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">roc_curve</span>(<span class="at">truth =</span> sex, .pred_female) <span class="sc">|&gt;</span></span>
-<span id="cb14-10"><a href="#cb14-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">autoplot</span>()</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb19"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a>predicciones_prob <span class="ot">&lt;-</span> <span class="fu">bind_rows</span>(</span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a>  <span class="st">"k-NN"</span>          <span class="ot">=</span> knn_pred,</span>
+<span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a>  <span class="st">"Random forest"</span> <span class="ot">=</span> rf_pred,</span>
+<span id="cb19-4"><a href="#cb19-4" aria-hidden="true" tabindex="-1"></a>  <span class="st">"SVM"</span>           <span class="ot">=</span> svm_pred,</span>
+<span id="cb19-5"><a href="#cb19-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">.id =</span> <span class="st">"modelo"</span></span>
+<span id="cb19-6"><a href="#cb19-6" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb19-7"><a href="#cb19-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-8"><a href="#cb19-8" aria-hidden="true" tabindex="-1"></a>predicciones_prob <span class="sc">|&gt;</span></span>
+<span id="cb19-9"><a href="#cb19-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(modelo) <span class="sc">|&gt;</span></span>
+<span id="cb19-10"><a href="#cb19-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">roc_curve</span>(<span class="at">truth =</span> sex, .pred_female) <span class="sc">|&gt;</span></span>
+<span id="cb19-11"><a href="#cb19-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">autoplot</span>()</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output-display">
 <div>
 <figure class="figure">
-<p><img src="10-clasificacion_files/figure-html/unnamed-chunk-11-1.png" class="img-fluid figure-img" width="672"></p>
+<p><img src="10-clasificacion_files/figure-html/unnamed-chunk-13-1.png" class="img-fluid figure-img" width="672"></p>
 </figure>
 </div>
 </div>
@@ -589,31 +696,32 @@ Prediction female male
 <p><strong>Cómo se lee y se usa.</strong> Un modelo <strong>perfecto</strong> subiría de golpe hasta la <strong>esquina superior izquierda</strong>: detectaría a todas las hembras (sensibilidad 1) sin ninguna falsa alarma (0 falsos positivos). Un modelo que acierta <strong>al azar</strong> cae sobre la <strong>diagonal</strong>. Por tanto, la regla de lectura es: <strong>cuanto más se acerque la curva a la esquina superior izquierda, mejor</strong>; y al superponer varios modelos, el que quede <strong>más arriba y a la izquierda</strong> distingue mejor las clases. La curva sirve además para <strong>elegir un umbral</strong>: si te importa no perder hembras, eliges un punto de alta sensibilidad; si te importa evitar falsas alarmas, uno de alta especificidad.</p>
 <p><strong>Resumir la curva en un número: el AUC.</strong> Comparar curvas a ojo está bien, pero conviene un número. El <strong>AUC</strong> (del inglés <em>Area Under the Curve</em>, “área bajo la curva”) es, literalmente, el <strong>área que queda por debajo</strong> de la curva ROC:</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="fu">bind_rows</span>(</span>
-<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>  <span class="st">"k-NN"</span>          <span class="ot">=</span> knn_pred <span class="sc">|&gt;</span> <span class="fu">roc_auc</span>(<span class="at">truth =</span> sex, .pred_female),</span>
-<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>  <span class="st">"Random forest"</span> <span class="ot">=</span> rf_pred  <span class="sc">|&gt;</span> <span class="fu">roc_auc</span>(<span class="at">truth =</span> sex, .pred_female),</span>
-<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">.id =</span> <span class="st">"modelo"</span></span>
-<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb20"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="fu">bind_rows</span>(</span>
+<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a>  <span class="st">"k-NN"</span>          <span class="ot">=</span> knn_pred <span class="sc">|&gt;</span> <span class="fu">roc_auc</span>(<span class="at">truth =</span> sex, .pred_female),</span>
+<span id="cb20-3"><a href="#cb20-3" aria-hidden="true" tabindex="-1"></a>  <span class="st">"Random forest"</span> <span class="ot">=</span> rf_pred  <span class="sc">|&gt;</span> <span class="fu">roc_auc</span>(<span class="at">truth =</span> sex, .pred_female),</span>
+<span id="cb20-4"><a href="#cb20-4" aria-hidden="true" tabindex="-1"></a>  <span class="st">"SVM"</span>           <span class="ot">=</span> svm_pred <span class="sc">|&gt;</span> <span class="fu">roc_auc</span>(<span class="at">truth =</span> sex, .pred_female),</span>
+<span id="cb20-5"><a href="#cb20-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">.id =</span> <span class="st">"modelo"</span></span>
+<span id="cb20-6"><a href="#cb20-6" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output-display">
 <div data-pagedtable="false">
   <script data-pagedtable-source="" type="application/json">
-{"columns":[{"label":["modelo"],"name":[1],"type":["chr"],"align":["left"]},{"label":[".metric"],"name":[2],"type":["chr"],"align":["left"]},{"label":[".estimator"],"name":[3],"type":["chr"],"align":["left"]},{"label":[".estimate"],"name":[4],"type":["dbl"],"align":["right"]}],"data":[{"1":"k-NN","2":"roc_auc","3":"binary","4":"0.9316893"},{"1":"Random forest","2":"roc_auc","3":"binary","4":"0.9297052"}],"options":{"columns":{"min":{},"max":[10]},"rows":{"min":[10],"max":[10]},"pages":{}}}
+{"columns":[{"label":["modelo"],"name":[1],"type":["chr"],"align":["left"]},{"label":[".metric"],"name":[2],"type":["chr"],"align":["left"]},{"label":[".estimator"],"name":[3],"type":["chr"],"align":["left"]},{"label":[".estimate"],"name":[4],"type":["dbl"],"align":["right"]}],"data":[{"1":"k-NN","2":"roc_auc","3":"binary","4":"0.9316893"},{"1":"Random forest","2":"roc_auc","3":"binary","4":"0.9297052"},{"1":"SVM","2":"roc_auc","3":"binary","4":"0.9280045"}],"options":{"columns":{"min":{},"max":[10]},"rows":{"min":[10],"max":[10]},"pages":{}}}
   </script>
 </div>
 </div>
 </div>
 <p><strong>Interpretación.</strong> El AUC va de <strong>0,5</strong> (modelo inútil, como lanzar una moneda: la curva es la diagonal) a <strong>1</strong> (clasificador perfecto: la curva toca la esquina). Tiene una lectura muy intuitiva: es la <strong>probabilidad de que el modelo dé una puntuación mayor a una hembra tomada al azar que a un macho tomado al azar</strong>. Como guía, un AUC por encima de 0,8 ya indica un buen poder de discriminación. Su gran ventaja: <strong>no depende de un umbral concreto</strong>, así que comparar el AUC de los dos modelos nos da un criterio limpio para decidir cuál clasifica mejor.</p>
 </section>
-<section id="ejemplo-práctico-clasificar-un-pingüino" class="level2" data-number="11.6">
-<h2 data-number="11.6" class="anchored" data-anchor-id="ejemplo-práctico-clasificar-un-pingüino"><span class="header-section-number">11.6</span> Ejemplo práctico: clasificar un pingüino</h2>
-<p>Cerremos aplicando <strong>los dos modelos</strong> a un mismo pingüino concreto, del que conocemos su sexo real:</p>
+<section id="ejemplo-práctico-clasificar-un-pingüino" class="level2" data-number="11.7">
+<h2 data-number="11.7" class="anchored" data-anchor-id="ejemplo-práctico-clasificar-un-pingüino"><span class="header-section-number">11.7</span> Ejemplo práctico: clasificar un pingüino</h2>
+<p>Cerremos aplicando <strong>los tres modelos</strong> a un mismo pingüino concreto, del que conocemos su sexo real:</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb16"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a>un_pinguino <span class="ot">&lt;-</span> prueba <span class="sc">|&gt;</span> <span class="fu">slice</span>(<span class="dv">1</span>)</span>
-<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a><span class="co"># Medidas y sexo real</span></span>
-<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a>un_pinguino <span class="sc">|&gt;</span></span>
-<span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(sex, bill_length_mm, bill_depth_mm,</span>
-<span id="cb16-6"><a href="#cb16-6" aria-hidden="true" tabindex="-1"></a>         flipper_length_mm, body_mass_g)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb21"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a>un_pinguino <span class="ot">&lt;-</span> prueba <span class="sc">|&gt;</span> <span class="fu">slice</span>(<span class="dv">1</span>)</span>
+<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb21-3"><a href="#cb21-3" aria-hidden="true" tabindex="-1"></a><span class="co"># Medidas y sexo real</span></span>
+<span id="cb21-4"><a href="#cb21-4" aria-hidden="true" tabindex="-1"></a>un_pinguino <span class="sc">|&gt;</span></span>
+<span id="cb21-5"><a href="#cb21-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(sex, bill_length_mm, bill_depth_mm,</span>
+<span id="cb21-6"><a href="#cb21-6" aria-hidden="true" tabindex="-1"></a>         flipper_length_mm, body_mass_g)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output-display">
 <div data-pagedtable="false">
   <script data-pagedtable-source="" type="application/json">
@@ -624,40 +732,44 @@ Prediction female male
 </div>
 <p>Pedimos a cada modelo su predicción (clase y probabilidades) y las reunimos:</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb17"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="fu">bind_rows</span>(</span>
-<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a>  <span class="st">"k-NN"</span> <span class="ot">=</span> <span class="fu">predict</span>(knn_fit, un_pinguino) <span class="sc">|&gt;</span></span>
-<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a>             <span class="fu">bind_cols</span>(<span class="fu">predict</span>(knn_fit, un_pinguino, <span class="at">type =</span> <span class="st">"prob"</span>)),</span>
-<span id="cb17-4"><a href="#cb17-4" aria-hidden="true" tabindex="-1"></a>  <span class="st">"Random forest"</span> <span class="ot">=</span> <span class="fu">predict</span>(rf_fit, un_pinguino) <span class="sc">|&gt;</span></span>
-<span id="cb17-5"><a href="#cb17-5" aria-hidden="true" tabindex="-1"></a>             <span class="fu">bind_cols</span>(<span class="fu">predict</span>(rf_fit, un_pinguino, <span class="at">type =</span> <span class="st">"prob"</span>)),</span>
-<span id="cb17-6"><a href="#cb17-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">.id =</span> <span class="st">"modelo"</span></span>
-<span id="cb17-7"><a href="#cb17-7" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb22"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a><span class="fu">bind_rows</span>(</span>
+<span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a>  <span class="st">"k-NN"</span> <span class="ot">=</span> <span class="fu">predict</span>(knn_fit, un_pinguino) <span class="sc">|&gt;</span></span>
+<span id="cb22-3"><a href="#cb22-3" aria-hidden="true" tabindex="-1"></a>             <span class="fu">bind_cols</span>(<span class="fu">predict</span>(knn_fit, un_pinguino, <span class="at">type =</span> <span class="st">"prob"</span>)),</span>
+<span id="cb22-4"><a href="#cb22-4" aria-hidden="true" tabindex="-1"></a>  <span class="st">"Random forest"</span> <span class="ot">=</span> <span class="fu">predict</span>(rf_fit, un_pinguino) <span class="sc">|&gt;</span></span>
+<span id="cb22-5"><a href="#cb22-5" aria-hidden="true" tabindex="-1"></a>             <span class="fu">bind_cols</span>(<span class="fu">predict</span>(rf_fit, un_pinguino, <span class="at">type =</span> <span class="st">"prob"</span>)),</span>
+<span id="cb22-6"><a href="#cb22-6" aria-hidden="true" tabindex="-1"></a>  <span class="st">"SVM"</span> <span class="ot">=</span> <span class="fu">predict</span>(svm_fit, un_pinguino) <span class="sc">|&gt;</span></span>
+<span id="cb22-7"><a href="#cb22-7" aria-hidden="true" tabindex="-1"></a>             <span class="fu">bind_cols</span>(<span class="fu">predict</span>(svm_fit, un_pinguino, <span class="at">type =</span> <span class="st">"prob"</span>)),</span>
+<span id="cb22-8"><a href="#cb22-8" aria-hidden="true" tabindex="-1"></a>  <span class="at">.id =</span> <span class="st">"modelo"</span></span>
+<span id="cb22-9"><a href="#cb22-9" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output-display">
 <div data-pagedtable="false">
   <script data-pagedtable-source="" type="application/json">
-{"columns":[{"label":["modelo"],"name":[1],"type":["chr"],"align":["left"]},{"label":[".pred_class"],"name":[2],"type":["fct"],"align":["left"]},{"label":[".pred_female"],"name":[3],"type":["dbl"],"align":["right"]},{"label":[".pred_male"],"name":[4],"type":["dbl"],"align":["right"]}],"data":[{"1":"k-NN","2":"female","3":"0.6940356","4":"0.3059644"},{"1":"Random forest","2":"male","3":"0.4839302","4":"0.5160698"}],"options":{"columns":{"min":{},"max":[10]},"rows":{"min":[10],"max":[10]},"pages":{}}}
+{"columns":[{"label":["modelo"],"name":[1],"type":["chr"],"align":["left"]},{"label":[".pred_class"],"name":[2],"type":["fct"],"align":["left"]},{"label":[".pred_female"],"name":[3],"type":["dbl"],"align":["right"]},{"label":[".pred_male"],"name":[4],"type":["dbl"],"align":["right"]}],"data":[{"1":"k-NN","2":"female","3":"0.6940356","4":"0.3059644"},{"1":"Random forest","2":"male","3":"0.4839302","4":"0.5160698"},{"1":"SVM","2":"female","3":"0.7209453","4":"0.2790547"}],"options":{"columns":{"min":{},"max":[10]},"rows":{"min":[10],"max":[10]},"pages":{}}}
   </script>
 </div>
 </div>
 </div>
-<p><strong>Interpretación.</strong> Cada fila es un modelo, con el sexo que predice (<code>.pred_class</code>) y la <strong>confianza</strong> que da a cada opción (<code>.pred_female</code>, <code>.pred_male</code>). Compara ambas filas con el <code>sex</code> real de arriba: lo interesante es ver si <strong>coinciden</strong> entre sí y con la realidad. Cuando los dos modelos coinciden con probabilidades altas, el caso es “fácil”; si discrepan o reparten la probabilidad cerca del 50/50, se trata de un pingüino de tamaño <strong>ambiguo</strong>. Recuerda que ninguno vio la columna <code>sex</code> de este individuo: solo usaron sus medidas.</p>
+<p><strong>Interpretación.</strong> Cada fila es un modelo, con el sexo que predice (<code>.pred_class</code>) y la <strong>confianza</strong> que da a cada opción (<code>.pred_female</code>, <code>.pred_male</code>). Compara las tres filas con el <code>sex</code> real de arriba: lo interesante es ver si <strong>coinciden</strong> entre sí y con la realidad. Cuando los modelos coinciden con probabilidades altas, el caso es “fácil”; si discrepan o reparten la probabilidad cerca del 50/50, se trata de un pingüino de tamaño <strong>ambiguo</strong>. Recuerda que ninguno vio la columna <code>sex</code> de este individuo: solo usaron sus medidas.</p>
 </section>
-<section id="en-resumen" class="level2" data-number="11.7">
-<h2 data-number="11.7" class="anchored" data-anchor-id="en-resumen"><span class="header-section-number">11.7</span> En resumen</h2>
+<section id="en-resumen" class="level2" data-number="11.8">
+<h2 data-number="11.8" class="anchored" data-anchor-id="en-resumen"><span class="header-section-number">11.8</span> En resumen</h2>
 <p>En este capítulo profundizaste en la <strong>clasificación</strong>:</p>
 <ul>
 <li>Introdujiste el <strong>preprocesamiento</strong> con <strong>recetas</strong> (<code>step_normalize</code>) y los <strong>workflows</strong> que unen receta y modelo.</li>
-<li>Comparaste tres modelos entendiendo <strong>cómo funciona cada uno</strong> en detalle: <strong>k-NN</strong> (vecinos y distancia), <strong>árbol de decisión</strong> y <strong>random forest</strong> (bagging y voto de muchos árboles).</li>
-<li>Aprendiste a evaluar más allá de la exactitud, <strong>comparando k-NN y random forest</strong>: <strong>matriz de confusión</strong>, <strong>precisión</strong>, <strong>exhaustividad</strong> y <strong>F1</strong> (con su compromiso), y la <strong>curva ROC</strong> superpuesta con su <strong>AUC</strong>.</li>
-<li>Clasificaste un pingüino concreto <strong>con los dos modelos</strong>, comparando su predicción y su <strong>probabilidad</strong>.</li>
+<li>Comparaste cuatro modelos entendiendo <strong>cómo funciona cada uno</strong> en detalle: <strong>k-NN</strong> (vecinos y distancia), <strong>árbol de decisión</strong>, <strong>random forest</strong> (bagging y voto de muchos árboles) y <strong>SVM</strong> (frontera de margen máximo, vectores de soporte y kernel).</li>
+<li>Visualizaste la <strong>frontera de decisión</strong> del SVM en 2D, con sus <strong>vectores de soporte</strong>, para entender cómo separa las clases.</li>
+<li>Aprendiste a evaluar más allá de la exactitud, <strong>comparando k-NN, random forest y SVM</strong>: <strong>matriz de confusión</strong>, <strong>precisión</strong>, <strong>exhaustividad</strong> y <strong>F1</strong> (con su compromiso), y la <strong>curva ROC</strong> superpuesta con su <strong>AUC</strong>.</li>
+<li>Clasificaste un pingüino concreto <strong>con los tres modelos</strong>, comparando su predicción y su <strong>probabilidad</strong>.</li>
 </ul>
 <p>En el próximo capítulo pasamos a la <strong>regresión predictiva</strong> y a la <strong>validación cruzada</strong>, una forma más robusta de estimar el rendimiento sin depender de una única partición.</p>
 </section>
-<section id="para-practicar" class="level2" data-number="11.8">
-<h2 data-number="11.8" class="anchored" data-anchor-id="para-practicar"><span class="header-section-number">11.8</span> Para practicar</h2>
+<section id="para-practicar" class="level2" data-number="11.9">
+<h2 data-number="11.9" class="anchored" data-anchor-id="para-practicar"><span class="header-section-number">11.9</span> Para practicar</h2>
 <p>Refuerza la clasificación <strong>cambiando el objetivo y los modelos</strong>:</p>
 <ul>
 <li><strong>Otra variable objetivo:</strong> en lugar de <code>sex</code>, entrena los modelos para predecir si un pingüino es de la especie <em>Gentoo</em> o no (crea una variable binaria con <code>mutate()</code> y <code>case_when()</code>).</li>
-<li><strong>Compara motores:</strong> ajusta k-NN, árbol y <em>random forest</em> para esa tarea y compáralos con la matriz de confusión y las métricas de precisión, <em>recall</em> y F1.</li>
+<li><strong>Compara motores:</strong> ajusta k-NN, árbol, <em>random forest</em> y <strong>SVM</strong> para esa tarea y compáralos con la matriz de confusión y las métricas de precisión, <em>recall</em> y F1.</li>
+<li><strong>Dibuja el SVM:</strong> repite el gráfico de la frontera de decisión usando otras dos variables (por ejemplo, largo y profundidad del pico) y observa cómo cambian la frontera y los vectores de soporte.</li>
 <li><strong>Curva ROC:</strong> dibuja las curvas ROC de dos de tus modelos en el mismo gráfico y compara sus valores de AUC.</li>
 <li><strong>Predicción concreta:</strong> inventa las medidas de un pingüino y pide a cada modelo su clase y su probabilidad; discute si coinciden.</li>
 </ul>

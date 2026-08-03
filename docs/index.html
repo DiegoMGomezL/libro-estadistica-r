@@ -304,7 +304,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <div>
     <div class="quarto-title-meta-heading">Fecha de publicación</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">5 de julio de 2026</p>
+      <p class="date">3 de agosto de 2026</p>
     </div>
   </div>
   
@@ -316,6 +316,17 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </header>
 
 
+<style>
+/* La portada ya muestra el título, el subtítulo y el autor:
+   ocultamos el bloque de título automático solo en esta página. */
+#title-block-header { display: none; }
+.portada-libro { text-align: center; margin: 0 auto 2.5rem auto; max-width: 480px; }
+.portada-libro img { width: 100%; height: auto; border-radius: 6px;
+                     box-shadow: 0 6px 24px rgba(0,0,0,.25); }
+</style>
+<div class="portada-libro">
+<p><img src="imagenes/portada.jpg" class="img-fluid" alt="Portada del libro: Análisis de datos con R, de la estadística al aprendizaje automático"></p>
+</div>
 <section id="prefacio" class="level1 unnumbered">
 <h1 class="unnumbered">Prefacio</h1>
 <p>Este libro es una introducción práctica al <strong>análisis de datos</strong> con el lenguaje <strong>R</strong> a través de <strong>RStudio</strong>. Recorre un camino completo: empieza por la <strong>estadística</strong> (describir, inferir, contrastar hipótesis y diseñar experimentos) y continúa hacia la <strong>ciencia de datos</strong> y el <strong>aprendizaje automático</strong> (clasificación, regresión predictiva y aprendizaje no supervisado). La idea es sencilla: aprender los conceptos fundamentales al mismo tiempo que nos familiarizamos con las herramientas que se usan hoy para analizar datos reales.</p>
@@ -357,19 +368,21 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">install.packages</span>(<span class="fu">c</span>(</span>
 <span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>  <span class="st">"palmerpenguins"</span>,  <span class="co"># el conjunto de datos</span></span>
 <span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>  <span class="st">"dplyr"</span>,           <span class="co"># manipulación de datos</span></span>
-<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>  <span class="st">"ggplot2"</span>,         <span class="co"># gráficos</span></span>
-<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>  <span class="st">"gtsummary"</span>,       <span class="co"># tablas resumen con estadística</span></span>
-<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>  <span class="st">"moments"</span>,         <span class="co"># sesgo y curtosis</span></span>
-<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>  <span class="st">"car"</span>,             <span class="co"># prueba de Levene</span></span>
-<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>  <span class="st">"FSA"</span>,             <span class="co"># prueba de Dunn (post-hoc de Kruskal-Wallis)</span></span>
-<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>  <span class="st">"rstatix"</span>,         <span class="co"># prueba de Games-Howell</span></span>
-<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>  <span class="st">"nortest"</span>,         <span class="co"># corrección de Lilliefors</span></span>
-<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>  <span class="st">"ggstatsplot"</span>,     <span class="co"># gráficos con estadística integrada</span></span>
-<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>  <span class="st">"tidymodels"</span>,      <span class="co"># marco de modelado (parte de ciencia de datos)</span></span>
-<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>  <span class="st">"rpart"</span>, <span class="st">"rpart.plot"</span>, <span class="st">"ranger"</span>, <span class="st">"kknn"</span>,  <span class="co"># motores de modelos y dibujo de árboles</span></span>
-<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a>  <span class="st">"factoextra"</span>,      <span class="co"># visualización de clustering y PCA (aprendizaje no supervisado)</span></span>
-<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a>  <span class="st">"plotly"</span>           <span class="co"># gráfico 3D interactivo</span></span>
-<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a>))</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>  <span class="st">"tidyr"</span>,           <span class="co"># manejo de datos y faltantes (drop_na, replace_na)</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>  <span class="st">"readr"</span>, <span class="st">"readxl"</span>, <span class="co"># importar datos (.csv/.tsv y .xlsx)</span></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>  <span class="st">"ggplot2"</span>,         <span class="co"># gráficos</span></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>  <span class="st">"gtsummary"</span>,       <span class="co"># tablas resumen con estadística</span></span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>  <span class="st">"moments"</span>,         <span class="co"># sesgo y curtosis</span></span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>  <span class="st">"car"</span>,             <span class="co"># prueba de Levene</span></span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>  <span class="st">"FSA"</span>,             <span class="co"># prueba de Dunn (post-hoc de Kruskal-Wallis)</span></span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>  <span class="st">"rstatix"</span>,         <span class="co"># prueba de Games-Howell</span></span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>  <span class="st">"nortest"</span>,         <span class="co"># corrección de Lilliefors</span></span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>  <span class="st">"ggstatsplot"</span>,     <span class="co"># gráficos con estadística integrada</span></span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a>  <span class="st">"tidymodels"</span>,      <span class="co"># marco de modelado (parte de ciencia de datos)</span></span>
+<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a>  <span class="st">"rpart"</span>, <span class="st">"rpart.plot"</span>, <span class="st">"ranger"</span>, <span class="st">"kknn"</span>, <span class="st">"kernlab"</span>,  <span class="co"># motores de modelos (árboles, k-NN, SVM) y dibujo de árboles</span></span>
+<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a>  <span class="st">"factoextra"</span>,      <span class="co"># visualización de clustering y PCA (aprendizaje no supervisado)</span></span>
+<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a>  <span class="st">"plotly"</span>           <span class="co"># gráfico 3D interactivo</span></span>
+<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a>))</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
 <p>El paquete <code>MASS</code> (que usamos para las transformaciones Box-Cox) <strong>viene incluido con R</strong>, así que no hace falta instalarlo. Y recuerda: instalar es de una sola vez, pero <strong>cargar</strong> cada paquete con <code>library()</code> se hace en cada sesión; el propio libro muestra esas llamadas cuando corresponde.</p>
 <div class="callout callout-style-default callout-important callout-titled">
 <div class="callout-header d-flex align-content-center">

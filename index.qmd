@@ -1,3 +1,18 @@
+```{=html}
+<style>
+/* La portada ya muestra el título, el subtítulo y el autor:
+   ocultamos el bloque de título automático solo en esta página. */
+#title-block-header { display: none; }
+.portada-libro { text-align: center; margin: 0 auto 2.5rem auto; max-width: 480px; }
+.portada-libro img { width: 100%; height: auto; border-radius: 6px;
+                     box-shadow: 0 6px 24px rgba(0,0,0,.25); }
+</style>
+```
+
+::: {.portada-libro}
+![](imagenes/portada.jpg){fig-alt="Portada del libro: Análisis de datos con R, de la estadística al aprendizaje automático"}
+:::
+
 # Prefacio {.unnumbered}
 
 Este libro es una introducción práctica al **análisis de datos** con el lenguaje **R** a través de **RStudio**. Recorre un camino completo: empieza por la **estadística** (describir, inferir, contrastar hipótesis y diseñar experimentos) y continúa hacia la **ciencia de datos** y el **aprendizaje automático** (clasificación, regresión predictiva y aprendizaje no supervisado). La idea es sencilla: aprender los conceptos fundamentales al mismo tiempo que nos familiarizamos con las herramientas que se usan hoy para analizar datos reales.
@@ -47,6 +62,8 @@ A lo largo del libro usamos varios **paquetes** de R. Para no instalarlos capít
 install.packages(c(
   "palmerpenguins",  # el conjunto de datos
   "dplyr",           # manipulación de datos
+  "tidyr",           # manejo de datos y faltantes (drop_na, replace_na)
+  "readr", "readxl", # importar datos (.csv/.tsv y .xlsx)
   "ggplot2",         # gráficos
   "gtsummary",       # tablas resumen con estadística
   "moments",         # sesgo y curtosis
@@ -56,7 +73,7 @@ install.packages(c(
   "nortest",         # corrección de Lilliefors
   "ggstatsplot",     # gráficos con estadística integrada
   "tidymodels",      # marco de modelado (parte de ciencia de datos)
-  "rpart", "rpart.plot", "ranger", "kknn",  # motores de modelos y dibujo de árboles
+  "rpart", "rpart.plot", "ranger", "kknn", "kernlab",  # motores de modelos (árboles, k-NN, SVM) y dibujo de árboles
   "factoextra",      # visualización de clustering y PCA (aprendizaje no supervisado)
   "plotly"           # gráfico 3D interactivo
 ))
